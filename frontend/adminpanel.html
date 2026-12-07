@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — admin</title>
-  <link rel="stylesheet" href="/css/style.css?v=bda78082237b">
-  <script src="/js/status-card.js?v=bda78082237b"></script>
-  <script src="/js/down.js?v=bda78082237b"></script>
+  <link rel="stylesheet" href="/css/style.css?v=5114d4d8f20c">
+  <script src="/js/status-card.js?v=5114d4d8f20c"></script>
+  <script src="/js/down.js?v=5114d4d8f20c"></script>
 </head>
 <body>
 
@@ -178,6 +178,15 @@
         <div id="lockdown-status" style="font-size:13px;"></div>
       </div>
 
+      <div style="background:var(--surface-2);border-radius:20px;padding:28px;margin-top:16px;">
+        <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Refresh everyone</h2>
+        <p style="font-size:14px;color:var(--text-2);margin:0 0 18px;line-height:1.6;">
+          makes every open tab reload to the newest version within about a minute. it waits if someone is playing music or typing, and doesnt touch the upload page.
+        </p>
+        <button class="btn btn-primary" id="force-reload-btn" onclick="forceReloadEveryone()">Refresh everyone</button>
+        <div id="force-reload-status" style="font-size:13px;color:var(--text-3);margin-top:10px;"></div>
+      </div>
+
     </div>
   </div>
 
@@ -323,9 +332,9 @@
 </div><!-- /admin-content -->
 </div><!-- /view -->
 
-<script src="/js/router.js?v=bda78082237b"></script>
-<script src="/js/api.js?v=bda78082237b"></script>
-<script src="/js/layout.js?v=bda78082237b"></script>
+<script src="/js/router.js?v=5114d4d8f20c"></script>
+<script src="/js/api.js?v=5114d4d8f20c"></script>
+<script src="/js/layout.js?v=5114d4d8f20c"></script>
 <script>
   var adminPw = null;
   var activeAdminTab = 'banners';
@@ -1126,7 +1135,22 @@
 
   // ── Lockdown ──────────────────────────────────────────────────
 
+  function _frLabel(at) {
+    var el = document.getElementById('force-reload-status');
+    if (el) el.textContent = at ? 'last sent ' + new Date(at).toLocaleString() : 'never sent yet';
+  }
+  window.forceReloadEveryone = function () {
+    if (!confirm('reload every open tab on the site?')) return;
+    var btn = document.getElementById('force-reload-btn');
+    if (btn) btn.disabled = true;
+    adminApi('/admin/force-reload', { method: 'POST' })
+      .then(function (d) { _frLabel(d.at); var el = document.getElementById('force-reload-status'); if (el) el.textContent = 'sent, open tabs will reload within about a minute'; })
+      .catch(function (e) { var el = document.getElementById('force-reload-status'); if (el) el.textContent = 'couldnt send that: ' + e.message; })
+      .then(function () { if (btn) btn.disabled = false; });
+  };
+
   async function loadLockdown() {
+    adminApi('/admin/force-reload').then(function (d) { _frLabel(d.at); }).catch(function () {});
     var statusEl = document.getElementById('lockdown-status');
     try {
       var data = await adminApi('/admin/site-lock');

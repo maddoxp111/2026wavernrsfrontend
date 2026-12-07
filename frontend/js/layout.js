@@ -3402,3 +3402,45 @@ window.wvClampDesc = function (el) {
   s.src = '/_vercel/insights/script.js';
   document.head.appendChild(s);
 })();
+
+(function () {
+  if (window._wvReloadWatch || typeof API_BASE === 'undefined') return;
+  window._wvReloadWatch = true;
+  if (/^\/(upload|adminpanel)(\.html)?$/.test(location.pathname)) return;
+  var base = null, pending = false;
+  function playing() {
+    try { if (typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended) return true; } catch (_) {}
+    var els = document.querySelectorAll('audio, video');
+    for (var i = 0; i < els.length; i++) if (!els[i].paused && !els[i].ended) return true;
+    return false;
+  }
+  function typing() {
+    var a = document.activeElement;
+    if (!a) return false;
+    var tag = (a.tagName || '').toLowerCase();
+    if (a.isContentEditable) return true;
+    if (tag === 'textarea') return true;
+    if (tag === 'input' && !/^(button|submit|checkbox|radio|range|reset)$/i.test(a.type || '')) return !!a.value;
+    return false;
+  }
+  function tryReload() {
+    if (!pending) return;
+    if (playing() || typing()) { setTimeout(tryReload, 5000); return; }
+    try { if (sessionStorage.getItem('wv_reloaded_for') === base) { pending = false; return; } sessionStorage.setItem('wv_reloaded_for', base); } catch (_) {}
+    location.reload();
+  }
+  async function check() {
+    if (document.hidden && base !== null) return;
+    try {
+      var r = await fetch(API_BASE + '/site/reload', { cache: 'no-store' });
+      if (!r.ok) return;
+      var d = await r.json();
+      var v = (d && d.v) || '';
+      if (base === null) { base = v; return; }
+      if (v && v !== base) { base = v; pending = true; tryReload(); }
+    } catch (_) {}
+  }
+  setTimeout(check, 3000 + Math.floor(Math.random() * 4000));
+  setInterval(check, 60000 + Math.floor(Math.random() * 15000));
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
