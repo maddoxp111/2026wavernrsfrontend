@@ -141,6 +141,7 @@
     html += '<a href="/about" data-page="about">About</a>';
     html += '<a href="/status" data-page="status">Status</a>';
     html += '<a href="https://discord.gg/j2jGmw5CZH" target="_blank" rel="noopener">Discord</a>';
+    html += '<a href="/privacy" data-page="privacy">Privacy</a>';
     html += '</div>';
     return html;
   }
