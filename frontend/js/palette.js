@@ -195,6 +195,7 @@
     ['profile', 'Your profile', '/dashboard', 'profile', 'dashboard me account my page'],
     ['search', 'Search', '/search', 'search', 'find lookup'],
     ['about', 'About', '/about', 'info', 'credits team'],
+    ['privacy', 'Privacy policy', '/privacy', 'info', 'privacy cookies ads data policy'],
     ['status', 'Status', '/status', 'pulse', 'uptime incidents down outage'],
   ];
   var YE = [

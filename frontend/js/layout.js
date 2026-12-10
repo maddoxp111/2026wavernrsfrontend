@@ -62,7 +62,7 @@
     var KNOWN = ['browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
       'feed', 'playlists', 'playlist', 'upload', 'settings', 'about', 'album', 'track', 'artist',
       'search', 'community', 'lp', 'modpanel', 'archivepanel', 'archivetrackers', 'profile', 'admin', 'playlists',
-      'music', 'tracker', 'notifications', 'wrapped', 'awards', 'whatsnew', 'games', 'status'];
+      'music', 'tracker', 'notifications', 'wrapped', 'awards', 'whatsnew', 'games', 'status', 'privacy'];
     if (ALIAS[name]) return ALIAS[name];
     return KNOWN.indexOf(name) >= 0 ? name : '';
   }

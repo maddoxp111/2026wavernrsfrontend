@@ -18,7 +18,7 @@
       ['Community', '/community'], ['Editors', '/artists'], ['Hall of Fame', '/awards'], ['Your recap', '/wrapped'], ['Discord', DISCORD, 'ext']
     ]],
     ['wavernrs', [
-      ['What\u2019s new', '/whatsnew', 'new'], ['Notifications', '/notifications'], ['Status', '/status'], ['About', '/about'], ['Settings', '/settings']
+      ['What\u2019s new', '/whatsnew', 'new'], ['Notifications', '/notifications'], ['Status', '/status'], ['About', '/about'], ['Settings', '/settings'], ['Privacy', '/privacy']
     ]]
   ];
 
@@ -90,6 +90,7 @@
     '.wvf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}' +
     '.wvf-dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}' +
     '.wvf-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:44px;padding-top:20px;border-top:1px solid var(--hair)}' +
+    '.wvf-legal{color:inherit;text-decoration:underline;text-underline-offset:2px}' +
     '.wvf-meta{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;min-width:0}' +
     '.wvf-copy{font-size:13px;color:var(--text-3)}' +
     '.wvf-copy b{color:var(--text-2);font-weight:700}' +
@@ -152,7 +153,7 @@
         '<div class="wvf-cols">' + COLS.map(colHTML).join('') + '</div>' +
       '</div>' +
       '<div class="wvf-bottom">' +
-        '<div class="wvf-meta"><div class="wvf-copy">\u00a9 ' + new Date().getFullYear() + ' <b>wavernrs</b> \u00b7 made by yeditors for yeditors</div>' +
+        '<div class="wvf-meta"><div class="wvf-copy">\u00a9 ' + new Date().getFullYear() + ' <b>wavernrs</b> \u00b7 made by yeditors for yeditors \u00b7 <a class="wvf-legal" href="/privacy">Privacy</a></div>' +
         '<div class="wvf-stats" id="wvf-stats" aria-live="polite"></div></div>' +
         '<div class="wvf-tools">' +
           '<button type="button" class="wvf-tool" data-wvf="search" aria-label="Search everything">' + ICON.search + '<span class="wvf-hide-sm">Search</span><kbd class="wvf-kbd">' + (mac ? '\u2318' : 'Ctrl ') + 'K</kbd></button>' +

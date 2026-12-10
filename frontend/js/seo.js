@@ -528,7 +528,7 @@
   var SECTION_NAMES = {
     browse: 'Browse', charts: 'Charts', archive: 'Archive', artists: 'Editors', music: 'Artists',
     eras: 'Eras', tracker: 'Trackers', resources: 'Ye archive', community: 'Community',
-    lp: 'Listening parties', playlists: 'Playlists', stats: 'Stats', about: 'About', awards: 'Hall of Fame',
+    lp: 'Listening parties', playlists: 'Playlists', stats: 'Stats', about: 'About', privacy: 'Privacy', awards: 'Hall of Fame',
     wrapped: 'Recap', whatsnew: "What's new", 'archive-artist': 'Archive'
   };
 
