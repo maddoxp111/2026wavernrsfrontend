@@ -275,6 +275,7 @@ async function communityPost(id) {
 const STATIC = {
   home: ['wavernrs — Ye comps, edits & the Ye archive', TAGLINE],
   charts: ['Charts — the most played comps and edits right now', 'what the wavernrs community is playing today, this week and all time'],
+  discover: ['Discover — wavernrs', 'Explore comps and edits, browse Yedits trackers and play the community’s Top 150.'],
   browse: ['Browse — new and trending comps', 'fresh uploads, trending comps and every era, all in one place'],
   archive: ['The archive — every Ye comp ever made', 'dig through tens of thousands of archived Ye comps and edits by era, artist and date'],
   'archive-artist': ['Archive yeditors — wavernrs', 'every yeditor in the wavernrs archive and the comps they made'],
@@ -295,6 +296,7 @@ const STATIC = {
 const PATHS = { home: '/', index: '/' };
 const PARAMS = {
   album: ['id'], track: ['id'], artist: ['id'], playlist: ['id'], lp: ['id'],
+  discover: ['view', 'kind', 'q'],
   'archive-artist': ['a'], tracker: ['t'], music: ['a'], community: ['post'], search: ['q'],
 };
 
@@ -364,6 +366,7 @@ module.exports = async (req, res) => {
   const params = url.searchParams;
   let type = String(params.get('type') || 'album').toLowerCase();
   if (type === 'index') type = 'home';
+  if (type === 'archive' && ['top', 'trackers'].includes(params.get('view'))) type = 'discover';
   if (!/^[a-z-]{1,24}$/.test(type)) type = 'home';
 
   let meta = null;

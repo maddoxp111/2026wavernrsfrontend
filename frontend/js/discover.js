@@ -1,0 +1,218 @@
+(() => {
+  'use strict';
+  const kinds = {all:'All',comps:'Comps',edits:'Edits'};
+  const sources = {all:'All sources',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit',upload:'WAVERNRS uploads',archive:'All archives',other:'Other sources'};
+  const sorts = {newest:'Newest first',plays:'Most played',likes:'External likes',oldest:'Oldest first',title:'Title A–Z',artist:'Editor A–Z'};
+  const lengths = {'':'Any length',1:'1 track',2:'2–5 tracks',6:'6–10 tracks',11:'11–20 tracks',21:'21+ tracks'};
+  const covers = {'':'Any artwork',yes:'With artwork',no:'No artwork'};
+  const svg = path => '<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+  const arrow = svg('<path d="m6 9 6 6 6-6"/>');
+  const options = values => Object.entries(values).map(([key,label])=>'<option value="'+escHtml(key)+'">'+escHtml(label)+'</option>').join('');
+  const choose = (o,k,d) => Object.hasOwn(o,k) ? k : d;
+  const dateValue = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  const idValue = s => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s) ? s : '';
+  const href = item => (item._type==='album'?'/album':'/track')+'?id='+encodeURIComponent(item.id);
+  function card(item) {
+    const editor = item.archive_artist_name || item.artists?.display_name || 'Unknown editor';
+    const title = item.title || 'Untitled';
+    const cover = /^https?:\/\//i.test(item.cover_url) ? item.cover_url : '';
+    const image = cover ? '<img src="'+escHtml(wvImg(cover,420))+'" data-original="'+escHtml(cover)+'" alt="" loading="lazy" decoding="async">' : '';
+    const label = ({upload:'Uploaded',archive:'Archived',other:'Archived',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit'})[item.source] || (item.is_archive?'Archived':'Uploaded');
+    return '<article class="ds-item"><a href="'+href(item)+'"><span class="ds-sleeve">'+
+      '<span class="ds-art" aria-hidden="true" style="background:'+coverGradient(title)+'">'+escHtml(Array.from(title)[0])+'</span>'+image+
+      '<span class="ds-badge">'+label+'</span></span><b class="ds-title" title="'+escHtml(title)+'">'+escHtml(title)+'</b>'+
+      '<span class="ds-sub" title="'+escHtml(editor)+'">'+(item.kind==='comp'?'Comp':'Edit')+' · '+escHtml(editor)+'</span></a>'+
+      '<button type="button" data-ds-play="'+escHtml(item.id)+'" aria-label="Play '+escHtml(title)+'">'+svg('<path d="M7 4v16l13-8Z"/>')+'</button></article>';
+  }
+
+  window.renderDiscover = function() {
+    const root = document.getElementById('discover-content');
+    const params = new URLSearchParams(location.search);
+    const view = ['top','trackers'].includes(params.get('view')) ? params.get('view') : 'all';
+    document.querySelector('.ds-nav [data-view="'+view+'"]').setAttribute('aria-current','page');
+    if (view!=='all') {
+      document.title = (view==='top'?'Top 150 comps of all time':'Yedits trackers')+' — wavernrs';
+      window.renderDiscoverCurated(view,root);
+      return;
+    }
+    root.innerHTML = `
+      <form class="ds-form" role="search" aria-label="Explore music">
+        <div class="ds-tools">
+          <div class="ds-kind" role="group" aria-label="Release type">${Object.entries(kinds).map(([k,v])=>'<button type="button" data-kind="'+k+'">'+v+'</button>').join('')}</div>
+          <label class="ds-query">${svg('<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>')}<input name="q" type="search" aria-label="Find a release or editor" maxlength="100" autocomplete="off" placeholder="Find a release or editor"></label>
+          <label class="ds-source"><select name="source" aria-label="Source">${options(sources)}</select>${arrow}</label>
+          <button type="button" class="ds-tune" aria-expanded="false" aria-controls="ds-advanced">${svg('<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>')}Filters</button>
+        </div>
+        <div id="ds-advanced" class="ds-advanced" hidden>
+          <label>Era<select name="era"><option value="">All eras</option></select></label>
+          <label>Tracks<select name="lengthRange">${options(lengths)}</select></label>
+          <label>Artwork<select name="cover">${options(covers)}</select></label>
+          <label>From<input type="date" name="from"></label><label>Through<input type="date" name="to"></label>
+        </div>
+        <div class="ds-chips"></div>
+        <div class="ds-summary"><span role="status"></span>
+          <label class="ds-order"><select name="sort" aria-label="Sort releases">${options(sorts)}</select>${arrow}</label>
+        </div>
+      </form>
+      <div class="ds-grid"></div><div class="ds-end"></div>`;
+    const form = root.querySelector('form'), field = name => form.elements.namedItem(name);
+    const find = sel => root.querySelector(sel);
+    const grid = find('.ds-grid'), end = find('.ds-end'), status = find('[role=status]');
+    const extra = find('.ds-advanced'), toggle = find('.ds-tune'), chips = find('.ds-chips');
+    let kind = choose(kinds,params.get('kind'),'all');
+    field('q').value=(params.get('q')||'').slice(0,100);
+    field('source').value=choose(sources,params.get('source'),'all');
+    field('sort').value=choose(sorts,params.get('sort'),'newest');
+    field('lengthRange').value=choose(lengths,params.get('lengthRange'),'');
+    field('cover').value=choose(covers,params.get('cover'),'');
+    for (const k of ['from','to']) field(k).value=dateValue(params.get(k));
+    const era = idValue(params.get('era'));
+    if (era) field('era').add(new Option('Selected era',era,true,true));
+    let erasRequested=false;
+    async function eras() {
+      if(erasRequested)return;
+      erasRequested=true;
+      try {
+        const d = await api('/archive/eras');
+        if(!root.isConnected)return;
+        const picked=field('era').value;
+        const list=d.items.slice().sort((a,b)=>a.position-b.position);
+        field('era').replaceChildren(new Option('All eras',''),...list.map(e=>new Option(e.name,e.id)));
+        if(picked && !list.some(e=>e.id===picked))field('era').add(new Option('Selected era',picked));
+        field('era').value=picked;
+        selection();
+      }catch{
+        erasRequested=false;
+        if(root.isConnected)field('era').options[0].text='Eras unavailable';
+      }
+    }
+    if(era)eras();
+    toggle.onclick=()=>{
+      extra.hidden=!extra.hidden;
+      toggle.setAttribute('aria-expanded',String(!extra.hidden));
+      if(!extra.hidden)eras();
+    };
+    const advanced=['era','lengthRange','cover','from','to'];
+    const defaults={kind:'all',q:'',source:'all',sort:'newest',era:'',lengthRange:'',cover:'',from:'',to:''};
+    function values() {
+      const query=new URLSearchParams();
+      for(const [name,initial] of Object.entries(defaults)){
+        const val=name==='kind'?kind:field(name).value.trim();
+        if(val!==initial)query.set(name,val);
+      }
+      return query;
+    }
+    function selection(){
+      for(const btn of form.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind));
+      const query=values();
+      chips.replaceChildren();
+      for(const name of advanced){
+        if(!query.has(name))continue;
+        const el=field(name), btn=document.createElement('button');
+        const label=el.selectedOptions?.[0]?.text || (name==='from'?'From ':'Through ')+el.value;
+        btn.type='button';
+        btn.innerHTML=escHtml(label)+svg('<path d="m7 7 10 10m0-10L7 17"/>');
+        btn.setAttribute('aria-label','Remove '+label);
+        btn.onclick=()=>{el.value='';refresh()};
+        chips.append(btn);
+      }
+      if(query.toString()){
+        const clear=document.createElement('button');
+        clear.type='button';clear.textContent='Clear all';
+        clear.onclick=()=>{for(const [k,v] of Object.entries(defaults))if(k!=='kind')field(k).value=v;kind='all';refresh()};
+        chips.append(clear);
+      }
+      return query;
+    }
+    let serial=0, timer, count=0, total=0;
+    const releases = new Map();
+    function next(label,fn){
+      end.innerHTML='<button class="ds-more" type="button">'+label+'</button>';
+      end.firstChild.onclick=fn;
+    }
+    async function load(query,version){
+      if(!root.isConnected||version!==serial)return;
+      const offset=count;
+      const length=query.get('lengthRange');
+      query.delete('lengthRange');
+      if(length){
+        query.set('min_tracks',length);
+        if(length!=='21')query.set('max_tracks',({1:1,2:5,6:10,11:20})[length]);
+      }
+      query.set('offset',offset);query.set('limit',48);
+      end.replaceChildren();
+      status.textContent=offset?'Loading more…':'Finding music…';
+      grid.setAttribute('aria-busy','true');
+      try{
+        const d=await api('/discover/catalog?'+query);
+        if(!root.isConnected||version!==serial)return;
+        if(!Array.isArray(d.items))throw Error();
+        if(!offset){
+          grid.replaceChildren();
+          const lead=d.items.find(a=>a.cover_url);
+          window.setPageBgImage?.(lead?.cover_url || '',lead?.title || 'Discover');
+        }
+        if(d.total!=null)total=Number(d.total);
+        const cards=[];
+        for(const item of d.items){
+          if(releases.has(item.id))continue;
+          releases.set(item.id,item);
+          cards.push(card(item));
+        }
+        grid.insertAdjacentHTML('beforeend',cards.join(''));
+        count+=d.items.length;
+        status.textContent=total.toLocaleString()+(total===1?' release':' releases');
+        if(!count)grid.innerHTML='<div class="ds-empty">No releases match these filters.</div>';
+        if(d.has_more&&d.items.length)next('Show more',()=>load(values(),version));
+      }catch{
+        if(!root.isConnected||version!==serial)return;
+        status.textContent='Couldn’t load releases';
+        if(!offset)grid.replaceChildren();
+        next('Try again',()=>load(values(),version));
+      }finally{
+        if(version===serial)grid.removeAttribute('aria-busy');
+      }
+    }
+    function refresh(delay=0){
+      clearTimeout(timer);const version=++serial;
+      count=0;total=0;releases.clear();end.replaceChildren();
+      const query=selection();
+      history.replaceState(history.state,'',location.pathname+(query.toString()?'?'+query:''));
+      grid.replaceChildren();
+      grid.removeAttribute('aria-busy');
+      if(field('from').value && field('to').value && field('from').value>field('to').value){
+        status.textContent='Check date range';
+        grid.innerHTML='<div class="ds-empty">Choose an end date on or after the start date.</div>';
+        return;
+      }
+      status.textContent='Finding music…';
+      timer=setTimeout(()=>load(query,version),delay);
+    }
+    form.onsubmit=e=>{e.preventDefault();refresh()};
+    form.onchange=e=>{if(e.target!==field('q'))refresh()};
+    field('q').oninput=()=>refresh(300);
+    for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;refresh()};
+    grid.addEventListener('error',e=>{
+      const img=e.target;if(img.tagName!=='IMG')return;
+      if(img.dataset.original&&img.src!==img.dataset.original){img.src=img.dataset.original;delete img.dataset.original}
+      else img.remove();
+    },true);
+    grid.onclick=async e=>{
+      const btn=e.target.closest('[data-ds-play]');
+      if(!btn||btn.disabled)return;
+      const item=releases.get(btn.dataset.dsPlay);
+      if(!item)return;
+      btn.disabled=true;
+      try{
+        if(item._type==='album')await playCompById(item.id,{album:item});
+        else{
+          const t=item.ia_url?item:await api('/tracks/'+encodeURIComponent(item.id));
+          if(!t.ia_url)throw Error();
+          playTrack({...t,artist_name:t.artists?.display_name||item.artists?.display_name||''});
+        }
+      }catch{window.wvToast?.('Couldn’t play this release','error')}
+      finally{btn.disabled=false}
+    };
+    refresh();
+  };
+})();

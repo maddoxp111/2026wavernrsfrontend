@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — tracker</title>
-  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
-  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
-  <script src="/js/down.js?v=c6a23bba7acf"></script>
+  <link rel="stylesheet" href="/css/style.css?v=45c359eb0c8d">
+  <script src="/js/status-card.js?v=45c359eb0c8d"></script>
+  <script src="/js/down.js?v=45c359eb0c8d"></script>
 </head>
 <body>
 
@@ -194,10 +194,10 @@
   <div id="tk-body"></div>
 </div>
 
-<script src="/js/api.js?v=c6a23bba7acf"></script>
-<script src="/js/layout.js?v=c6a23bba7acf"></script>
-<script src="/js/player.js?v=c6a23bba7acf"></script>
-<script src="/js/router.js?v=c6a23bba7acf"></script>
+<script src="/js/api.js?v=45c359eb0c8d"></script>
+<script src="/js/layout.js?v=45c359eb0c8d"></script>
+<script src="/js/player.js?v=45c359eb0c8d"></script>
+<script src="/js/router.js?v=45c359eb0c8d"></script>
 <script>
   var TK_TAGS = { '\u2b50': 'every edit on it is amazing', '\ud83d\uddd1': 'only the leak is bad', '\ud83e\udd16': 'every edit on it used AI', '\ud83c\udfc6': 'Tracker pick', '\u2728': 'Highlighted', '\ud83d\udcab': 'Highlighted', '\ud83d\udc8e': 'Gem', '\u231b': 'Older comp', '\ud83d\udeae': 'Not recommended' };
   function tkTagHint(tag) { var out = []; for (var k in TK_TAGS) if (tag.indexOf(k) >= 0) out.push(TK_TAGS[k]); return out.join(' · ') || 'Tracker tag'; }
@@ -272,10 +272,10 @@
   function errorHtml(title, fn, e) {
     _retry = fn;
     var off = e && (e.status === 404);
-    return '<a class="tk-back" href="/archive">← Archive</a><div class="tk-err" role="alert"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg></div>' +
+    return '<a class="tk-back" href="/discover?view=trackers">← Trackers</a><div class="tk-err" role="alert"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg></div>' +
       '<div class="t">' + esc(title) + '</div>' +
       '<div class="s">' + (off ? 'it might have moved or been renamed' : 'the connection hiccuped or the server is busy') + '</div>' +
-      (off ? '<a class="tk-btn" href="/archive" style="display:inline-flex;align-items:center;text-decoration:none;">back to the archive</a>' : '<button type="button" class="tk-btn" data-act="retry">try again</button>') + '</div>';
+      (off ? '<a class="tk-btn" href="/discover?view=trackers" style="display:inline-flex;align-items:center;text-decoration:none;">back to trackers</a>' : '<button type="button" class="tk-btn" data-act="retry">try again</button>') + '</div>';
   }
 
   function tabBtn(k, label, kind, extra) {
@@ -283,7 +283,7 @@
   }
 
   function header(t, kind, d) {
-    return '<a class="tk-back" href="/archive">← Archive</a>' +
+    return '<a class="tk-back" href="/discover?view=trackers">← Trackers</a>' +
       '<div class="tk-top">' +
         '<div style="flex:1;min-width:200px;">' +
           '<h1>' + esc(t.name) + '</h1>' +
@@ -679,7 +679,8 @@
         if (w.length && !w.every(function (k) { return h.indexOf(k) >= 0; })) return;
         if (x.era !== era) { out += (era === null ? '' : '</div>') + '<div class="tk-group">' + esc(x.era) + '</div><div class="tk-list">'; era = x.era; }
         out += '<div class="tk-row"><div style="flex:1;min-width:0;"><div class="nm">' + (x.starred ? '⭐ ' : '') + esc(x.name) + '</div>' + (x.creator ? '<div class="by">' + esc(x.creator) + (x.tier === 'additional' ? ' · additional' : '') + '</div>' : '') +
-          ((x.links || []).filter(okUrl).length ? '<div class="tk-dl">' + x.links.filter(okUrl).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(tkHost(u)) + ' ↗</a>'; }).join('') + '</div>' : '<div class="by" style="color:var(--text-3);">no link on the tracker</div>') +
+          '<div class="tk-dl"><a href="/discover?kind=comps&amp;q=' + encodeURIComponent(x.name || x.creator || '') + '">Search WAVERNRS</a>' +
+          (x.links || []).filter(okUrl).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(tkHost(u)) + ' ↗</a>'; }).join('') + '</div>' +
           '</div></div>';
       });
       if (era !== null) out += '</div>';
@@ -897,7 +898,7 @@
     var slug = p.get('t'), era = p.get('era');
     var qk = p.get('kind');
     var kind = (qk === 'edit' || qk === 'art' || qk === 'sheet' || qk === 'missing') ? qk : 'comp';
-    if (!slug) { navigate('/archive?view=trackers'); return; }
+    if (!slug) { navigate('/discover?view=trackers'); return; }
     if (typeof initPlayer === 'function') initPlayer();
     _slug = slug; _kind = kind;
     _q = String(p.get('q') || '').slice(0, 120);

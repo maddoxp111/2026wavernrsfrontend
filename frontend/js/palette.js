@@ -171,7 +171,10 @@
   // [id, title, href, icon, keywords, go-key]
   var PAGES = [
     ['home', 'Home', '/index', 'home', 'start main feed index', 'h'],
-    ['browse', 'Browse', '/browse', 'browse', 'discover explore new genres', 'b'],
+    ['discover', 'Discover', '/discover', 'browse', 'explore top 150 trackers'],
+    ['top150', 'Top 150', '/discover?view=top', 'chart', 'yedits community ranking'],
+    ['extras', 'Extras', '/extras', 'grid', 'tools shortcuts'],
+    ['browse', 'Browse', '/browse', 'browse', 'explore new genres', 'b'],
     ['charts', 'Charts', '/charts', 'chart', 'top popular trending ranking most played', 'c'],
     ['artists', 'Editors', '/artists', 'profile', 'artists creators uploaders people users', 'e'],
     ['music', 'Artists', '/music', 'mic', 'featured artists kanye rappers', 'm'],
@@ -183,7 +186,7 @@
     ['history', 'History', '/history', 'history', 'recently played listening history', 'i'],
     ['playlists', 'Playlists', '/playlists', 'playlist', 'mixes lists', 'p'],
     ['feed', 'Following', '/feed', 'feed', 'feed follows friends activity', 'f'],
-    ['trackers', 'Trackers', '/archive?view=trackers', 'tracker', 'curated trackers lists comps edits sheets uyt yedits eras'],
+    ['trackers', 'Trackers', '/discover?view=trackers', 'tracker', 'curated trackers lists comps edits sheets uyt yedits eras'],
     ['eras', 'Eras', '/eras', 'grid', 'era albums periods'],
     ['stats', 'Stats', '/stats', 'stats', 'numbers totals analytics'],
     ['wrapped', 'Recap', '/wrapped', 'sparkle', 'wrapped year in review your year'],

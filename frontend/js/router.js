@@ -31,9 +31,12 @@ window._pageCleanup = [];
   // Pages that are not in-app (no #view) or must never be served from cache.
   var STAFF_DOCUMENT = /^\/(archivepanel|archivetrackers|modpanel|adminpanel)(\.html)?\/?$/;
   var NO_SPA = /^\/(login|register|status|games|auth-callback)(\.html)?$/;
-  var NO_PREFETCH = /^\/(login|register|status|auth-callback|discover|games|logout|api)(\/|\.html$|$)/;
-  var ALIASES = { '/discover': '/browse' };
-  var WARM = ['/index', '/browse', '/charts', '/archive', '/album', '/track', '/artist',
+  var NO_PREFETCH = /^\/(login|register|status|auth-callback|games|logout|api)(\/|\.html$|$)/;
+  function routePath(target) {
+    if (pageKey(target.pathname) === '/archive' && ['top', 'trackers'].includes(target.searchParams.get('view'))) return '/discover';
+    return target.pathname;
+  }
+  var WARM = ['/index', '/discover', '/browse', '/charts', '/archive', '/album', '/track', '/artist',
     '/playlist', '/search', '/library', '/archive-artist', '/resources'];
 
   var _pages = new Map();       // key -> { t, p, html }
@@ -247,6 +250,8 @@ window._pageCleanup = [];
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var to = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
     var init = { credentials: 'same-origin', headers: { Accept: 'text/html' } };
+    // Refresh cached permanent redirects from when /discover led to /browse.
+    if (key === '/discover') init.cache = 'reload';
     if (ctrl) init.signal = ctrl.signal;
     if (prio) init.priority = prio;
     entry.p = fetch(fetchPathFor(key), init).then(function (res) {
@@ -291,7 +296,7 @@ window._pageCleanup = [];
     if (target.origin !== location.origin) return null;
     var p = target.pathname;
     if (STAFF_DOCUMENT.test(p) || STAFF_DOCUMENT.test(location.pathname) || NO_PREFETCH.test(p) || /\.[a-z0-9]{2,5}$/i.test(p.replace(/\.html$/, ''))) return null;
-    var key = pageKey(ALIASES[pageKey(p)] || p);
+    var key = pageKey(routePath(target));
     if (_standalone[key]) return null;
     return key;
   }
@@ -589,7 +594,7 @@ window._pageCleanup = [];
   async function navigateInner(url, opts) {
     opts = opts || {};
     // A page that navigates away while its own scripts are still starting up
-    // (e.g. /tracker with no slug going to /archive) is a redirect: replace
+    // (e.g. /tracker with no slug going to /discover) is a redirect: replace
     // the entry, or Back would land on it and bounce straight forward again.
     if (!opts.replace && (_runningScripts || document.readyState === 'loading')) {
       var o2 = {};
@@ -606,8 +611,11 @@ window._pageCleanup = [];
 
     if (target.origin !== location.origin) { location.assign(target.href); return; }
 
-    var alias = ALIASES[pageKey(target.pathname)];
-    if (alias) target.pathname = alias;
+    var canonical = routePath(target);
+    if (canonical !== target.pathname) {
+      target.pathname = canonical;
+      if (fromPopstate) _origReplace.call(history, history.state, document.title, target.href);
+    }
 
     var samePage = pageKey(target.pathname) + target.search === pageKey(location.pathname) + location.search;
     if (!fromPopstate && !force && samePage) {

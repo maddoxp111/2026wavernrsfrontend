@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Discover — wavernrs</title>
+  <meta name="description" content="Explore comps and edits across WAVERNRS, open the Yedits trackers, and listen to the community’s Top 150 comps of all time.">
+  <link rel="stylesheet" href="/css/style.css?v=45c359eb0c8d">
+  <link rel="stylesheet" href="/css/discover-curated.css?v=45c359eb0c8d">
+  <script src="/js/status-card.js?v=45c359eb0c8d"></script>
+  <script src="/js/down.js?v=45c359eb0c8d"></script>
+  <style>
+    .ds{padding-top:8px;container-type:inline-size}
+    .ds-head,.ds-nav,.ds-tools,.ds-kind,.ds-summary,.ds-order,.ds-query,.ds-tune,.ds-chips{display:flex;align-items:center}
+    .ds-head{justify-content:space-between;gap:14px;margin-bottom:26px;border-bottom:1px solid var(--hair)}
+    .ds-head h1{margin:6px 0 22px}
+    .ds-nav{align-self:stretch;gap:clamp(22px,3vw,46px);font-size:17px;font-weight:700}
+    .ds-nav a{display:flex;align-items:center;gap:8px;height:100%;position:relative;text-decoration:none;color:var(--text-2)}
+    .ds-nav a[aria-current],.ds-nav a:hover,.ds-kind button[aria-pressed=true]{color:var(--text)}
+    .ds-nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;height:3px;border-radius:4px;inset-inline:0;background:var(--brand)}
+    .ds-nav svg,.ds-tools svg,.ds-order svg,.ds-chips svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ds-nav a[aria-current] svg{color:var(--brand)}
+    .ds-tools{gap:10px;flex-wrap:wrap}
+    .ds-tools :is(select,button,input),.ds-summary :is(select,button),.ds-advanced :is(input,select),.ds-chips button,.ds-more{font:inherit;cursor:pointer;background:none;color:inherit;border:0;margin:0;min-width:0;border-radius:0;box-shadow:none}
+    .ds-tools,.ds-summary,.ds-advanced,.ds-chips,.ds-more{font-size:14px;font-weight:600}
+    .ds button:focus-visible,.ds a:focus-visible,.ds select:focus-visible,.ds input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+    .ds-kind,.ds-query,.ds-tools .ds-tune,.ds-source,.ds-advanced :is(input,select),.ds-more{border:1px solid var(--hair);border-radius:100px;background:color-mix(in srgb,var(--surface) 64%,transparent);height:44px}
+    .ds-kind{padding:3px;gap:2px}
+    .ds-kind button{height:100%;padding:0 17px;border-radius:32px;color:var(--text-2);font-weight:700}
+    .ds-kind button[aria-pressed=true]{background:var(--text);color:var(--page-bg)}
+    .ds-query{margin-left:auto;flex:1 0 195px;max-width:340px;gap:9px;padding:0 14px;color:var(--text-2)}
+    .ds-query input{width:100%;cursor:text;padding:0;height:100%;border-radius:9px;color:var(--text);font-size:16px;font-weight:450}
+    .ds-query:focus-within{outline:2px solid var(--brand)}
+    .ds-query input:focus-visible{outline:none}
+    .ds-query input::placeholder{color:var(--text-2)}
+    .ds-source,.ds-order{display:flex;align-items:center;position:relative}
+    .ds-source select,.ds-order select{appearance:none;flex:1;width:100%;height:100%;padding:0 34px 0 16px;border-radius:100px}
+    .ds-tools option,.ds-advanced option,.ds-order option{background:var(--surface);color:var(--text)}
+    .ds-source svg,.ds-order svg{position:absolute;right:13px;width:14px;pointer-events:none}
+    .ds-tools .ds-tune{padding:0 15px;gap:8px}
+    .ds-tune[aria-expanded=true],.ds-tools .ds-tune:hover,.ds-source:hover,.ds-more:hover{border-color:var(--text-2)}
+    .ds-advanced:not([hidden]){display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:12px;padding:20px 0 8px}
+    .ds-advanced label{display:grid;gap:8px;color:var(--text-2);min-width:0}
+    .ds-advanced :is(select,input){width:100%;padding:0 10px;border-radius:9px;min-height:42px;color:var(--text)}
+    .ds-summary{justify-content:space-between;color:var(--text-2);margin:14px 0 13px;gap:8px}
+    .ds-order select{padding:0 20px 0 4px;height:35px;color:var(--text);text-align:right}
+    .ds-order svg{right:0}
+    .ds-chips{gap:6px;flex-wrap:wrap}
+    .ds-chips:not(:empty){margin-top:16px}
+    .ds-chips button{display:flex;align-items:center;border-radius:50px;padding:7px 12px;background:var(--hair);gap:5px;font-size:13px}
+    .ds-chips svg{width:14px;height:14px}
+    .ds-chips button:last-child{color:var(--text);text-decoration:underline;text-underline-offset:3px;background:transparent}
+    .ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,174px),1fr));gap:25px 18px}
+    .ds-sleeve{position:relative;display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 6px 18px #0002;isolation:isolate}
+    .ds-sleeve img,.ds-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .ds-art{display:grid;place-items:center;font-size:48px;font-weight:900;color:#ffffff7a;letter-spacing:-.065em}
+    .ds-item{position:relative;min-width:0;container-type:inline-size}
+    .ds-item a{display:block;color:inherit;text-decoration:none}
+    .ds-title,.ds-sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ds-title{margin-top:11px;font-size:16px;font-weight:730;letter-spacing:-.025em}
+    .ds-sub{margin-top:4px;font-size:14px;color:var(--text-2)}
+    .ds-badge{position:absolute;top:9px;left:9px;background:#090909ab;backdrop-filter:blur(12px);color:#fff;border:1px solid #ffffff1a;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650;letter-spacing:-.01em}
+    .ds-item button{position:absolute;right:10px;top:0;transform:translateY(calc(100cqw - 52px));width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:0;box-shadow:0 4px 12px #0004;cursor:pointer;background:var(--brand);color:var(--on-brand)}
+    .ds-art::before,.dc-art::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,transparent 0 20%,#0007 20.5% 21%,transparent 21.5%),repeating-radial-gradient(circle,#15151ac9 0 1px,#202026c9 1.5px 2px),conic-gradient(#0a0a0c,#767676,#0a0a0c 38%,#131313,#676767 74%,#111);box-shadow:inset 0 0 0 3px #111,0 3px 8px #0006;mask:radial-gradient(circle,transparent 0 21%,#000 21.5%)}
+    .ds-art,.ds .dc-art{background-blend-mode:multiply;background-color:#77757e!important}
+    .ds-art{font-size:10cqw;color:white}
+    .ds-advanced{color-scheme:dark}
+    .theme-light .ds-advanced{color-scheme:light}
+    .ds-item button:disabled{cursor:progress}
+    .ds-order select{max-width:155px}
+    .ds-grid[aria-busy="true"]:empty{min-height:30vh}
+    .ds-item button svg{width:23px;fill:currentColor}
+    .ds-end{display:flex;align-items:center;justify-content:center;gap:16px;padding:28px 0 20px;flex-wrap:wrap}
+    .ds-more{padding:0 25px}
+    .ds-empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--text-2)}
+    @media(hover:hover){
+      .ds-item button{opacity:0}
+      .ds-item:hover button,.ds-item:focus-within button{opacity:1}
+      .ds-item:hover img{transform:scale(1.04)}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .ds-item button,.ds-item img{transition:.22s opacity,.35s transform}
+      .ds-item{animation:ds-rise .26s ease-out both}
+      @keyframes ds-rise{from{opacity:0;transform:translateY(6px)}}
+    }
+    @container(max-width:780px){
+      .ds-head{flex-direction:column;align-items:start;gap:0;margin-bottom:18px}
+      .ds-head h1{margin-bottom:8px}
+      .ds-nav{height:47px;justify-content:space-between;gap:7px;font-size:15px}
+      .ds-nav a{gap:5px}
+      .ds-nav svg{width:16px}
+      .ds-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}
+      .ds-query{order:-1;max-width:none;flex-basis:100%}
+      .ds-kind{flex:1}
+      .ds-kind button{flex:1;padding:0 12px}
+      .ds-advanced:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+      .ds-advanced label:first-child{grid-column:1/-1}
+      .ds-advanced :is(input,select){font-size:16px}
+    }
+    @container(max-width:530px){
+      .ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .ds-kind{flex-basis:100%}
+      .ds-source{flex:1}
+      .ds-tools{gap:8px}
+      .ds-title{font-size:15px}
+      .ds-sub,.ds-summary{font-size:13px}
+      .ds-summary{margin-block:7px}
+    }
+    @container(max-width:335px){.ds-nav svg{display:none}.ds-tools .ds-tune{padding:0 10px}}
+  </style>
+</head>
+<body>
+<div id="view">
+ <main class="ds">
+  <header class="ds-head">
+   <h1 class="wv-page-title">Discover</h1>
+   <nav class="ds-nav" aria-label="Discover music">
+    <a href="/discover" data-view="all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M5.8 12a6.2 6.2 0 0 1 6.2-6.2M18.2 12a6.2 6.2 0 0 1-6.2 6.2"/></svg>All music</a>
+    <a href="/discover?view=trackers" data-view="trackers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 9v12"/></svg>Trackers</a>
+    <a href="/discover?view=top" data-view="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H3v1q0 5 5 5M17 6h4v1q0 5-5 5M12 15v5M7 21h10"/></svg>Top 150</a>
+   </nav>
+  </header>
+  <div id="discover-content"></div>
+ </main>
+</div>
+<script src="/js/api.js?v=45c359eb0c8d"></script>
+<script src="/js/layout.js?v=45c359eb0c8d"></script>
+<script src="/js/player.js?v=45c359eb0c8d"></script>
+<script src="/js/router.js?v=45c359eb0c8d"></script>
+<script src="/js/discover-curated.js?v=45c359eb0c8d"></script>
+<script src="/js/discover.js?v=45c359eb0c8d"></script>
+<script>initPlayer(); window.renderDiscover();</script>
+</body>
+</html>

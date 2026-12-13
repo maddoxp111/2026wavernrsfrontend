@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    if (/^\/archive(?:\.html)?\/?$/.test(location.pathname) && ['top', 'trackers'].includes(new URLSearchParams(location.search).get('view'))) {
+      location.replace('/discover' + location.search + location.hash);
+    }
+  </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — archive</title>
-  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
-  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
-  <script src="/js/down.js?v=c6a23bba7acf"></script>
+  <link rel="stylesheet" href="/css/style.css?v=45c359eb0c8d">
+  <script src="/js/status-card.js?v=45c359eb0c8d"></script>
+  <script src="/js/down.js?v=45c359eb0c8d"></script>
   <style>
     .arc-top { display: flex; flex-direction: column; gap: 10px; }
     .arc-sub { margin: 0; font-size: 14px; color: var(--text-2); max-width: 560px; line-height: 1.55; }
@@ -287,10 +292,10 @@
 <div id="view">
   <div class="loading"><div class="spinner"></div></div>
 </div>
-<script src="/js/api.js?v=c6a23bba7acf"></script>
-<script src="/js/layout.js?v=c6a23bba7acf"></script>
-<script src="/js/player.js?v=c6a23bba7acf"></script>
-<script src="/js/router.js?v=c6a23bba7acf"></script>
+<script src="/js/api.js?v=45c359eb0c8d"></script>
+<script src="/js/layout.js?v=45c359eb0c8d"></script>
+<script src="/js/player.js?v=45c359eb0c8d"></script>
+<script src="/js/router.js?v=45c359eb0c8d"></script>
 <script>
 var _wvBadges = null;
 function _onyxIcon(id) {
@@ -1156,6 +1161,7 @@ function _arcMoreArtists() {
 
 // ── View toggle ──────────────────────────────────────────────────────────────
 function arcSetView(view, kind) {
+  if ((view === 'top' || view === 'trackers') && /^\/archive(?:\.html)?\/?$/.test(location.pathname)) return navigate('/discover?view=' + view);
   if (view === 'comps' || view === 'edits') { kind = view; view = 'all'; }
   if (view === 'highlighted') view = 'home';
   if (ARC_VIEWS.indexOf(view) < 0) view = 'all';
@@ -1576,7 +1582,7 @@ function arcHomeOpen() {
     '<div class="ah-two">' +
       '<section class="ah-card" id="ah-eotw">' + ahHead('Edit of the Week', 'the weekly vote in the yedits discord', { href: '/awards', label: 'hall of fame' }) +
         '<div class="ah-feat"><div class="wv-skel" style="aspect-ratio:1;border-radius:12px;"></div><div><div class="wv-skel" style="height:10px;width:40%;"></div><div class="wv-skel" style="height:20px;width:80%;margin:10px 0 8px;"></div><div class="wv-skel" style="height:12px;width:50%;"></div></div></div></section>' +
-      '<section class="ah-card" id="ah-top">' + ahHead('Top 150', 'the community ranking', { href: '/archive?view=top', view: 'top', label: 'full list' }) + ahSkRows(5) + '</section>' +
+      '<section class="ah-card" id="ah-top">' + ahHead('Top 150', 'the community ranking', { href: '/discover?view=top', view: 'top', label: 'full list' }) + ahSkRows(5) + '</section>' +
     '</div>' +
     '<section class="ah-sec" id="ah-new">' + ahHead('Just archived', 'the newest saves, as they come in', { href: '/archive?sort=newest', view: 'all', sort: 'newest' }) + ahSkRail(8) + '</section>' +
     '<section class="ah-sec" id="ah-played">' + ahHead('Most played comps', 'what people keep coming back to', { href: '/archive?kind=comps&sort=plays', view: 'comps', sort: 'plays' }) + ahSkRail(8) + '</section>' +
@@ -1812,7 +1818,7 @@ function arcHomeLoad(h) {
     var on = d && typeof d.on_site === 'number' ? d.on_site : items.filter(function (i) { return i.on_site; }).length;
     h.d.top = items;
     if (!items.length) return ahDrop('ah-top');
-    ahSec('ah-top').innerHTML = ahHead('Top ' + items.length, 'the yedits ranking, by 100greenmen and mp', { href: '/archive?view=top', view: 'top', label: 'full list' }) +
+    ahSec('ah-top').innerHTML = ahHead('Top ' + items.length, 'the yedits ranking, by 100greenmen and mp', { href: '/discover?view=top', view: 'top', label: 'full list' }) +
       items.slice(0, 5).map(function (i) {
         var href = i.on_site && i.album_id ? '/album?id=' + encodeURIComponent(i.album_id) : '/archive?q=' + encodeURIComponent(i.listed_as || i.title || '');
         var art = ahImg(i.cover_url, 96);
@@ -1821,7 +1827,7 @@ function arcHomeLoad(h) {
           '<span style="min-width:0;"><b>' + escHtml(ahT(i.title)) + '</b><i>' + escHtml([i.creator, i.era].filter(Boolean).join(' · ')) + '</i></span></a>';
       }).join('') +
       '<div class="ah-rank-ft"><button class="wv-btn-play" style="min-height:40px;padding:0 18px;" data-ah="playtop">' + AH_PLAY.replace(/16/g, '13') + 'play the top 10</button>' +
-      '<a class="ah-ghost" href="/archive?view=top" data-ah="view" data-v="top">see all ' + items.length + '</a></div>';
+      '<a class="ah-ghost" href="/discover?view=top" data-ah="view" data-v="top">see all ' + items.length + '</a></div>';
     arcHomeExplore();
   });
 
@@ -1977,7 +1983,7 @@ function ahPicks(h, eraName, tries) {
   var chips = '<div class="ah-chips" role="group" aria-label="Pick an era">' + eras.map(function (e) {
     return '<button class="ah-chip' + (e.name === eraName ? ' on' : '') + '" data-ah="pickera" data-era="' + escHtml(e.name) + '" aria-pressed="' + (e.name === eraName) + '">' + escHtml(e.name) + '</button>';
   }).join('') + '</div>';
-  var head = ahHead('Tracker picks', 'starred on the yedits trackers', { href: '/archive?view=trackers', view: 'trackers', label: 'trackers' });
+  var head = ahHead('Tracker picks', 'starred on the yedits trackers', { href: '/discover?view=trackers', view: 'trackers', label: 'trackers' });
   var shown = !el.hidden;
   if (shown) el.innerHTML = head + chips + ahSkRail(7);
   if (!h.picks[eraName]) h.picks[eraName] = api('/trackers/picks?era=' + encodeURIComponent(eraName)).then(function (d) { return (d && d.items) || []; }).catch(function () { delete h.picks[eraName]; return null; });
@@ -2022,8 +2028,8 @@ function arcHomeExplore() {
     ['/archive?kind=comps', 'comps', 'Comps', 'full albums reimagined, era by era', q8(cov(d.comps)) || ty('<span style="font-size:34px;font-weight:850;letter-spacing:-.04em;">LP</span>', 'comps')],
     ['/archive?kind=edits', 'edits', 'Edits', 'single songs reworked, remixed and finished', q8(cov(d.edits)) || ty('<span style="font-size:34px;font-weight:850;letter-spacing:-.04em;">1/1</span>', 'edits')],
     ['/archive?view=artists', 'artists', 'Creators', 'everyone with something saved here', avs.length >= 3 ? '<div class="ah-x-art avs">' + avs.map(function (u) { return '<i style="background-image:url(&quot;' + escHtml(ahImg(u, 120)) + '&quot;)"></i>'; }).join('') + '</div>' : ty(ico('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'), 'creators')],
-    ['/archive?view=top', 'top', 'Top 150', 'the community ranking of the best comps', q8(cov(d.top)) || ty('<span style="font-size:38px;font-weight:850;letter-spacing:-.05em;">150</span>', 'ranked')],
-    ['/archive?view=trackers', 'trackers', 'Trackers', 'the yedits trackers, matched to the archive', (_trackers && _trackers.length >= 4 ? '<div class="ah-x-art q4" style="grid-template-rows:1fr;">' + _trackers.slice(0, 4).map(function (t) { return '<i style="background-image:url(&quot;' + escHtml(ahImg(t.cover, 200)) + '&quot;)"></i>'; }).join('') + '</div>' : '') || ty(ico('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), 'trackers')],
+    ['/discover?view=top', 'top', 'Top 150', 'the community ranking of the best comps', q8(cov(d.top)) || ty('<span style="font-size:38px;font-weight:850;letter-spacing:-.05em;">150</span>', 'ranked')],
+    ['/discover?view=trackers', 'trackers', 'Trackers', 'the yedits trackers, matched to the archive', (_trackers && _trackers.length >= 4 ? '<div class="ah-x-art q4" style="grid-template-rows:1fr;">' + _trackers.slice(0, 4).map(function (t) { return '<i style="background-image:url(&quot;' + escHtml(ahImg(t.cover, 200)) + '&quot;)"></i>'; }).join('') + '</div>' : '') || ty(ico('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'), 'trackers')],
     ['/awards', '', 'Hall of Fame', 'every edit of the week and onyx pick', q8(cov(d.eotw)) || ty(ARC_TROPHY.replace('width="13" height="13"', 'width="36" height="36"'), 'award winners')],
     ['/eras', '', 'Eras', 'every era, with its comps and edits', q8(cov(d.eras, 'cover')) || ty(ico('<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>'), 'eras')],
     ['', 'surprise', 'Surprise me', 'spin the archive for a random comp', ty(AH_DICE.replace('width="15" height="15"', 'width="40" height="40"').replace('stroke-width="2.2"', 'stroke-width="1.7"'), 'random pick')],

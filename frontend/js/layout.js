@@ -49,8 +49,6 @@
     var name = p.slice(p.lastIndexOf('/') + 1);
     if (!name || name === 'index') return 'home';
     var ALIAS = {
-      discover: 'browse',
-      resources: 'archive',
       eras: 'browse',
       history: 'library',
       'archive-artist': 'archive',
@@ -59,7 +57,7 @@
       'playlist-builder': 'playlists',
       artist: 'artists',
     };
-    var KNOWN = ['extras','browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
+    var KNOWN = ['discover','extras','browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
       'feed', 'playlists', 'playlist', 'upload', 'settings', 'about', 'album', 'track', 'artist',
       'search', 'community', 'lp', 'modpanel', 'archivepanel', 'archivetrackers', 'profile', 'admin', 'playlists',
       'music', 'tracker', 'notifications', 'wrapped', 'awards', 'whatsnew', 'games', 'status', 'privacy'];
@@ -69,8 +67,7 @@
 
   // ── Nav item — pill-style button rendered as <a> ─────────────
   function navItem(id, label, href, iconName) {
-    var cur = pageId();
-    var active = (cur === id || (id === 'profile' && cur === 'profile')) ? ' is-active' : '';
+    var active = mainTab() === id ? ' is-active' : '';
     return '<a href="' + href + '" class="wv-nav-item' + active + '" data-page="' + id + '">' +
            icon(iconName || id) + '<span>' + label + '</span></a>';
   }
@@ -82,16 +79,17 @@
   // sections.
   var NAV_MAIN = [
     ['home','Home','/index','home'],
+    ['discover','Discover','/discover','discover'],
     ['charts','Charts','/charts','chart'],
-    ['archive','Ye Archive','/resources','archive'],
-    ['feed','Following','/feed','feed'],
+    ['resources','Ye Archive','/resources','archive'],
     ['library','Library','/library','list'],
     ['extras','Extras','/extras','more']
   ];
   function mainTab(){
     var cur=pageId();
-    if(['lp','artists','music','stats','about','awards','status','privacy','whatsnew','wrapped'].includes(cur))return 'extras';
-    if(['browse','eras'].includes(cur)||location.pathname==='/archive')return 'home';
+    if(cur === 'tracker') return 'discover';
+    if(['feed','lp','artists','music','stats','about','awards','status','privacy','whatsnew','wrapped'].includes(cur))return 'extras';
+    if(['archive','browse','eras'].includes(cur))return 'home';
     return cur;
   }
   function _skin() {
@@ -151,7 +149,7 @@
 
   // Spotify pins sections into the library list as rows with square art.
   function _spPinRow(id, label, href, iconName) {
-    var cur = pageId();
+    var cur = mainTab();
     return '<a href="' + href + '" class="wv-lib-row sp-pin' + (cur === id ? ' now' : '') + '" data-page="' + id + '" ' +
       'onclick="navigate(\'' + href + '\');return false;">' +
       '<div class="wv-lib-art sp-pin-art">' + icon(iconName) + '</div>' +
@@ -214,15 +212,11 @@
       'onkeydown="if(event.key===\'Enter\'){var q=this.value.trim();if(q)navSearch(q);}">' +
       '</div>';
 
-    html += _amSection('Apple Music', [
-      ['home', 'Home', '/index', 'home'],
+    html += _amSection('Apple Music', NAV_MAIN);
+    html += _amSection('More', [
       ['browse', 'Browse', '/browse', 'discover'],
       ['lp', 'Live LPs', '/lp', 'headphones'],
-      ['charts', 'Charts', '/charts', 'chart'],
       ['community', 'Community', '/community', 'community'],
-    ]);
-    html += _amSection('Library', [
-      ['library', 'Recently Added', '/library', 'list'],
       ['artists', 'Editors', '/artists', 'profile'],
       ['music', 'Artists', '/music', 'mic'],
       ['archive', 'Archive', '/archive', 'archive'],
@@ -382,7 +376,7 @@
   // Spotify: one bar across the whole window. Mark on the left, Home and the
   // search pill dead centre, account cluster on the right.
   function _topbarSpotify(isLoggedIn, user) {
-    var cur = pageId();
+    var cur = mainTab();
     var html = '<button id="wv-menu-btn" class="wv-icon-circle" onclick="window.openMobileDrawer()" style="display:none;" aria-label="Menu">' + icon('menu') + '</button>';
     html += '<div class="sp-top-l">' +
       '<a href="/index" class="sp-mark" onclick="navigate(\'/index\');return false;" aria-label="wavernrs">' +
@@ -565,42 +559,46 @@
 
   // ── Mobile tabs ───────────────────────────────────────────────
   function buildMobileTabsHTML() {
-    var cur = pageId();
+    var cur = mainTab();
     var tabs = [
       { id: 'home', label: 'Home', href: '/index', ic: 'home' },
+      { id: 'discover', label: 'Discover', href: '/discover', ic: 'discover' },
       { id:'charts', label:'Charts', href:'/charts', ic:'chart' },
       { id: 'search', label: 'Search', href: '/search', ic: 'search' },
       { id: 'library', label: 'Library', href: '/library', ic: 'list' },
     ];
     return tabs.map(function(t) {
       var active = cur === t.id ? ' active' : '';
-      return '<a href="' + t.href + '" class="wv-tab-btn' + active + '" data-page="' + t.id + '">' +
+      return '<a href="' + t.href + '" class="wv-tab-btn' + active + '" data-page="' + t.id + '"' + (active ? ' aria-current="page"' : '') + '>' +
              icon(t.ic) + '<span>' + t.label + '</span></a>';
     }).join('');
   }
 
   // ── Update active nav after SPA navigation ────────────────────
   function updateActive() {
+    var tab = mainTab();
     document.querySelectorAll('.previewNav a').forEach(function(el) {
-      var active=el.dataset.page===mainTab();
+      var active=el.dataset.page===tab;
       el.classList.toggle('sel',active);
       if(active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
     });
     var cur = pageId();
     document.querySelectorAll('.wv-nav-item[data-page]').forEach(function(el) {
-      el.classList.toggle('is-active', el.dataset.page === cur);
+      el.classList.toggle('is-active', el.dataset.page === tab);
     });
     document.querySelectorAll('.wv-tab-btn[data-page]').forEach(function(el) {
-      el.classList.toggle('active', el.dataset.page === cur);
+      var active = el.dataset.page === tab;
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
     document.querySelectorAll('.wv-side-foot a[data-page]').forEach(function(el) {
       el.classList.toggle('is-active', el.dataset.page === cur);
     });
     document.querySelectorAll('.sp-pin[data-page]').forEach(function(el) {
-      el.classList.toggle('now', el.dataset.page === cur);
+      el.classList.toggle('now', el.dataset.page === tab);
     });
     document.querySelectorAll('.sp-home').forEach(function(el) {
-      el.classList.toggle('is-active', cur === 'home');
+      el.classList.toggle('is-active', tab === 'home');
     });
     _navBtnsState();
     _closeShellOverlays();
