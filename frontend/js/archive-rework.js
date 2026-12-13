@@ -13,7 +13,7 @@
     const files=st.visuals||{};
     const albums=(st.disco?.albums||[]).map(a=>a.cover_sm||a.cover).filter(Boolean);
     const photos=[
-      (st.unr?.items||[]).find(a=>a.art)?.art,st.pfp,files.insta,(st.yz||[]).find(Boolean),files.tours,
+      (st.unr?.items||[]).find(a=>a.art)?.art,'/images/tweets-jik2.jpg',files.insta,(st.yz||[]).find(Boolean),files.tours,
       albums[2]||albums[0],files.yews,albums[0],files.today
     ];
     const active=target.contains(document.activeElement)&&document.activeElement.dataset.view;

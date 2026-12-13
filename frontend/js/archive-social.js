@@ -19,16 +19,6 @@
     views: 'M4 21V10M10 21V3M16 21V8M22 21V13',
     share: 'M12 16V3M7 8l5-5 5 5M4 13v7h16v-7'
   };
-  const olderAvatar = 'https://yzy-twts.com/images/pfps/jik2.jpg';
-  function useArchivedAvatar(img) {
-    if (!img) return;
-    const original = img.dataset.wvOrig || img.getAttribute('src');
-    if (!original || original.includes('blank.jpg')) {
-      img.style.visibility = '';
-      img.dataset.wvOrig = olderAvatar;
-      img.src = olderAvatar;
-    }
-  }
   const eraFor = year => !year || year >= 2023 ? 'now' : year <= 2012 ? 'early' : year <= 2016 ? 'classic' : 'bird';
   function element(tag, cls, text) {
     const el = document.createElement(tag);
@@ -40,7 +30,6 @@
     const profile = $('#tw-top .tw-prof',tweets);
     if (!profile || $('.ars-account',profile)) return;
     const data = window.yeArchiveTweetProfile || {};
-    useArchivedAvatar($('img',profile));
     const head = element('div','ars-account');
     const name = $('.tw-pn',profile).textContent;
     const caption = $('.tw-pu',profile);
@@ -116,7 +105,6 @@
     }
     const badge=$('.tw-tag',card);
     if(badge)badge.title='Banger';
-    useArchivedAvatar($('.tw-pfp',card));
   }
   function skinTweet(card) {
     const year = Number(card.dataset.tweetYear);
