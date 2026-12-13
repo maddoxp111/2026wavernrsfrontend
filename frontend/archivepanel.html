@@ -421,6 +421,28 @@
           '<div id="ov-types" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;font-size:13px;margin-top:8px;">…</div>' +
         '</div>' +
 
+        '<section class="wv-card" id="project-recovery" style="padding:18px 22px;margin-bottom:16px;"><strong>Recover failed projects</strong><div style="font-size:13px;color:var(--text-2);margin:6px 0 14px">Across Discord, Reddit and tracker sources. Check the archive log first, then retry eligible projects in batches.</div>' +
+          '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+          '<strong style="flex:1 1 106px">Untitled</strong>' +
+
+          '<button type="button" class="wv-pill" id="ur-check">Check failures</button>' +
+          '<button type="button" class="wv-pill brand" id="ur-run" style="display:none">Retry</button>' +
+          '<button type="button" class="wv-pill" id="ur-stop" style="display:none">Stop checks</button></div>' +
+          '<div id="ur-summary" role="status" style="margin-top:6px;font-size:13px;color:var(--text-2);line-height:1.55"></div>' +
+          '<div id="ur-progress" role="status" style="font-size:13px;line-height:1.55"></div>' +
+
+        '<div style="height:1px;background:var(--hair);margin:14px 0;"></div>' +
+          '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+          '<strong style="flex:1 1 106px">Samply</strong>' +
+
+          '<button type="button" class="wv-pill" id="sr-check">Check failures</button>' +
+          '<button type="button" class="wv-pill brand" id="sr-run" style="display:none">Retry</button>' +
+          '<button type="button" class="wv-pill" id="sr-stop" style="display:none">Stop checks</button></div>' +
+          '<div id="sr-summary" role="status" style="margin-top:6px;font-size:13px;color:var(--text-2);line-height:1.55"></div>' +
+          '<div id="sr-progress" role="status" style="font-size:13px;line-height:1.55"></div>' +
+
+        '</section>' +
+
         '<div class="wv-card" id="ov-fail-card" style="padding:14px 22px;margin-bottom:16px;display:none;">' +
           '<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);">Why imports failed</div>' +
           '<div id="ov-fails" style="display:flex;flex-direction:column;gap:5px;margin-top:8px;font-size:12.5px;"></div>' +
@@ -721,6 +743,66 @@
       document.addEventListener('visibilitychange', function() { if (document.hidden) return; var m = window._apMiss; window._apMiss = {}; Object.keys(m).forEach(function(k) { m[k](); }); });
     }
     var apPoll = function(k, el, fn) { var run = function() { if (!document.getElementById(el)) return; if (document.hidden) { window._apMiss[k] = run; return; } fn(); }; return run; };
+    [['ur','Untitled'],['sr','Samply']].forEach(function initRecovery([prefix,label]){
+      const lookup=id=>document.getElementById(prefix+'-'+id);
+      const run=lookup('run'),check=lookup('check'),stop=lookup('stop'),summary=lookup('summary'),progress=lookup('progress');
+      const base='/discord/'+label.toLowerCase()+'-recovery';
+      const post=body=>api(base,{method:'POST',body:JSON.stringify(body)});
+      const show=(el,v)=>el.style.display=v?'':'none';
+      check.setAttribute('aria-label','Check '+label+' failures');
+      let after=null,timer;
+      function fail(e){
+        clearTimeout(timer);
+        check.disabled=false;show(run,false);show(stop,false);
+        progress.textContent=e.message || 'Status unavailable. Check the log before retrying.';
+      }
+      function paint(data){
+        if(!progress.isConnected)return;
+        clearTimeout(timer);
+        const active=data.status==='running';
+        after=data.next||null;
+        check.disabled=active;show(stop,active);stop.disabled=false;
+        show(run,!active && data.status==='done' && !!after && !data.paused);
+        run.textContent='Retry next batch';run.disabled=false;
+        if(data.status==='idle')return;
+        const reasons={proxy_auth:'Check the proxy login before retrying.',rate_limited:'The provider is limiting requests.',configuration:'Check the provider settings.',access_denied:'The provider refused access.',paused:'Queue paused.',cancelled:'Stopped by staff.',provider_unavailable:'The provider is unavailable.',probe_inconclusive:'The project could not be verified.',recovery_unavailable:'Check the archive log and try again.'};
+        summary.textContent=active?'Checking '+label+' projects before retrying.':'Queued projects still need to finish importing. Check the import log for results.';
+        progress.textContent=[active?'Checking links':data.status==='done'?'Batch checked':'Checks stopped',
+          (data.checked||0)+' checked',(data.queued||0)+' queued',(data.unavailable||0)+' unavailable',
+          (data.changed||0)+' changed',reasons[data.reason] || (data.reason?'Review the import log.':'')].filter(Boolean).join(' · ');
+        if(active)timer=setTimeout(poll,1800);
+      }
+      async function poll(){
+        if(!progress.isConnected)return;
+        try{paint(await api(base));}catch(err){fail(err)}
+      }
+      check.onclick=async()=>{
+        check.disabled=true;show(run,false);after=null;
+        summary.textContent='Reading failed '+label+' jobs…';progress.textContent='';
+        try{
+          const current=await api(base);
+          if(current.status==='running'){summary.textContent='A recovery batch is already running.';paint(current);return;}
+          const d=await post({dryRun:true});
+          summary.textContent=[d.failedRows+' failed entries',d.projects+' projects',d.eligible+' eligible for checks',d.protected+' protected'].join(' · ');
+          const labels={saved_or_active:'already saved or active',saved:'already saved',other_status:'another job exists',review:'staff review',protected:'previous decision',source_scope:'out of scope',backoff:'waiting to retry',opted_out:'opted out',source_paused:'source paused',channel_policy:'channel policy',restricted:'restricted',sensitive_record:'manual review'};
+          const exclusions=Object.entries(d.excluded||{}).map(([reason,n])=>n+' '+(labels[reason]||'other'));
+          if(exclusions.length)progress.textContent='Kept out of this batch — '+exclusions.join(' · ');
+          check.disabled=false;
+          if(d.paused)progress.textContent='The queue is paused. No jobs were changed.';
+          if(d.eligible&&!d.paused){show(run,true);run.disabled=false;run.textContent='Retry up to '+Math.min(10,d.eligible);}
+        }catch(err){summary.textContent='Check unavailable.';fail(err)}
+      };
+      run.onclick=async()=>{
+        check.disabled=true;run.disabled=true;
+        try{paint(await post({dryRun:false,limit:10,...(after?{after}:{})}));}catch(err){fail(err)}
+      };
+      stop.onclick=async()=>{
+        stop.disabled=true;
+        try{await api(base+'/stop',{method:'POST',body:'{}'});await poll();}catch(err){fail(err)}
+      };
+      window._pageCleanup=window._pageCleanup||[];
+      window._pageCleanup.push(()=>clearTimeout(timer));
+    });
     if (!window._ovPoll) window._ovPoll = setInterval(apPoll('ov', 'ov-total', function() { loadOverview(); rdLoad(true); }), 30000);
     if (!window._mjPoll) window._mjPoll = setInterval(apPoll('mj', 'mj-list', function() { loadMegaJobs(true); }), 10000);
     dcLoad();
