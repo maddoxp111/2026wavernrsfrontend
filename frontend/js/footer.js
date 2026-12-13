@@ -3,7 +3,7 @@
 
   var DISCORD = 'https://discord.gg/j2jGmw5CZH';
   var SEEN_KEY = 'wv_whatsnew_seen';
-  var HIDE_PATHS = /^\/(games|playlist-builder|upload|login|register|offline|auth-callback|adminpanel|modpanel|archivepanel|archivetrackers|claim)(\.html)?\/?$/;
+  var HIDE_PATHS = /^\/(playlist-builder|upload|login|register|offline|auth-callback|adminpanel|modpanel|archivepanel|archivetrackers|claim)(\.html)?\/?$/;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }

@@ -39,7 +39,6 @@
     whatsnew: ["What's new on wavernrs", 'Every new feature and fix on wavernrs, as it ships.'],
     notifications: ['Notifications on wavernrs', 'Likes, new followers, milestones, replies, leaks of songs you follow and listening parties, all in one place.'],
     feed: ['Your feed on wavernrs', 'New comps and edits from the yeditors you follow.'],
-    games: ['Games on wavernrs', 'Ye guessing games and quizzes.'],
     status: ['wavernrs status', 'Live status of the wavernrs site and API.'],
     album: ['A comp on wavernrs', 'Listen to this comp on wavernrs.'],
     track: ['An edit on wavernrs', 'Listen to this edit on wavernrs.'],

@@ -30,8 +30,8 @@ window._pageCleanup = [];
 
   // Pages that are not in-app (no #view) or must never be served from cache.
   var STAFF_DOCUMENT = /^\/(archivepanel|archivetrackers|modpanel|adminpanel)(\.html)?\/?$/;
-  var NO_SPA = /^\/(login|register|status|games|auth-callback)(\.html)?$/;
-  var NO_PREFETCH = /^\/(login|register|status|auth-callback|games|logout|api)(\/|\.html$|$)/;
+  var NO_SPA = /^\/(login|register|status|auth-callback)(\.html)?$/;
+  var NO_PREFETCH = /^\/(login|register|status|auth-callback|logout|api)(\/|\.html$|$)/;
   function routePath(target) {
     if (pageKey(target.pathname) === '/archive' && ['top', 'trackers'].includes(target.searchParams.get('view'))) return '/discover';
     return target.pathname;

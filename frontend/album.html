@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — comp</title>
-  <link rel="stylesheet" href="/css/style.css?v=45c359eb0c8d">
-  <script src="/js/status-card.js?v=45c359eb0c8d"></script>
-  <script src="/js/down.js?v=45c359eb0c8d"></script>
+  <link rel="stylesheet" href="/css/style.css?v=329c384fcee6">
+  <script src="/js/status-card.js?v=329c384fcee6"></script>
+  <script src="/js/down.js?v=329c384fcee6"></script>
   <style>
     /* ── comp page: skeleton ─────────────────────────────── */
     .alb-sk { padding: 28px 0; }
@@ -124,6 +124,31 @@
     #album-container #rating-widget { flex:1 0 100%; display:flex; justify-content:inherit; min-width:0; margin-top:5px; }
     #album-container .wv-icon-btn { min-height:42px; min-width:42px; }
     #album-container :is(#wv-otw-pills,#wv-tracker-pills):empty { display:none; }
+    .alb-sources { display:flex; align-items:center; flex-wrap:wrap; gap:0 16px; }
+    .alb-sources:not(:has(#wv-tracker-pills:empty)) { margin-top:8px; }
+    .alb-sources .alb-credit-link { display:inline-flex; min-height:44px; align-items:center; font-size:12px; color:var(--text-2); text-decoration:none; }
+    .alb-sources .alb-credit-link:hover { text-decoration:underline; }
+    .alb-trk-open { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0; border:0; background:none; font:inherit; font-size:13px; font-weight:650; color:var(--text); cursor:pointer; }
+    .alb-trk-open svg:first-child, .alb-trk-open:hover { color:var(--brand); }
+    .alb-trk-open svg:last-child { color:var(--text-2); }
+    .alb-trk-dialog { margin:auto; width:min(440px,94vw); max-width:none; padding:0; text-align:left; color:var(--text); background:var(--elevated,var(--surface-1)); border:1px solid var(--hair-strong); border-radius:20px; box-shadow:0 16px 60px #0005; }
+    .alb-trk-dialog::backdrop { background:#0008; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+    .alb-trk-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 10px 12px 20px; border-bottom:1px solid var(--hair); }
+    .alb-trk-dialog h2 { font-size:19px; letter-spacing:-.04em; font-weight:800; margin:0; }
+    .alb-trk-dialog button { background:none; color:var(--text-2); display:grid; place-items:center; border:0; cursor:pointer; width:44px; height:44px; border-radius:50%; }
+    .alb-trk-scroll { max-height:62vh; max-height:62dvh; overflow:auto; overscroll-behavior:contain; padding:0 20px 12px; }
+    .alb-trk-group { padding:12px 0 4px; overflow-wrap:anywhere; }
+    .alb-trk-group + .alb-trk-group { border-top:1px solid var(--hair); }
+    .alb-trk-group h3 { margin:0; font-size:14px; font-weight:700; letter-spacing:-.015em; }
+    .alb-trk-group a { display:flex; min-height:44px; gap:8px; align-items:center; margin:0 -8px; padding:6px 8px; border-radius:9px; color:var(--text-2); text-decoration:none; font-size:13px; }
+    .alb-trk-group a svg { flex-shrink:0; margin-left:auto; }
+    .alb-trk-star { color:#ecac34; font-size:16px; }
+    .alb-trk-dialog :is(a,button):hover { background:var(--surface-hover); color:var(--text); }
+    .alb-sources :is(a,button):focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
+    @media(max-width:640px) {
+      .alb-sources { justify-content:center; }
+      .alb-trk-dialog { width:100%; margin:auto 0 0; border-radius:22px 22px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+    }
     @media(min-width:769px) {
       .alb-menu { max-height:calc(100dvh - 26px); overflow-y:auto; overscroll-behavior:contain; }
       #album-container .wv-hero { align-items:center; gap:clamp(24px,3vw,46px); }
@@ -145,12 +170,12 @@
 </div>
 </div><!-- /view -->
 
-<script src="/js/api.js?v=45c359eb0c8d"></script>
-<script src="/js/layout.js?v=45c359eb0c8d"></script>
-<script src="/js/player.js?v=45c359eb0c8d"></script>
-<script src="/js/router.js?v=45c359eb0c8d"></script>
-<script src="/js/playlists.js?v=45c359eb0c8d"></script>
-<script src="/js/ratings.js?v=45c359eb0c8d"></script>
+<script src="/js/api.js?v=329c384fcee6"></script>
+<script src="/js/layout.js?v=329c384fcee6"></script>
+<script src="/js/player.js?v=329c384fcee6"></script>
+<script src="/js/router.js?v=329c384fcee6"></script>
+<script src="/js/playlists.js?v=329c384fcee6"></script>
+<script src="/js/ratings.js?v=329c384fcee6"></script>
 <script>
   // The comp's own date: for uploads the upload date; for archive comps the
   // date the source gave (Reddit post, last edit on untitled/Samply, file
@@ -320,10 +345,6 @@
             <div class="wv-kind">${_isDraft ? '<span class="wv-draft-tag">Draft</span>' : (_isUpcoming || !albumTracks.length) ? '<span class="wv-upcoming-tag">Upcoming</span>' : Object.keys(_credits).length ? 'Playlist' : (album.is_archive ? 'Archived compilation' : 'Compilation')}</div>
             ${badgePills ? `<div style="margin:6px 0 2px;">${badgePills}</div>` : ''}
             <div id="wv-otw-pills" style="margin:6px 0 0;"></div>
-            <div id="wv-tracker-pills" style="margin:6px 0 2px;"></div>
-            <div id="wv-disown" style="margin:8px 0 2px;display:none;"></div>
-            <div id="wv-addcover" style="margin:8px 0 2px;display:none;"></div>
-            ${isLowQualityCover ? `<div style="margin:8px 0 2px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3);background:var(--surface-2);border-radius:8px;padding:7px 11px;max-width:420px;line-height:1.4;"><span style="font-size:13px;">🖼️</span><span>low quality cover...we got it from the yedits tracker. got the original? <a href="/claim" style="color:var(--brand);font-weight:600;">send it in</a></span></div>` : ''}
             <div class="wv-hero-title">${escHtml(album.title)}</div>
             <div class="wv-hero-sub">
               ${album.is_archive
@@ -374,6 +395,12 @@
               ${album.origin && album.origin.url && !(album.discord_thread && /^Discord thread$/.test(album.origin.label || '')) ? `<a href="${escHtml(album.origin.url)}" target="_blank" rel="noopener noreferrer" class="wv-btn-ghost alb-mhide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg> ${escHtml(album.origin.label)}</a>` : ''}
               ${album.source && album.source.url ? `<a href="${escHtml(album.source.url)}" target="_blank" rel="noopener noreferrer" class="wv-btn-ghost alb-mhide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg> ${escHtml(album.source.label)}</a>` : ''}
             </div>
+            <div class="alb-sources">
+              <div id="wv-tracker-pills"></div>
+              <div id="wv-disown" style="display:none;"></div>
+            </div>
+            <div id="wv-addcover" style="margin:8px 0 2px;display:none;"></div>
+            ${isLowQualityCover ? `<div style="margin:8px 0 2px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3);background:var(--surface-2);border-radius:8px;padding:7px 11px;max-width:420px;line-height:1.4;"><span style="font-size:13px;">🖼️</span><span>low quality cover...we got it from the yedits tracker. got the original? <a href="/claim" style="color:var(--brand);font-weight:600;">send it in</a></span></div>` : ''}
           </div>
         </div>
 
@@ -1832,9 +1859,8 @@
       var url = location.origin + '/album?id=' + album.id;
       var listed = album.archive_artist_name || '';
       box.style.display = '';
-      box.innerHTML = '<a class="wv-pill" style="font-size:12px;padding:6px 12px;text-decoration:none;" href="/claim?type=misattributed' +
-          '&links=' + encodeURIComponent(url) + '&listed=' + encodeURIComponent(listed) + '">Wrong creator?</a>' +
-        '<span style="font-size:11.5px;color:var(--text-3);margin-left:8px;">lmk if this is credited to the wrong person</span>';
+      box.innerHTML = '<a class="alb-credit-link" href="/claim?type=misattributed' +
+          '&links=' + encodeURIComponent(url) + '&listed=' + encodeURIComponent(listed) + '">Wrong creator?</a>';
       return;
     }
 
@@ -2012,18 +2038,44 @@
       var d = await api('/trackers/album/' + id);
       var list = (d && d.in) || [];
       if (!list.length) { box.innerHTML = ''; return; }
-      var seen = {};
-      box.innerHTML = list.filter(function (x) {
-        var k = x.t + '|' + x.era; if (seen[k]) return false; seen[k] = 1; return true;
-      }).map(function (x) {
-        // Full tracker names are long enough to run off a phone screen, so the
-        // pill carries a short one and the full name lives in the tooltip.
-        var short = String(x.tn || '').replace(/\s*Tracker$/i, '').replace(/^Sophie's Curated Comps & Edits$/i, "Sophie's CET");
-        if (short.length > 26) short = short.slice(0, 25).trim() + '…';
-        return '<a href="/tracker?t=' + encodeURIComponent(x.t) + '&era=' + encodeURIComponent(x.es) + '" ' +
-          'class="wv-badge-pill wv-badge-highlight" style="text-decoration:none;" ' +
-          'title="its in ' + escHtml(x.tn) + ' · ' + escHtml(x.era) + '">' + (x.s ? '⭐ ' : '') + '📋 ' + escHtml(short) + ' · ' + escHtml(x.era) + '</a>';
+      // Multiple eras can list one comp. Count each tracker once and keep
+      // the star if any of the duplicate rows for a given era is starred.
+      const trackers = new Map();
+      for (const row of list) {
+        if (!row.t) continue;
+        if (!trackers.has(row.t)) trackers.set(row.t, { name: row.tn || row.t, eras: new Map() });
+        const eras = trackers.get(row.t).eras;
+        const key = row.es || row.era;
+        if (!eras.has(key) || row.s) eras.set(key, row);
+      }
+      if (!trackers.size) { box.innerHTML = ''; return; }
+      const icon = (path, size = 16) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+      const groups = Array.from(trackers.values(), ({ name, eras }) => {
+        const links = Array.from(eras.values(), row => {
+          const href = '/tracker?t=' + encodeURIComponent(row.t) + (row.es ? '&era=' + encodeURIComponent(row.es) : '');
+          const label = row.era || 'Open tracker';
+          const star = row.s ? '<span class="alb-trk-star" aria-hidden="true">★</span>' : '';
+          return `<a href="${escHtml(href)}" aria-label="${escHtml(name + ', ' + label + (row.s ? ', starred' : ''))}">${star}${escHtml(label)}${icon('m9 6 6 6-6 6',14)}</a>`;
+        }).join('');
+        return `<div class="alb-trk-group"><h3>${escHtml(name)}</h3>${links}</div>`;
       }).join('');
+      box.innerHTML = `
+        <button class="alb-trk-open" type="button" aria-haspopup="dialog">
+          ${icon('M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',17)}
+          On ${trackers.size} tracker${trackers.size === 1 ? '' : 's'}
+          ${icon('m6 9 6 6 6-6',14)}
+        </button>
+        <dialog class="alb-trk-dialog" aria-labelledby="alb-trk-heading">
+          <header><h2 id="alb-trk-heading">Listed on ${trackers.size} tracker${trackers.size === 1 ? '' : 's'}</h2>
+            <button type="button" aria-label="Close trackers" autofocus>${icon('m6 6 12 12M6 18 18 6',19)}</button>
+          </header>
+          <div class="alb-trk-scroll">${groups}</div>
+        </dialog>`;
+      const dialog = box.querySelector('dialog');
+      box.querySelector('.alb-trk-open').onclick = () => dialog.showModal();
+      dialog.onclick = event => {
+        if (event.target === dialog || event.target.closest('button,a')) dialog.close();
+      };
     } catch (e) { box.innerHTML = ''; }
   }
 

@@ -359,8 +359,7 @@
       if (!hasTrack || isLive() || !a.duration || !isFinite(a.duration)) return;
       var on = e.target && e.target.closest && e.target.closest('[role="slider"], [role="tab"], [role="listbox"]');
       if (on) return;
-      // Games and quizzes use the number keys, so seeking by number only
-      // happens in the full player or with focus on the player bar.
+      // Reserve number-key seeking for the full player or a focused player bar.
       if (!fsOpen() && !(e.target && e.target.closest && e.target.closest('.player-bar, #player-mini'))) return;
       e.preventDefault();
       a.currentTime = a.duration * (parseInt(k, 10) / 10);

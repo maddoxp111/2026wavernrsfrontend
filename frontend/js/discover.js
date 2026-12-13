@@ -1,8 +1,8 @@
 (() => {
   'use strict';
-  const kinds = {all:'All',comps:'Comps',edits:'Edits'};
+  const kinds = {relevant:'Relevant',all:'All',comps:'Comps',edits:'Edits'};
   const sources = {all:'All sources',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit',upload:'WAVERNRS uploads',archive:'All archives',other:'Other sources'};
-  const sorts = {newest:'Newest first',plays:'Most played',likes:'External likes',oldest:'Oldest first',title:'Title A–Z',artist:'Editor A–Z'};
+  const sorts = {relevant:'Recommended',newest:'Newest first',plays:'Most played',likes:'External likes',oldest:'Oldest first',title:'Title A–Z',artist:'Editor A–Z'};
   const lengths = {'':'Any length',1:'1 track',2:'2–5 tracks',6:'6–10 tracks',11:'11–20 tracks',21:'21+ tracks'};
   const covers = {'':'Any artwork',yes:'With artwork',no:'No artwork'};
   const svg = path => '<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
@@ -51,6 +51,7 @@
         </div>
         <div class="ds-chips"></div>
         <div class="ds-summary"><span role="status"></span>
+          <button type="button" class="ds-shuffle" title="Shuffle tracker and Top 150 picks">${svg('<path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.7 0 3-1.4 4-3m4-6c1-1.6 2.3-3 4-3h3m-3-3 3 3-3 3"/>')}Shuffle</button>
           <label class="ds-order"><select name="sort" aria-label="Sort releases">${options(sorts)}</select>${arrow}</label>
         </div>
       </form>
@@ -59,10 +60,13 @@
     const find = sel => root.querySelector(sel);
     const grid = find('.ds-grid'), end = find('.ds-end'), status = find('[role=status]');
     const extra = find('.ds-advanced'), toggle = find('.ds-tune'), chips = find('.ds-chips');
-    let kind = choose(kinds,params.get('kind'),'all');
+    // Keep a stable shuffle for the life of this view, including Show more.
+    let seed=crypto.getRandomValues(new Uint32Array(1))[0];
+    const hasQuery=['q','source','sort','era','lengthRange','cover','from','to'].some(k=>params.has(k));
+    let kind = choose(kinds,params.get('kind'),hasQuery?'all':'relevant');
     field('q').value=(params.get('q')||'').slice(0,100);
     field('source').value=choose(sources,params.get('source'),'all');
-    field('sort').value=choose(sorts,params.get('sort'),'newest');
+    field('sort').value=choose(sorts,params.get('sort'),'relevant');
     field('lengthRange').value=choose(lengths,params.get('lengthRange'),'');
     field('cover').value=choose(covers,params.get('cover'),'');
     for (const k of ['from','to']) field(k).value=dateValue(params.get(k));
@@ -93,17 +97,21 @@
       if(!extra.hidden)eras();
     };
     const advanced=['era','lengthRange','cover','from','to'];
-    const defaults={kind:'all',q:'',source:'all',sort:'newest',era:'',lengthRange:'',cover:'',from:'',to:''};
+    const defaults={kind:'relevant',q:'',source:'all',sort:'relevant',era:'',lengthRange:'',cover:'',from:'',to:''};
     function values() {
       const query=new URLSearchParams();
       for(const [name,initial] of Object.entries(defaults)){
         const val=name==='kind'?kind:field(name).value.trim();
         if(val!==initial)query.set(name,val);
       }
+      if(kind==='relevant'&&query.toString())query.set('kind','relevant');
       return query;
     }
     function selection(){
       for(const btn of form.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind));
+      const mix=kind==='relevant';
+      find('.ds-order').hidden=mix;
+      find('.ds-shuffle').hidden=!mix;
       const query=values();
       chips.replaceChildren();
       for(const name of advanced){
@@ -119,7 +127,7 @@
       if(query.toString()){
         const clear=document.createElement('button');
         clear.type='button';clear.textContent='Clear all';
-        clear.onclick=()=>{for(const [k,v] of Object.entries(defaults))if(k!=='kind')field(k).value=v;kind='all';refresh()};
+        clear.onclick=()=>{for(const [k,v] of Object.entries(defaults))if(k!=='kind')field(k).value=v;kind='relevant';refresh()};
         chips.append(clear);
       }
       return query;
@@ -139,6 +147,9 @@
         query.set('min_tracks',length);
         if(length!=='21')query.set('max_tracks',({1:1,2:5,6:10,11:20})[length]);
       }
+      if(kind==='relevant'){
+        query.delete('kind');query.set('sort','mix');query.set('seed',seed);
+      }else if(!query.has('sort'))query.set('sort','relevant');
       query.set('offset',offset);query.set('limit',48);
       end.replaceChildren();
       status.textContent=offset?'Loading more…':'Finding music…';
@@ -161,7 +172,7 @@
         }
         grid.insertAdjacentHTML('beforeend',cards.join(''));
         count+=d.items.length;
-        status.textContent=total.toLocaleString()+(total===1?' release':' releases');
+        status.textContent=kind==='relevant'?'Trackers & Top 150':total.toLocaleString()+(total===1?' release':' releases');
         if(!count)grid.innerHTML='<div class="ds-empty">No releases match these filters.</div>';
         if(d.has_more&&d.items.length)next('Show more',()=>load(values(),version));
       }catch{
@@ -189,9 +200,11 @@
       timer=setTimeout(()=>load(query,version),delay);
     }
     form.onsubmit=e=>{e.preventDefault();refresh()};
-    form.onchange=e=>{if(e.target!==field('q'))refresh()};
-    field('q').oninput=()=>refresh(300);
-    for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;refresh()};
+    find('.ds-shuffle').onclick=()=>{seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh()};
+    function allMusic(){if(kind==='relevant')kind='all'}
+    form.onchange=e=>{if(e.target===field('source')&&e.target.value!=='all')allMusic();if(e.target!==field('q'))refresh()};
+    field('q').oninput=()=>{if(field('q').value.trim())allMusic();refresh(300)};
+    for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;if(kind==='relevant'){field('source').value='all';field('sort').value='relevant';seed=crypto.getRandomValues(new Uint32Array(1))[0]}refresh()};
     grid.addEventListener('error',e=>{
       const img=e.target;if(img.tagName!=='IMG')return;
       if(img.dataset.original&&img.src!==img.dataset.original){img.src=img.dataset.original;delete img.dataset.original}

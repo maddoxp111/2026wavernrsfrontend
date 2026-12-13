@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — search</title>
-  <link rel="stylesheet" href="/css/style.css?v=45c359eb0c8d">
-  <script src="/js/status-card.js?v=45c359eb0c8d"></script>
-  <script src="/js/down.js?v=45c359eb0c8d"></script>
+  <link rel="stylesheet" href="/css/style.css?v=329c384fcee6">
+  <script src="/js/status-card.js?v=329c384fcee6"></script>
+  <script src="/js/down.js?v=329c384fcee6"></script>
   <style>
     @media (min-width: 769px) { .wv-topbar .wv-topbar-search { visibility: hidden; } }
     /* Keep the glass header's space in normal flow. Scroll container padding
@@ -230,10 +230,10 @@
 <body>
 <div id="view"></div>
 
-<script src="/js/api.js?v=45c359eb0c8d"></script>
-<script src="/js/layout.js?v=45c359eb0c8d"></script>
-<script src="/js/player.js?v=45c359eb0c8d"></script>
-<script src="/js/router.js?v=45c359eb0c8d"></script>
+<script src="/js/api.js?v=329c384fcee6"></script>
+<script src="/js/layout.js?v=329c384fcee6"></script>
+<script src="/js/player.js?v=329c384fcee6"></script>
+<script src="/js/router.js?v=329c384fcee6"></script>
 <script>
   initPlayer();
 
@@ -295,16 +295,19 @@
       return 0;
     }
     function pop(n, w) { n = Number(n) || 0; return n > 0 ? (w || 10) * Math.log10(n + 1) : 0; }
+    function relevance(a, b) {
+      return (b._matchTier || 0) - (a._matchTier || 0) || Number(!!b._priority) - Number(!!a._priority);
+    }
     function rank(list, scoreFn, keyFn) {
       var best = {}, order = [];
       (list || []).forEach(function (r) {
         if (!r) return;
         var k = keyFn(r);
         if (!(k in best)) { best[k] = r; order.push(k); }
-        else if ((Number(r.play_count) || 0) > (Number(best[k].play_count) || 0)) best[k] = r;
+        else if (relevance(r, best[k]) < 0 || (!relevance(r, best[k]) && (Number(r.play_count) || 0) > (Number(best[k].play_count) || 0))) best[k] = r;
       });
       return order.map(function (k, i) { var r = best[k]; return { r: r, s: scoreFn(r), i: i }; })
-        .sort(function (a, b) { return (b.s - a.s) || ((Number(b.r.play_count) || 0) - (Number(a.r.play_count) || 0)) || (a.i - b.i); })
+        .sort(function (a, b) { return relevance(a.r, b.r) || (b.s - a.s) || ((Number(b.r.play_count) || 0) - (Number(a.r.play_count) || 0)) || (a.i - b.i); })
         .map(function (x) { x.r._score = x.s; return x.r; });
     }
 
@@ -402,7 +405,9 @@
         return norm(t.title) + '|' + (t.artist_id || (t.artists && t.artists.id) || norm(al.archive_artist_name) || 'c:' + (t.cover_url || ''));
       });
       var comps = rank(site.albums || [], function (a) { return matchScore(a.title, nq) + pop(a.play_count) + ((a.track_count || 0) > 0 ? 5 : 0); }, function (a) { return a.id; });
-      var archived = (site.archived || []).slice();
+      var archived = rank(site.archived || [], function (a) {
+        return Math.max(matchScore(a.title, nq), matchScore(a.archive_artist_name, nq) * 0.6) + pop(a.play_count);
+      }, function (a) { return a.id; });
       var aTracks = rank(site.archive_tracks || [], function (t) { return matchScore(t.title, nq) + pop(t.play_count) + (t.ia_url ? 5 : 0); }, function (t) { return norm(t.title) + '|' + norm(t.album_title) + '|' + norm(t.archive_artist_name); });
       var ma = ((d.ma && d.ma.items) || []).filter(function (a) { return a && a.name && (a.photo || (a.tracks || 0) >= 10 || matchScore(a.name, nq) >= 96); });
       var artists = ma.map(function (a) {
@@ -448,7 +453,7 @@
       var nq = S.nq, c = [];
       S.songs.slice(0, 4).forEach(function (t) { c.push({ kind: 'song', s: t._score, r: t }); });
       S.comps.slice(0, 3).forEach(function (a) { c.push({ kind: 'comp', s: a._score + 3, r: a }); });
-      S.archived.slice(0, 5).forEach(function (a) { c.push({ kind: 'archived', s: Math.max(matchScore(a.title, nq), matchScore(a.archive_artist_name, nq) * 0.6) + pop(a.play_count) + (a._tracker ? 8 : 0), r: a }); });
+      S.archived.slice(0, 5).forEach(function (a) { c.push({ kind: 'archived', s: a._score, r: a }); });
       S.artists.slice(0, 4).forEach(function (a) { c.push({ kind: a.kind, s: a.s, r: a }); });
       S.editors.slice(0, 3).forEach(function (a) { c.push({ kind: 'editor', s: a.s, r: a }); });
       S.trackers.forEach(function (t) { c.push({ kind: 'tracker', s: (norm(t.slug) === nq ? 100 : matchScore(t.name, nq)) + 20, r: t }); });
@@ -457,7 +462,11 @@
         else if (x.k === 'song') c.push({ kind: 'yesong', s: matchScore(x.title, nq) + 20, r: x });
       });
       c = c.filter(function (x) { return x.s >= 40 || (x.kind !== 'yealbum' && x.kind !== 'yesong' && x.s >= 20); });
-      c.sort(function (a, b) { return b.s - a.s; });
+      c.forEach(function (x) {
+        var score = matchScore(x.r.title || x.r.name, nq);
+        x.tier = x.r._matchTier != null ? x.r._matchTier : score >= 96 ? 4 : score >= 60 ? 3 : score >= 35 ? 2 : score > 0 ? 1 : 0;
+      });
+      c.sort(function (a, b) { return b.tier - a.tier || Number(!!b.r._priority) - Number(!!a.r._priority) || b.s - a.s; });
       return c[0] || null;
     }
 
@@ -645,7 +654,7 @@
         else {
           var better = pickTop(S);
           var sc = document.getElementById('wv-content');
-          if (better && better.r !== st.top.r && better.s >= st.top.s + 8 && st.sel < 0 && Date.now() - st.topAt < 5000 && (!sc || sc.scrollTop < 240)) { st.top = better; st.washed = false; }
+          if (better && better.r !== st.top.r && (better.tier > st.top.tier || (better.tier === st.top.tier && better.s >= st.top.s + 8)) && st.sel < 0 && Date.now() - st.topAt < 5000 && (!sc || sc.scrollTop < 240)) { st.top = better; st.washed = false; }
         }
         var top = st.top;
         var songList = S.songs.length ? S.songs : [];
@@ -660,13 +669,22 @@
             (top ? '<div>' + secHead('Top result') + heroHTML(top, S, q) + '</div>' : '') +
             (right ? '<div>' + right + '</div>' : '') + '</div></div>']);
         }
+        // Uploads and archive entries share a row so a tracked release never
+        // gets buried beneath the full upload section just for being archived.
+        var releases = S.comps.concat(S.archived);
+        var combined = releases.some(function (r) { return r._priority; });
+        if (combined) {
+          releases.sort(function (a, b) { return relevance(a, b) || b._score - a._score; });
+          out.push(['releases', '<div class="sx-sec">' + secHead('Comps & edits', '', moreLink('/discover?q=' + encodeURIComponent(q), 'Discover')) +
+            '<div class="sx-cards one">' + releases.map(function (a) { return albumCard(a, q, B, !!a.is_archive); }).join('') + '</div></div>']);
+        }
         var people = S.artists.slice(0, 8).concat(S.editors.slice(0, 4)).sort(function (a, b) { return b.s - a.s; });
         var hasEd = people.some(function (p) { return p.kind === 'editor'; }), hasArt = people.some(function (p) { return p.kind !== 'editor'; });
         if (people.length) out.push(['people', '<div class="sx-sec">' + secHead(hasEd && hasArt ? 'Artists & editors' : hasEd ? 'Editors' : 'Artists', '', (S.artists.length + S.editors.length > 6 ? moreBtn(S.artists.length ? 'artists' : 'editors') : '')) + '<div class="sx-cards one">' + people.map(function (a) { return personCard(a, q); }).join('') + '</div></div>']);
         else if (st.pending && (st.pending.ma || st.pending.aa)) out.push(['people', '<div class="sx-sec"><div class="wv-skel sx-skel-h"></div>' + skelCards(6, true) + '</div>']);
-        if (S.comps.length) out.push(['comps', '<div class="sx-sec">' + secHead('Comps', '', S.comps.length > 5 ? moreBtn('comps') : '') + '<div class="sx-cards one">' + S.comps.map(function (a) { return albumCard(a, q, B, false); }).join('') + '</div></div>']);
+        if (!combined && S.comps.length) out.push(['comps', '<div class="sx-sec">' + secHead('Comps', '', S.comps.length > 5 ? moreBtn('comps') : '') + '<div class="sx-cards one">' + S.comps.map(function (a) { return albumCard(a, q, B, false); }).join('') + '</div></div>']);
         if (S.playlists.length) out.push(['pl', '<div class="sx-sec">' + secHead('Playlists', '', S.playlists.length > 5 ? moreBtn('playlists') : '') + '<div class="sx-cards one">' + S.playlists.map(function (p) { return playlistCard(p, q); }).join('') + '</div></div>']);
-        if (S.archived.length) out.push(['arch', '<div class="sx-sec">' + secHead('From the archive', '', moreBtn('archive')) + '<div class="sx-cards one">' + S.archived.map(function (a) { return albumCard(a, q, B, true); }).join('') + '</div></div>']);
+        if (!combined && S.archived.length) out.push(['arch', '<div class="sx-sec">' + secHead('From the archive', '', moreBtn('archive')) + '<div class="sx-cards one">' + S.archived.map(function (a) { return albumCard(a, q, B, true); }).join('') + '</div></div>']);
         if (S.aTracks.length && S.songs.length) out.push(['atracks', '<div class="sx-sec">' + secHead('Songs in archive comps', '', S.aTracks.length > 5 ? moreBtn('archive') : '') + '<div class="sx-list">' + S.aTracks.slice(0, 5).map(function (t, i) { return aTrackRow(t, i, q); }).join('') + '</div></div>']);
         if (S.trackers.length) out.push(['trk', trackersSec(S.trackers, q)]);
         if (S.res.length) out.push(['res', resSec(S, q, 5)]);

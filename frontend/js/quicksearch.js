@@ -168,20 +168,20 @@
     (d.albums || []).slice(0, 5).forEach(function (a) {
       if (!a || !a.id) return;
       var who = artistOf(a);
-      G.comps.push({ kind: 'comp', id: a.id, title: a.title || 'Untitled', type: 'Comp', sub: 'Comp' + (who ? ' · ' + who : ''),
+      G.comps.push({ kind: 'comp', id: a.id, priority: !!a._priority, tier: a._matchTier, title: a.title || 'Untitled', type: 'Comp', sub: 'Comp' + (who ? ' · ' + who : ''),
         href: '/album?id=' + enc(a.id), art: a.cover_url, pop: +a.play_count || 0, play: { comp: a.id, album: a } });
     });
     (d.tracks || []).slice(0, 5).forEach(function (t) {
       if (!t || !t.id) return;
       var who = (t.artists && t.artists.display_name) || '';
       var cover = t.cover_url || (t.albums && t.albums.cover_url) || '';
-      G.edits.push({ kind: 'edit', id: t.id, title: t.title || 'Untitled', type: 'Edit', sub: 'Edit' + (who ? ' · ' + who : ''),
+      G.edits.push({ kind: 'edit', id: t.id, priority: !!t._priority, tier: t._matchTier, title: t.title || 'Untitled', type: 'Edit', sub: 'Edit' + (who ? ' · ' + who : ''),
         href: '/track?id=' + enc(t.id), art: cover, pop: +t.play_count || 0,
         play: t.ia_url ? { track: { id: t.id, title: t.title, artist_name: who, ia_url: t.ia_url, cover_url: cover, artist_id: t.artist_id || (t.artists && t.artists.id) || null } } : null });
     });
     (d.archived || []).slice(0, 5).forEach(function (a) {
       if (!a || !a.id) return;
-      G.archive.push({ kind: 'archive', id: a.id, title: a.title || 'Untitled', type: 'Archive', sub: 'Archive' + (a.archive_artist_name ? ' · ' + a.archive_artist_name : ''),
+      G.archive.push({ kind: 'archive', id: a.id, priority: !!a._priority, tier: a._matchTier, title: a.title || 'Untitled', type: 'Archive', sub: 'Archive' + (a.archive_artist_name ? ' · ' + a.archive_artist_name : ''),
         href: '/album?id=' + enc(a.id), art: a.cover_url, pop: +a.play_count || 0, play: { comp: a.id, album: a } });
     });
 
@@ -195,22 +195,29 @@
       });
     });
     var BIAS = { martist: 14, yealbum: 9, aartist: 4, artist: 2, comp: 4, yesong: 6, archive: 3, edit: 2 };
-    var top = null, best = 0;
+    var top = null;
+    function byRelevance(a, b) {
+      return b.tier - a.tier || Number(!!b.priority) - Number(!!a.priority) || b.score - a.score;
+    }
     Object.keys(G).forEach(function (g) {
       G[g].forEach(function (it) {
         var m = matchScore(it.title, q);
-        if (m < 45) return;
-        var s = m + (BIAS[it.kind] || 0) + Math.min(9, Math.log(1 + (it.pop || 0)) * 1.4);
-        if (s > best) { best = s; top = it; }
+        if (it.tier == null) it.tier = m >= 95 ? 4 : m >= 80 ? 3 : m >= 50 ? 2 : m >= 45 ? 1 : 0;
+        it.score = m + (BIAS[it.kind] || 0) + Math.min(9, Math.log(1 + (it.pop || 0)) * 1.4);
+        if (m < 45 && !(it.tier >= 2 && it.priority)) return;
+        if (!top || byRelevance(it, top) < 0) top = it;
       });
     });
     var hasEd = G.artists.some(function (it) { return it.kind === 'artist'; });
     var hasArt = G.artists.some(function (it) { return it.kind !== 'artist'; });
+    var releases = G.comps.concat(G.archive);
+    var combined = releases.some(function (it) { return it.priority; });
+    if (combined) releases.sort(byRelevance);
     var groups = [
-      { key: 'comps', label: 'Comps', items: G.comps.slice(0, 4) },
+      { key: 'comps', label: combined ? 'Comps & edits' : 'Comps', items: combined ? releases.slice(0, 8) : G.comps.slice(0, 4) },
       { key: 'edits', label: 'Edits', items: G.edits.slice(0, 4) },
       { key: 'artists', label: hasEd && hasArt ? 'Artists & editors' : hasEd ? 'Editors' : 'Artists', items: G.artists },
-      { key: 'archive', label: 'Archive', items: G.archive.slice(0, 4) },
+      { key: 'archive', label: 'Archive', items: combined ? [] : G.archive.slice(0, 4) },
       { key: 'ye', label: 'Ye archive', items: G.ye },
     ].map(function (g) {
       return { key: g.key, label: g.label, items: g.items.filter(function (it) { return it !== top; }) };
