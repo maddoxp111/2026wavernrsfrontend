@@ -337,6 +337,26 @@
 .arc-shell :is(input,select,textarea,.wv-seg) {max-width:100%;min-width:0}
 .arc-shell .wv-seg {flex-wrap:wrap;height:auto}
 .arc-shell :focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+
+#ye-panel {padding:clamp(14px,3vw,24px); margin-bottom:16px; font-size:13px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+#ye-panel .ye-flex {display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center}
+#ye-panel h2 {font-size:21px; letter-spacing:-.03em; margin:0}
+#ye-status {color:var(--brand); font-weight:650}
+#ye-panel small {display:block; color:var(--text-2); font-size:12px; margin-top:4px; line-height:1.45}
+#ye-panel table {width:100%; text-align:right; margin:12px 0; border-collapse:collapse}
+#ye-panel :is(th,td) {padding:9px 0;border-bottom:1px solid var(--border)}
+#ye-panel th {font-size:12px;color:var(--text-2);font-weight:550}
+#ye-panel tr > :first-child {text-align:left}
+#ye-panel td:nth-child(2) {color:var(--brand); font-weight:750}
+#ye-panel progress {display:block;width:100%;height:6px;accent-color:var(--brand);margin:9px 0}
+#ye-panel summary {cursor:pointer;color:var(--text-2);font-weight:650;padding:10px 0}
+#ye-panel .ye-item {display:block;padding:10px 0;border-top:1px solid var(--border);color:var(--text);line-height:1.35}
+#ye-panel a.ye-item:hover b {text-decoration:underline}
+#ye-panel button {font-size:12px; padding:8px 12px; min-height:36px}
+#ye-panel button[aria-pressed=true] {color:var(--page-bg);background:var(--text)}
+#ye-panel button[disabled] {opacity:.4}
+#ye-panel #ye-switch {justify-content:flex-start;gap:5px;margin:6px 0 12px}
+@media(max-width:480px){#ye-panel :is(th,td){font-size:11px} #ye-panel button{padding:7px 9px}}
 .arc-shell > [data-arc] {scroll-margin-top:76px}
 .arc-shell .cl-row small,.arc-shell .cl-file dt,.arc-shell .cl-hint,.arc-shell .cl-kicker,.arc-shell .cl-meta,.arc-shell .cl-pager,.arc-shell .cl-diff small{color:var(--text-2)}
 .arc-shell > .wv-card {border-radius:20px;margin-top:0!important}
@@ -428,7 +448,7 @@
   // ── Auth + archiver check ────────────────────────────────────────────────────
   (function init() {
     var token = localStorage.getItem('token');
-    if (!token) { window.location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
+    if (!token) { window.location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash); return; }
 
     fetch(API_BASE + '/archive/check', {
       headers: { 'Authorization': 'Bearer ' + token },
@@ -459,9 +479,19 @@
       '<div class="arc-shell"><header class="arc-head"><div><div class="cl-kicker">WAVERNRS · Staff</div><h1>Archive panel</h1></div>' +
         '<button type="button" class="wv-pill" onclick="arcJump(\'quality\')">Quality review<span id="arc-quality-count"></span> <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></button></header>' +
         '<nav id="arc-jump" aria-label="Archive tools"></nav>' +
+        '<section class="wv-card" id="ye-panel" aria-label="Yedits imports">' +
+          '<div class="ye-flex"><h2>Yedits.xyz</h2><span id="ye-status" role="status">Checking imports…</span></div>' +
+          '<small id="ye-current"></small><small id="ye-updated"></small><div id="ye-totals"></div>' +
+          '<details id="ye-details" open><summary>Releases</summary>' +
+            '<div id="ye-switch" class="ye-flex"><button class="wv-pill" data-state="live">Live</button>' +
+            '<button class="wv-pill" data-state="pending">Pending</button><button class="wv-pill" data-state="held">Review</button></div>' +
+            '<small id="ye-reasons"></small><div id="ye-rows"></div>' +
+            '<div id="ye-pages" class="ye-flex" hidden><button class="wv-pill" id="ye-prev">Previous</button>' +
+            '<span id="ye-range"></span><button class="wv-pill" id="ye-next">Next</button></div>' +
+          '</details></section>' +
         '<div class="wv-card" id="arc-ov-card" style="padding:18px 22px;margin-bottom:16px;">' +
           '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;">' +
-            '<div><div class="k" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);">Everything left to import</div>' +
+            '<div><div class="k" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);">Other import queues</div>' +
             '<div id="ov-total" style="font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.05;">…</div>' +
             '<div id="ov-eta" style="font-size:12.5px;color:var(--text-2);">estimating</div></div>' +
             '<div style="text-align:right;"><div id="ov-live" style="font-size:12px;color:var(--text-3);"></div>' +
@@ -892,7 +922,7 @@
     var nav = document.getElementById('arc-jump');
     var groups = {
       claims: ['Claims','arc-claims-card'], manage: ['Manage','arc-manage-card'],
-      imports: ['Imports','arc-ov-card'], upload: ['Upload','arc-upload-card'],
+      imports: ['Imports','ye-panel'], upload: ['Upload','arc-upload-card'],
       mega: ['MEGA','arc-mega-card'], reddit: ['Reddit','arc-reddit-card'],
       discord: ['Discord','arc-discord-card'], credits: ['Credit rules','cr-card'], audit: ['Audit','arc-audit-card']
     };
@@ -904,7 +934,55 @@
     });
     nav.innerHTML = keys.map(function(k) {return '<button type="button" class="arc-link" data-key="' + k + '">' + groups[k][0] + '<span id="arc-count-' + k + '"></span></button>';}).join('');
     nav.onclick = function(e) { var b = e.target.closest('button'); if (b) arcJump(b.dataset.key); };
-    var loaders = {imports:loadOverview, reddit:rdLoad, discord:dcLoad, mega:loadMegaJobs};
+    var yeState='live', yeOffset=0, yeSeq=0;
+    var panel=document.getElementById('ye-panel');
+    panel.addEventListener('click',function(e) {
+      var button=e.target.closest('button');
+      if (!button) return;
+      if (button.dataset.state) {
+        yeState=button.dataset.state; yeOffset=0;
+      } else {
+        yeOffset=Math.max(0,yeOffset+(button.id==='ye-next'?10:-10));
+        panel.querySelector('#ye-switch').scrollIntoView({block:'center'});
+      }
+      loadYedits();
+    });
+    async function loadYedits() {
+      var request=++yeSeq;
+      var el=function(id){return panel.querySelector('#ye-'+id);};
+      try {
+        var data=await api('/archive/yedits-progress?state='+yeState+'&offset='+yeOffset);
+        if (request!==yeSeq || !panel.isConnected) return;
+        if (yeOffset && yeOffset>=data.matched) {yeOffset=0;return loadYedits();}
+        var t=data.totals, stamp=function(ms){return new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
+        el('status').textContent=({working:'Importing',waiting:'Waiting to resume',finished:'Batch finished',paused:'Paused'})[data.phase];
+        el('current').textContent=data.current?'Processing · '+data.current:data.retry?'Next retry after '+stamp(data.retry):'';
+        var row=function(label,c){
+          return '<tr><th scope="row">'+label+'</th><td>'+_n(c.live)+'</td><td>'+_n(c.pending)+'</td><td>'+_n(c.held)+'</td><td>'+_n(c.total)+'</td></tr>';
+        };
+        el('totals').innerHTML='<table aria-label="Yedits catalog"><thead><tr><th></th><th>Live</th><th>Pending</th><th>Review</th><th>Total</th></tr></thead><tbody>'+
+          row('Comps',t.comp)+row('Edits',t.edit)+row('Tracks',t.tracks)+'</tbody></table>'+
+          '<small>'+_n(t.tracks.verified)+' of '+_n(t.tracks.total)+' tracks verified in storage, including private releases</small>'+
+          '<progress aria-label="Tracks verified" max="'+Number(t.tracks.total)+'" value="'+Number(t.tracks.verified)+'"></progress>';
+        el('switch').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.state===yeState));});
+        el('reasons').textContent=yeState==='held'?Object.entries(data.holds).sort(function(a,b){return b[1]-a[1];}).map(function(pair){return pair[0]+' ('+_n(pair[1])+')';}).join(' · '):'';
+        el('rows').innerHTML=data.items.map(function(r){
+          var meta=[r.credit,r.kind==='comp'?'Comp · '+_n(r.tracks)+' tracks':'Edit',r.reason||(r.created?new Date(r.created).toLocaleString():r.verified?'Verified in storage':'Awaiting verification')];
+          var body='<b>'+escHtml(r.title)+(r.album?' ↗':'')+'</b><small>'+escHtml(meta.filter(Boolean).join(' · '))+'</small>';
+          return r.album?'<a class="ye-item" target="_blank" rel="noopener" href="/album?id='+encodeURIComponent(r.album)+'">'+body+'</a>':'<div class="ye-item">'+body+'</div>';
+        }).join('') || '<small>No releases in this view.</small>';
+        el('pages').hidden=data.matched<=10;
+        el('prev').disabled=!yeOffset;
+        el('next').disabled=yeOffset+10>=data.matched;
+        el('range').textContent=_n(yeOffset+1)+'–'+_n(yeOffset+data.items.length)+' of '+_n(data.matched);
+        el('updated').textContent='Updated '+stamp(data.updated||Date.now())+' · Refreshes every 30 seconds';
+      } catch(e) {
+        if(request!==yeSeq||!panel.isConnected)return;
+        el('status').textContent='Couldn’t refresh · Retrying automatically';
+        el('current').textContent='';
+      }
+    }
+    var loaders = {imports:function(){loadYedits();loadOverview();}, reddit:rdLoad, discord:dcLoad, mega:loadMegaJobs};
     var refresh = function(k) {
       if (document.hidden || !nav.isConnected || nav.dataset.active !== k) return;
       loaders[k](true);
