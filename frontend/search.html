@@ -10,6 +10,17 @@
   <script src="/js/down.js?v=c6a23bba7acf"></script>
   <style>
     @media (min-width: 769px) { .wv-topbar .wv-topbar-search { visibility: hidden; } }
+    /* Keep the glass header's space in normal flow. Scroll container padding
+       would also offset the sticky search bar, covering the first results. */
+    body:not(.theme-spotify):not(.theme-apple) #wv-root #wv-content:has(#sx-head) {
+      padding-top: 0;
+    }
+    #wv-content:has(#sx-head)::before {
+      content: "";
+      display: block;
+      height: var(--bar-height, 0px);
+    }
+    #view:has(#sx-head) { min-height: calc(100% - var(--bar-height, 0px)); }
     .sx { max-width: 1240px; margin: 0 auto; }
     .sx-head { position: sticky; top: 0; z-index: 6; margin: -8px -28px 0; padding: 14px 28px 12px; background: var(--page-bg); transition: box-shadow 200ms var(--ease); }
     .sx-head.stuck { box-shadow: 0 1px 0 var(--hair), 0 10px 24px -18px rgba(0,0,0,0.6); }
@@ -874,6 +885,7 @@
       bar.classList.add('has-q');
       var same = st.q === q && st.d && !opts.force;
       if (same) return;
+      if (scroller && !opts.initial) scroller.scrollTop = 0;
       var my = ++st.seq;
       st.q = q; st.sel = -1; st.err = null; st.top = null; st.topLocked = false; st.washed = false; st.graceOver = false; st.pg = {};
       if (opts.resetFilter) st.filter = 'all';
@@ -931,6 +943,7 @@
       bar.classList.remove('has-q');
       document.title = 'wavernrs — search';
       setUrl('', false);
+      if (scroller) scroller.scrollTop = 0;
       if (typeof window.setPageBgImage === 'function') window.setPageBgImage('');
       resetPaint();
       render();
@@ -1069,7 +1082,7 @@
       st.filter = k; st.sel = -1;
       var c = document.getElementById('wv-content');
       if (c) {
-        var delta = resultsEl.getBoundingClientRect().top - c.getBoundingClientRect().top - headEl.offsetHeight;
+        var delta = resultsEl.getBoundingClientRect().top - headEl.getBoundingClientRect().bottom;
         if (delta < 0) c.scrollTop += delta;
       }
       render();
@@ -1157,7 +1170,7 @@
     }
 
     var initialQ = (new URLSearchParams(location.search).get('q') || '').trim();
-    if (initialQ.length >= 2) doSearchImpl(initialQ, { remember: true, resetFilter: true });
+    if (initialQ.length >= 2) doSearchImpl(initialQ, { initial: true, remember: true, resetFilter: true });
     else render();
     setTimeout(function () {
       if (!document.body.contains(input) || (initialQ && window.matchMedia('(hover: none)').matches)) return;
