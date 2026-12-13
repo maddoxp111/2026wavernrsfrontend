@@ -1894,6 +1894,21 @@ function ahEotw(h, live) {
     (typeof getBadgeData === 'function' ? getBadgeData() : api('/badges')).catch(function () { return null; }),
   ]).then(function (r) {
     if (!live()) return;
+    if (r[0] && r[0].source === 'eotw' && r[0].picks && r[0].picks.length) {
+      var winners = r[0].picks.filter(function (p) { return p.album && p.album.id; });
+      if (winners.length) {
+        var latest = winners[0];
+        h.d.eotw = winners.map(function (p) { h.items[p.album.id] = p.album; return p.album; });
+        ahEotwRender(h, {
+          title: 'Edit of the Week', sub: 'the weekly vote in the yedits discord',
+          kick: 'latest winner', id: latest.album.id, name: ahT(latest.album.title),
+          cover: latest.album.cover_url, by: latest.album.creator || '', meta: latest.note || '',
+          prev: h.d.eotw.slice(1)
+        });
+        arcHomeExplore();
+        return;
+      }
+    }
     var staffPicks = r[0] && r[0].source !== 'eotw';
     var picks = staffPicks ? ((r[0] && r[0].picks) || []).filter(function (p) { return p && p.album && p.album.id; }) : [];
     if (picks.length) {

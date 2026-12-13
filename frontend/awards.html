@@ -556,7 +556,12 @@ async function awHydrate(L) {
   results.forEach(function (r) {
     r.forEach(function (a) {
       if (!a || !a.id) return;
-      if (withDesc) _aw.meta[a.id] = awParseDesc(a.description || '') || {};
+      if (withDesc) {
+        var winner = a.weekly_winner;
+        _aw.meta[a.id] = winner
+          ? { w: winner.week, d: winner.date.slice(0, 10), v: winner.votes, s: winner.title }
+          : awParseDesc(a.description || '') || {};
+      }
       items.push(awItem(a, list.also && list.also[a.id] ? 'onyx_week' : L.src));
     });
   });
