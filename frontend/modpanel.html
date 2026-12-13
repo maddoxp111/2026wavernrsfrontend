@@ -4,762 +4,792 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — mod panel</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
+  <link rel="stylesheet" href="/css/staff.css?v=c6a23bba7acf">
+  <style>
+    .mp-shell {max-width:1300px;margin:auto;padding:24px 0 80px;line-height:1.45;font-size:14px;--mp-tint:color-mix(in srgb,var(--brand) 11%,var(--surface));--mp-rule:color-mix(in srgb,var(--brand) 36%,var(--hair))}
+    .mp-shell * {min-width:0}
+    .mp-shell h1,.mp-shell h2,.mp-shell h3,.mp-shell p {margin:0;overflow-wrap:anywhere}
+    .mp-shell h1 {font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.045em}
+    .mp-shell h2 {font-size:20px;letter-spacing:-.035em}
+    .mp-shell h3 {font-size:14px;line-height:1.4}
+    .mp-shell p,.mp-muted,.mp-shell small {font-size:13px;color:var(--text-2)}
+    .mp-shell small {display:block;font-size:12px}
+    .mp-shell button,.mp-shell a,.mp-shell input,.mp-shell select {font-family:inherit;font-size:13px}
+    .mp-shell [hidden] {display:none!important}
+    .mp-shell :focus-visible {outline:2px solid var(--brand);outline-offset:-2px}
+    .mp-shell button:disabled {opacity:.55;cursor:not-allowed}
+    .mp-shell .wv-input {width:100%;padding:10px 12px;border-radius:10px;min-height:39px}
+    .mp-shell .wv-pill {min-height:34px;justify-content:center;white-space:normal;padding:7px 13px;font-weight:650;gap:7px}
+    .mp-top,.mp-line,.mp-nav,.mp-bar,.mp-cardhead {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .mp-top,.mp-cardhead {justify-content:space-between}
+    .mp-top {margin:0 0 20px;gap:16px}
+    .mp-kicker {color:var(--brand);font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+    .mp-nav {gap:4px;margin-bottom:20px;padding:5px;border-radius:15px;border:1px solid var(--hair);background:var(--surface)}
+    .mp-nav button,.mp-row,.mp-track {background:transparent;border:0;cursor:pointer}
+    .mp-nav button {flex:1;white-space:nowrap;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--text-2);padding:11px 8px;border-radius:10px;font-weight:650;min-width:max-content}
+    .mp-nav button:hover,.mp-row:hover {background:var(--surface-2)}
+    .mp-nav button.active {color:var(--text);background:var(--mp-tint);box-shadow:inset 0 0 0 1px var(--mp-rule)}
+    .mp-nav button.active svg {color:var(--brand)}
+    .mp-shell svg {width:17px;height:17px;flex-shrink:0}
+    .mp-bar {margin:16px 0 12px}
+    .mp-search {display:flex;align-items:center;position:relative;flex:1 1 220px}
+    .mp-search svg {position:absolute;left:13px;color:var(--text-2);pointer-events:none}
+    .mp-search .wv-input {padding-left:39px}
+    .mp-bar select.wv-input {width:auto;max-width:100%;flex:0 1 auto}
+    .mp-listinfo {display:flex;justify-content:space-between;gap:8px;color:var(--text-2);font-size:12px;margin-bottom:10px}
+    .mp-listinfo kbd {background:var(--surface-2);border:1px solid var(--hair);border-radius:5px;padding:1px 5px}
+    .mp-split {display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.13fr);gap:16px;align-items:start}
+    .mp-pane,.mp-list {background:var(--surface);border:1px solid var(--hair);border-radius:16px;overflow-wrap:anywhere}
+    .mp-pane {padding:clamp(14px,1.8vw,24px)}
+    .mp-list {padding:6px;max-height:clamp(425px,60dvh,770px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair-strong) transparent}
+    .mp-row,.mp-track,.mp-compare {width:100%;color:var(--text);display:flex;align-items:center;gap:11px;text-align:left;padding:11px;border-radius:11px}
+    .mp-row {cursor:pointer}
+    .mp-row[aria-pressed=true],.mp-compare:has(:checked) {background:var(--mp-tint);box-shadow:inset 0 0 0 1px var(--mp-rule)}
+    .mp-grow {flex:1}
+    .mp-fill {flex:1 1 175px}
+    .mp-grow strong,.mp-grow small {display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+    .mp-compare .mp-grow strong,.mp-compare .mp-grow small,.mp-track .mp-grow small {white-space:normal;overflow-wrap:anywhere}
+    .mp-ava,.mp-cover {width:40px;height:40px;object-fit:cover;background:var(--surface-2);color:var(--text-2);flex-shrink:0;display:grid;place-items:center;font-weight:750;border-radius:8px}
+    .mp-ava {border-radius:50%;color:var(--av);background:color-mix(in srgb,var(--av) 14%,var(--surface))}
+    .mp-tag {font-size:11px;line-height:1.4;font-weight:650;background:var(--surface-2);border:1px solid var(--hair);border-radius:7px;padding:3px 7px;color:var(--text-2)}
+    .mp-ok {color:var(--green)}
+    .mp-warn,.mp-shell .mp-warn {color:color-mix(in srgb,var(--red) 76%,var(--text));background:color-mix(in srgb,var(--red) 10%,var(--surface))}
+    .mp-shell .mp-warn:hover {background:color-mix(in srgb,var(--red) 17%,var(--surface))}
+    .mp-sect {padding-top:16px;margin-top:16px;border-top:1px solid var(--hair)}
+    .mp-sect h3,.mp-pane p {margin-bottom:8px}
+    .mp-sect select.wv-input {width:auto}
+    .mp-blank {padding:35px 14px;text-align:center;font-size:13px;color:var(--text-2);grid-column:1/-1}
+    .mp-shell #mod-alert:not(:empty) {padding:11px 14px;border:1px solid var(--hair);border-radius:10px;position:sticky;top:calc(var(--bar-height,64px) + 5px);margin-bottom:12px;z-index:6;box-shadow:var(--lg-shadow);overflow-wrap:anywhere}
+    .mp-shell #mod-alert.mp-ok {background:var(--surface-2)}
+    .mp-detail-cover {width:120px;aspect-ratio:1;object-fit:cover;border-radius:10px}
+    .mp-track,.mp-compare {background:var(--surface-2);margin-top:8px;cursor:pointer}
+    .mp-shell .mp-track:hover {background:var(--mp-tint)}
+    .mp-compare input {accent-color:var(--brand);width:17px;height:17px;flex-shrink:0}
+    .mp-shell audio {display:block;width:100%;height:40px;margin:12px 0}
+    .mp-shell input[type=file]::file-selector-button {background:var(--mp-tint);color:var(--text);border:1px solid var(--mp-rule);padding:8px 12px;border-radius:7px;cursor:pointer;margin-right:10px}
+    .mp-keyword {display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr) 84px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+    .mp-keyword[data-dirty=true] label {color:var(--brand)}
+    .mp-shell .mp-keyword:last-child {border-bottom:0}
+    .mp-busy {opacity:.58;pointer-events:none}
+    .mp-shell .mp-tight {gap:5px}
+    .mp-shell .mp-tight .wv-pill {padding:4px 9px}
+    .mp-shell .mp-form {display:grid;gap:9px}
+    .mp-temp {background:var(--surface-2);margin-top:12px;padding:15px;border-radius:10px}
+    .mp-temp code {user-select:all}
+    .mp-mobile {display:none}
+    @media(max-width:920px) {
+      .mp-split {grid-template-columns:1fr;gap:10px}
+      .mp-list {max-height:295px}
+      .mp-pane {scroll-margin-top:calc(var(--bar-height,65px) + 12px)}
+      .mp-mobile {display:inline-flex}
+      .mp-nav button {font-size:12px;padding:9px 7px}
+      .mp-nav {display:grid;grid-template-columns:repeat(6,1fr)}
+      .mp-nav button {grid-column:span 2;min-width:0}
+      .mp-nav button:nth-last-child(-n+2) {grid-column:span 3}
+      .mp-listinfo span:last-child {display:none}
+      .mp-shell .wv-input {font-size:16px}
+    }
+    @media(max-width:590px) {
+      .mp-shell {padding:14px 10px 70px}
+      .mp-shell .mp-bar {gap:7px}
+      .mp-bar .mp-search {flex-basis:100%}
+      .mp-bar select.wv-input {flex:1;width:0;font-size:14px}
+      .mp-shell .mp-nav button {flex-direction:column;gap:4px;white-space:normal;line-height:1.2}
+      .mp-nav button:nth-last-child(-n+2) {flex-direction:row}
+      .mp-shell .mp-row {padding:9px 7px;gap:9px}
+      .mp-shell .mp-row .mp-tag {font-size:10px}
+      .mp-keyword {grid-template-columns:1fr auto;gap:6px}
+      .mp-keyword label {grid-column:1/-1}
+      .mp-detail-cover {width:78px}
+      .mp-shell .mp-top {gap:8px}
+      .mp-compare {padding:9px 8px;gap:7px}
+      .mp-shell .mp-compare .mp-cover {width:31px;height:31px}
+      .mp-shell .mp-sect .mp-fill {flex-basis:125px}
+    }
+  </style>
 </head>
-<body>
+<body class="wv-staff">
 <div id="view">
   <div class="loading"><div class="spinner"></div></div>
 </div>
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
 <script>
-  var _allUsers = [];
 
-  // ── Auth + mod check ──────────────────────────────────────────────────────
-  (function init() {
-    var token = localStorage.getItem('token');
-    if (!token) { window.location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
-
-    fetch(API_BASE + '/mod/check', {
-      headers: { 'Authorization': 'Bearer ' + token },
-    })
-      .then(function(r) { return r.json(); })
-      .then(function(d) {
-        if (!d || !d.is_mod) {
-          document.getElementById('view').innerHTML =
-            '<div style="padding:48px 24px;text-align:center;">' +
-            '<div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px;">Access denied</div>' +
-            '<div style="font-size:14px;color:var(--text-2);">you dont have mod perms</div>' +
-            '</div>';
-          setTimeout(function() { window.location.href = '/index'; }, 2500);
-          return;
-        }
-        // Mod confirmed. Require a password re-auth before opening the panel
-        // (verified once per browser session).
-        var ra = sessionStorage.getItem('mod_reauth_ok');
-        if (ra && ra !== '1') {
-          renderShell();
-          loadUsers();
-        } else {
-          showModPasswordGate();
-        }
-      })
-      .catch(function() {
-        document.getElementById('view').innerHTML =
-          '<div style="padding:48px 24px;text-align:center;color:var(--red);">couldnt check if youre a mod...try again</div>';
-      });
-  })();
-
-  // ── Password gate ───────────────────────────────────────────────────────────
-  function showModPasswordGate(errMsg) {
-    document.getElementById('view').innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:center;min-height:70vh;padding:24px;">' +
-        '<div style="background:var(--elevated);border-radius:var(--r-lg);padding:36px 32px;max-width:380px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.18);">' +
-          '<div style="font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;">wavernrs</div>' +
-          '<h1 style="font-size:24px;font-weight:800;margin:0 0 6px;">Mod Panel</h1>' +
-          '<p style="font-size:14px;color:var(--text-2);margin:0 0 24px;">type your account password to keep going</p>' +
-          '<div id="mod-gate-alert" style="margin-bottom:12px;">' +
-            (errMsg ? '<div style="color:var(--red);font-size:13px;">' + escHtml(errMsg) + '</div>' : '') +
-          '</div>' +
-          '<div class="form-group" style="margin-bottom:16px;">' +
-            '<input type="password" id="mod-gate-pw" placeholder="Your password" class="wv-input" ' +
-              'style="width:100%;padding:11px 14px;font-size:14px;" onkeydown="if(event.key===\'Enter\') verifyModPassword()">' +
-          '</div>' +
-          '<button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" onclick="verifyModPassword()">Enter</button>' +
-        '</div>' +
-      '</div>';
-    setTimeout(function() { var f = document.getElementById('mod-gate-pw'); if (f) f.focus(); }, 50);
+(function moderation(){
+  const view = document.getElementById('view');
+  const get = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+  const enc = encodeURIComponent;
+  const busy = '<div class="loading" aria-label="Loading"><div class="spinner"></div></div>';
+  const blank = text => `<div class="mp-blank">${esc(text)}</div>`;
+  const stamp = date => date && !isNaN(new Date(date)) ? new Date(date).toLocaleString(undefined, {dateStyle:'medium', timeStyle:'short'}) : '';
+  const abort = new AbortController();
+  const token = localStorage.getItem('token');
+  let current = 'users', shell, epoch = 0, noticeTimer, redirect, previewUrl, selectedTrack, tracks = [], audioBusy = false, searchTimer, audioGeneration = 0;
+  let queues, erasReady = false, eraBusy = false;
+  document.body.classList.add('wv-staff');
+  if (!document.querySelector('link[href^="/css/staff.css"]')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/css/staff.css';
+    document.head.append(css);
   }
 
-  window.verifyModPassword = function() {
-    var pwEl = document.getElementById('mod-gate-pw');
-    var pw = pwEl ? pwEl.value : '';
-    if (!pw) { showModPasswordGate('type your password'); return; }
-    var token = localStorage.getItem('token');
-    fetch(API_BASE + '/mod/reauth', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pw }),
-    })
-      .then(function(r) { return r.json().then(function(d) { return { status: r.status, d: d }; }); })
-      .then(function(res) {
-        if (res.d && res.d.ok) {
-          if (res.d.reauth) sessionStorage.setItem('mod_reauth_ok', res.d.reauth);
-          renderShell();
-          loadUsers();
-        } else if (res.status === 429) {
-          showModPasswordGate('too many tries...wait a bit and try again');
-        } else {
-          showModPasswordGate((res.d && res.d.error) || 'Incorrect password');
-        }
-      })
-      .catch(function() { showModPasswordGate('connection error...try again'); });
-  };
-
-  // ── Shell ─────────────────────────────────────────────────────────────────
-  function renderShell() {
-    document.getElementById('view').innerHTML =
-      '<div style="padding:28px 0 80px;max-width:1040px;">' +
-        '<h1 style="font-size:26px;font-weight:800;margin:0 0 24px;">Mod Panel</h1>' +
-
-        '<div class="wv-card" style="padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
-          '<div style="flex:1;min-width:200px;font-size:13.5px;color:var(--text-2);line-height:1.5;">archive uploads, link imports and the Discord bot queue are in the archive panel now</div>' +
-          '<a class="wv-pill brand" href="/archivepanel" style="font-size:12.5px;padding:7px 14px;">Open the archive panel</a>' +
-        '</div>' +
-
-        '<div style="display:flex;gap:0;margin-bottom:28px;border-bottom:1px solid var(--hair-strong);overflow-x:auto;flex-wrap:nowrap;" class="no-scrollbar">' +
-          '<button class="wv-admin-tab active" id="mtab-users"         onclick="showModTab(\'users\')">Users</button>' +
-          '<button class="wv-admin-tab"        id="mtab-uploads"       onclick="showModTab(\'uploads\')">Recent Uploads</button>' +
-          '<button class="wv-admin-tab"        id="mtab-replace-audio" onclick="showModTab(\'replace-audio\')">Replace Audio</button>' +
-          '<button class="wv-admin-tab"        id="mtab-eras"          onclick="showModTab(\'eras\')">Era Keywords</button>' +
-          '<button class="wv-admin-tab"        id="mtab-dupes"         onclick="showModTab(\'dupes\')">Duplicates</button>' +
-        '</div>' +
-
-        '<div id="mod-alert" style="margin-bottom:12px;"></div>' +
-
-        // Users tab
-        '<div id="mod-tab-users">' +
-          '<div style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">' +
-            '<input type="text" id="user-search" class="wv-input" placeholder="search by username..." ' +
-              'style="max-width:320px;padding:9px 14px;" oninput="filterUsers()">' +
-            '<span id="users-count" style="font-size:12px;color:var(--text-3);"></span>' +
-          '</div>' +
-          '<div id="users-list"><div class="loading"><div class="spinner"></div></div></div>' +
-        '</div>' +
-
-        // Uploads tab
-        '<div id="mod-tab-uploads" style="display:none;">' +
-          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">' +
-            '<input id="uploads-q" class="wv-input" placeholder="search every comp and edit by title, artist or account..." style="flex:1;min-width:220px;max-width:460px;padding:8px 12px;font-size:13.5px;" oninput="uploadsSearchInput()">' +
-            '<span id="uploads-count" style="font-size:12px;color:var(--text-3);"></span>' +
-          '</div>' +
-          '<div id="uploads-list"><div class="loading"><div class="spinner"></div></div></div>' +
-        '</div>' +
-
-        // Replace Audio tab
-        '<div id="mod-tab-replace-audio" style="display:none;">' +
-          '<div class="wv-card" style="padding:20px 24px;margin-bottom:20px;border-left:4px solid var(--purple);">' +
-            '<div style="font-size:13px;font-weight:700;color:var(--purple-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">What this tool does</div>' +
-            '<p style="margin:0;font-size:14px;color:var(--text-2);line-height:1.6;">' +
-              'use this when a track has the wrong audio...like when 2 tracks in the same comp had the same filename on Internet Archive and one overwrote the other. ' +
-              'upload the right file here and it goes to IA and updates the track <strong style="color:var(--text-1);">without touching plays, likes or comments</strong>. ' +
-              'the old IA file stays up (IA doesnt let you delete stuff)...only the database url changes so the player uses the new file right away.' +
-            '</p>' +
-          '</div>' +
-
-          '<div style="margin-bottom:14px;">' +
-            '<label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Search track by title</label>' +
-            '<div style="display:flex;gap:8px;">' +
-              '<input type="text" id="ra-search" class="wv-input" placeholder="e.g. Hurricane V34" style="flex:1;max-width:400px;" oninput="raSearchDebounce()">' +
-            '</div>' +
-            '<div id="ra-results" style="margin-top:10px;"></div>' +
-          '</div>' +
-
-          '<div id="ra-selected" style="display:none;margin-bottom:18px;padding:14px 16px;background:var(--surface-2);border:1px solid var(--hair);border-radius:10px;">' +
-            '<div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">Selected track</div>' +
-            '<div id="ra-selected-title" style="font-size:15px;font-weight:700;"></div>' +
-            '<div id="ra-selected-meta"  style="font-size:12px;color:var(--text-2);margin-top:2px;"></div>' +
-          '</div>' +
-
-          '<div style="margin-bottom:14px;">' +
-            '<label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Replacement audio file</label>' +
-            '<input type="file" id="ra-file" accept="audio/*" class="wv-input" style="padding:8px 12px;">' +
-          '</div>' +
-
-          '<div style="font-size:12px;color:var(--text-3);margin-bottom:14px;">MP3, WAV, FLAC, AAC or OGG...max 200 MB</div>' +
-
-          '<button class="wv-pill brand" id="ra-submit" onclick="submitReplaceAudio()" disabled style="opacity:.5;cursor:not-allowed;">Upload Replacement</button>' +
-          '<div id="ra-status" style="margin-top:12px;font-size:13px;"></div>' +
-        '</div>' +
-
-        '<div id="mod-tab-eras" style="display:none;">' +
-          '<div class="wv-card" style="padding:18px 20px;margin-bottom:18px;">' +
-            '<div style="font-weight:700;margin-bottom:4px;">Era Tag Keywords</div>' +
-            '<div style="font-size:12px;color:var(--text-3);margin-bottom:12px;">keywords for each era tag, split by commas. used when a comp is imported from a link on the site. discord and reddit archive imports are not auto-tagged; set their era from the archive panel.</div>' +
-            '<div id="era-keywords-list" style="display:flex;flex-direction:column;gap:8px;"><div class="loading"><div class="spinner"></div></div></div>' +
-          '</div>' +
-        '</div>' +
-
-        // Duplicates tab
-        '<div id="mod-tab-dupes" style="display:none;">' +
-          '<div class="wv-card" style="padding:20px 24px;margin-bottom:20px;border-left:4px solid var(--purple);">' +
-            '<div style="font-size:13px;font-weight:700;color:var(--purple-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">Duplicate comps</div>' +
-            '<p style="margin:0;font-size:14px;color:var(--text-2);line-height:1.6;">' +
-              'bulk imports end up making the same comp twice a lot...like the same link posted in 2 channels or a folder scanned again after it half failed. ' +
-              'each group below is one comp that exists more than once. keep the most complete copy (most tracks). ' +
-              'when every copy is an archive comp the rest get merged into the one you keep: their plays, likes and links move over and you can bring them back from Removed in the archive panel. ' +
-              'user uploads get deleted instead, and deleting a copy deletes its tracks too.' +
-            '</p>' +
-          '</div>' +
-          '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">' +
-            '<button class="wv-pill brand" onclick="loadDuplicates()">Scan for duplicates</button>' +
-            '<span id="dupes-summary" style="font-size:12.5px;color:var(--text-3);"></span>' +
-          '</div>' +
-          '<div id="dupes-list"></div>' +
-        '</div>' +
-
-      '</div>';
+  function reset() {
+    ++epoch;
+    clearTimeout(noticeTimer);
+    clearTimeout(redirect);
+    clearTimeout(searchTimer);
+    if (queues) Object.values(queues).forEach(q => clearTimeout(q.timer));
+    if (shell) shell.querySelectorAll('audio').forEach(el => el.pause());
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = selectedTrack = shell = queues = null;
+    tracks = [];
+    erasReady = eraBusy = audioBusy = false;
   }
 
-  function showModTab(tab) {
-    ['users', 'uploads', 'replace-audio', 'eras', 'dupes'].forEach(function(t) {
-      var panel = document.getElementById('mod-tab-' + t);
-      var btn   = document.getElementById('mtab-' + t);
-      if (panel) panel.style.display = t === tab ? '' : 'none';
-      if (btn)   btn.classList.toggle('active', t === tab);
-    });
-    if (tab === 'uploads') loadUploads();
-    if (tab === 'eras') loadEraKeywords();
-  }
-
-  // ── Helpers ───────────────────────────────────────────────────────────────
-  function escHtml(s) {
-    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  function showAlert(msg, type) {
-    var el = document.getElementById('mod-alert');
-    if (!el) return;
-    el.innerHTML = '<div style="padding:10px 14px;border-radius:10px;font-size:13px;background:var(--glass-small-bg);border:1px solid var(--hair);color:' + (type === 'error' ? 'var(--red)' : 'var(--green)') + ';">' + escHtml(msg) + '</div>';
-    setTimeout(function() { if (el) el.innerHTML = ''; }, 4000);
-  }
+  (window._pageCleanup = window._pageCleanup || []).push(() => {
+    abort.abort();
+    reset();
+    document.body.classList.remove('wv-staff');
+  });
 
   function authHeaders() {
-    var h = { 'Authorization': 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' };
-    var ra = sessionStorage.getItem('mod_reauth_ok');
+    const h = {Authorization:'Bearer ' + localStorage.getItem('token'), 'Content-Type':'application/json'};
+    const ra = sessionStorage.getItem('mod_reauth_ok');
     if (ra && ra !== '1') h['X-Mod-Reauth'] = ra;
     return h;
   }
 
-  function _modNeedsReauth(r, d) {
-    if (r.status !== 403 || !d || d.error !== 'enter your password again') return false;
-    sessionStorage.removeItem('mod_reauth_ok');
-    showModPasswordGate(d.error);
-    return true;
-  }
-
-  // ── Users ─────────────────────────────────────────────────────────────────
-  var _usersTimer = null, _usersGen = 0;
-  async function loadUsers() {
-    var el = document.getElementById('users-list');
-    if (!el) return;
-    var q = ((document.getElementById('user-search') || {}).value || '').trim();
-    var gen = ++_usersGen;
-    el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-    try {
-      var r = await fetch(API_BASE + '/mod/users' + (q ? '?q=' + encodeURIComponent(q) : ''), { headers: authHeaders() });
-      var data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Failed');
-      if (gen !== _usersGen) return;
-      _allUsers = data;
-      var cnt = document.getElementById('users-count');
-      if (cnt) cnt.textContent = q ? data.length + ' match' + (data.length === 1 ? '' : 'es') + (data.length >= 100 ? ' (first 100)' : '') : 'the 100 newest accounts';
-      renderUsers(data);
-    } catch (err) {
-      if (gen !== _usersGen) return;
-      if (el) el.innerHTML = '<div style="color:var(--red);">' + escHtml(err.message) + '</div>';
-    }
-  }
-
-  function filterUsers() {
-    clearTimeout(_usersTimer);
-    _usersTimer = setTimeout(loadUsers, 300);
-  }
-
-  function renderUsers(users) {
-    var el = document.getElementById('users-list');
-    if (!el) return;
-    if (!users || !users.length) {
-      el.innerHTML = '<div style="color:var(--text-3);font-size:14px;padding:16px 0;">no users found</div>';
-      return;
-    }
-
-    var html = users.map(function(u) {
-      var ctBadge = u.community_timeout
-        ? '<span class="wv-pill" style="background:var(--red);color:#fff;font-size:11px;padding:2px 8px;">Community + LP chat TO</span>'
-        : '<span class="wv-pill" style="font-size:11px;padding:2px 8px;">No community + LP chat TO</span>';
-      var utBadge = u.upload_timeout
-        ? '<span class="wv-pill" style="background:var(--red);color:#fff;font-size:11px;padding:2px 8px;">Upload TO</span>'
-        : '<span class="wv-pill" style="font-size:11px;padding:2px 8px;">No upload TO</span>';
-
-      var ctActions = u.community_timeout
-        ? '<button class="btn btn-secondary btn-sm" onclick="removeTimeout(\'' + u.id + '\',\'community\')">Remove community + LP chat timeout</button>'
-        : timeoutForm(u.id, 'community');
-      var utActions = u.upload_timeout
-        ? '<button class="btn btn-secondary btn-sm" onclick="removeTimeout(\'' + u.id + '\',\'upload\')">Remove upload timeout</button>'
-        : timeoutForm(u.id, 'upload');
-
-      return '<div class="wv-card" style="margin-bottom:12px;padding:16px 18px;" id="user-row-' + u.id + '">' +
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">' +
-          '<span style="font-size:15px;font-weight:700;">' + escHtml(u.username) + '</span>' +
-          ctBadge + utBadge +
-        '</div>' +
-        '<div style="display:flex;gap:24px;flex-wrap:wrap;">' +
-          '<div>' +
-            '<div style="font-size:12px;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Community + LP chat</div>' +
-            ctActions +
-          '</div>' +
-          '<div>' +
-            '<div style="font-size:12px;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Upload</div>' +
-            utActions +
-          '</div>' +
-          '<div>' +
-            '<div style="font-size:12px;color:var(--text-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Password</div>' +
-            '<button class="btn btn-secondary btn-sm" onclick="resetUserPassword(\'' + u.id + '\',\'' + escHtml(u.username) + '\')">Reset password</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    el.innerHTML = html;
-  }
-
-  function timeoutForm(userId, type) {
-    var prefix = 'to_' + type + '_' + userId.replace(/-/g, '');
-    return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
-      '<select id="' + prefix + '_dur" class="wv-input" style="padding:7px 10px;font-size:13px;width:130px;">' +
-        '<option value="1">1 hour</option>' +
-        '<option value="24">24 hours</option>' +
-        '<option value="168">7 days</option>' +
-        '<option value="720">30 days</option>' +
-        '<option value="">Permanent</option>' +
-      '</select>' +
-      '<input type="text" id="' + prefix + '_reason" class="wv-input" placeholder="Reason (optional)" style="padding:7px 10px;font-size:13px;width:180px;">' +
-      '<button class="btn btn-danger btn-sm" onclick="applyTimeout(\'' + userId + '\',\'' + type + '\',\'' + prefix + '\')">Timeout</button>' +
-    '</div>';
-  }
-
-  async function applyTimeout(userId, type, prefix) {
-    var durEl = document.getElementById(prefix + '_dur');
-    var reasonEl = document.getElementById(prefix + '_reason');
-    var durVal = durEl ? durEl.value : '';
-    var reason = reasonEl ? reasonEl.value.trim() : '';
-    var duration_hours = durVal !== '' ? parseInt(durVal, 10) : null;
-
-    try {
-      var r = await fetch(API_BASE + '/mod/timeout', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ user_id: userId, type: type, duration_hours: duration_hours, reason: reason || null }),
-      });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      showAlert('timeout applied', 'success');
-      loadUsers();
-    } catch (err) {
-      showAlert(err.message, 'error');
-    }
-  }
-
-  async function removeTimeout(userId, type) {
-    try {
-      var r = await fetch(API_BASE + '/mod/timeout/' + userId + '/' + type, {
-        method: 'DELETE',
-        headers: authHeaders(),
-      });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      showAlert('timeout removed', 'success');
-      loadUsers();
-    } catch (err) {
-      showAlert(err.message, 'error');
-    }
-  }
-
-  // ── Uploads ───────────────────────────────────────────────────────────────
-  var _uploadsTimer = null, _uploadsGen = 0;
-  window.uploadsSearchInput = function() { clearTimeout(_uploadsTimer); _uploadsTimer = setTimeout(loadUploads, 250); };
-  async function loadUploads() {
-    var el = document.getElementById('uploads-list');
-    if (!el) return;
-    var q = ((document.getElementById('uploads-q') || {}).value || '').trim();
-    var gen = ++_uploadsGen;
-    el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-    try {
-      var r = await fetch(API_BASE + '/mod/uploads' + (q ? '?q=' + encodeURIComponent(q) : ''), { headers: authHeaders() });
-      var data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Failed');
-      if (gen !== _uploadsGen) return;
-      var cnt = document.getElementById('uploads-count'); if (cnt) cnt.textContent = q ? (data.length + ' result' + (data.length === 1 ? '' : 's') + ' for "' + q + '"') : 'latest 50 uploads';
-      renderUploads(data);
-    } catch (err) {
-      if (el) el.innerHTML = '<div style="color:var(--red);">' + escHtml(err.message) + '</div>';
-    }
-  }
-
-  function renderUploads(items) {
-    var el = document.getElementById('uploads-list');
-    if (!el) return;
-    if (!items || !items.length) {
-      el.innerHTML = '<div style="color:var(--text-3);font-size:14px;padding:16px 0;">no recent uploads</div>';
-      return;
-    }
-
-    var html = '<div class="wv-comp-grid wv-comp-grid-4">' +
-      items.map(function(item) {
-        var cover = item.cover_url
-          ? '<img src="' + escHtml(item.cover_url) + '" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px 10px 0 0;" loading="lazy">'
-          : '<div style="width:100%;aspect-ratio:1;background:var(--hair);border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:28px;">' + (item._type === 'album' ? '💿' : '🎵') + '</div>';
-        var typeBadge = item._type === 'album'
-          ? '<span class="wv-pill brand" style="font-size:11px;padding:2px 7px;">Comp</span>'
-          : '<span class="wv-pill" style="font-size:11px;padding:2px 7px;">Edit</span>';
-
-        return '<div class="wv-comp-card" id="upload-card-' + item._type + '-' + item.id + '" style="border-radius:12px;overflow:hidden;">' +
-          cover +
-          '<div style="padding:10px 12px 12px;">' +
-            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px;">' +
-              '<span style="font-size:13px;font-weight:600;line-height:1.3;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(item.title) + '</span>' +
-              typeBadge +
-            '</div>' +
-            '<div style="font-size:12px;color:var(--text-2);margin-bottom:10px;">' + escHtml(item.artist_name || '') + '</div>' +
-            '<button class="btn btn-danger btn-sm" style="width:100%;" onclick="takeDown(\'' + item._type + '\',\'' + item.id + '\')">Take down</button>' +
-          '</div>' +
-        '</div>';
-      }).join('') +
-    '</div>';
-
-    el.innerHTML = html;
-  }
-
-  async function takeDown(type, id) {
-    if (!confirm(type === 'album'
-      ? 'take down this comp? it goes to the recycle bin (Archive panel > Deleted). only the last 60 deleted comps can be restored'
-      : 'take down this edit? this cant be undone')) return;
-    try {
-      var endpoint = type === 'album' ? '/mod/albums/' + id : '/mod/tracks/' + id;
-      var r = await fetch(API_BASE + endpoint, { method: 'DELETE', headers: authHeaders() });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      var card = document.getElementById('upload-card-' + type + '-' + id);
-      if (card) card.remove();
-      showAlert('removed', 'success');
-    } catch (err) {
-      showAlert(err.message, 'error');
-    }
-  }
-
-  // ── Password Reset ────────────────────────────────────────────────────────
-  async function resetUserPassword(userId, username) {
-    if (!confirm('reset the password for ' + username + '? they will get a one-time temporary password')) return;
-    try {
-      var r = await fetch(API_BASE + '/mod/users/' + userId + '/reset-password', { method: 'POST', headers: authHeaders() });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      _showTempPassword(userId, d.username || username, d.temp_password || '');
-    } catch (err) {
-      showAlert(err.message, 'error');
-    }
-  }
-
-  function _showTempPassword(userId, username, temp) {
-    var row = document.getElementById('user-row-' + userId);
-    if (!row) { alert('send this to ' + username + ' privately: ' + temp); return; }
-    var old = row.querySelector('.temp-pw');
-    if (old) old.remove();
-    var box = document.createElement('div');
-    box.className = 'temp-pw';
-    box.style.cssText = 'margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--hair);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;';
-    box.innerHTML = '<span style="color:var(--text-2);">send this to ' + escHtml(username) + ' privately:</span>' +
-      '<code style="font-size:14px;font-weight:700;user-select:all;">' + escHtml(temp) + '</code>' +
-      '<button class="btn btn-secondary btn-sm">Copy</button>';
-    var btn = box.querySelector('button');
-    btn.addEventListener('click', function() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(temp).then(function() { btn.textContent = 'Copied'; }, function() { btn.textContent = 'Copy failed, select it instead'; });
-      } else {
-        btn.textContent = 'Select it and copy';
-      }
+  async function modRequest(path, method='GET', body) {
+    const gen = epoch;
+    const headers = authHeaders();
+    if (body instanceof FormData) delete headers['Content-Type'];
+    const r = await fetch(API_BASE + '/mod/' + path, {
+      method, headers, signal:abort.signal, body:body instanceof FormData ? body : JSON.stringify(body)
     });
-    row.appendChild(box);
+    const data = await r.json();
+    if (abort.signal.aborted || gen !== epoch) throw new Error('Session ended');
+    if (r.status === 403 && data?.error === 'enter your password again') {
+      sessionStorage.removeItem('mod_reauth_ok');
+      showModPasswordGate('Your session expired. Enter your password again.');
+      throw new Error('Session ended');
+    }
+    if (!r.ok) throw new Error(data?.error || 'Request failed. Try again.');
+    return data;
   }
 
-  // ── Replace Audio ─────────────────────────────────────────────────────────
-  var _raSelectedId = null;
-  var _raSearchTimer = null;
-
-  function raSearchDebounce() {
-    clearTimeout(_raSearchTimer);
-    _raSearchTimer = setTimeout(raRunSearch, 300);
-  }
-
-  async function raRunSearch() {
-    var q = (document.getElementById('ra-search') || {}).value || '';
-    var resultsEl = document.getElementById('ra-results');
-    if (!resultsEl) return;
-    if (q.trim().length < 2) { resultsEl.innerHTML = ''; return; }
-    resultsEl.innerHTML = '<div style="color:var(--text-3);font-size:13px;">Searching…</div>';
+  async function init() {
+    if (!token) {
+      location.href = '/login?next=' + enc(location.pathname + location.search);
+      return;
+    }
     try {
-      var r = await fetch(API_BASE + '/mod/tracks/search?q=' + encodeURIComponent(q.trim()), { headers: authHeaders() });
-      var data = await r.json();
-      if (!r.ok) throw new Error(data.error || 'Search failed');
-      if (!data.length) { resultsEl.innerHTML = '<div style="color:var(--text-3);font-size:13px;">no tracks found</div>'; return; }
-      resultsEl.innerHTML = data.map(function(t) {
-        var meta = [t.artist_name, t.album_title ? 'from "' + escHtml(t.album_title) + '"' : null].filter(Boolean).join(' · ');
-        return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface-2);border:1px solid var(--hair);border-radius:8px;margin-bottom:6px;cursor:pointer;" onclick="raSelectTrack(\'' + t.id + '\',\'' + escHtml(t.title).replace(/'/g, '\\\'') + '\',\'' + escHtml(meta).replace(/'/g, '\\\'') + '\')">' +
-          (t.cover_url ? '<img src="' + escHtml(t.cover_url) + '" style="width:36px;height:36px;border-radius:5px;object-fit:cover;flex-shrink:0;">' : '<div style="width:36px;height:36px;border-radius:5px;background:var(--hair);flex-shrink:0;"></div>') +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(t.title) + '</div>' +
-            '<div style="font-size:12px;color:var(--text-2);">' + escHtml(meta) + '</div>' +
-          '</div>' +
-          '<button class="wv-pill" style="font-size:12px;flex-shrink:0;">Select</button>' +
-        '</div>';
-      }).join('');
-    } catch (err) {
-      resultsEl.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(err.message) + '</div>';
+      const r = await fetch(API_BASE + '/mod/check',{headers:{Authorization:'Bearer ' + token},signal:abort.signal});
+      const d = await r.json();
+      if (abort.signal.aborted) return;
+      if (!r.ok || !d?.is_mod) {
+        view.innerHTML = '<div class="mp-shell"><div class="mp-pane"><h2>Access denied</h2><p>This page requires moderator access.</p></div></div>';
+        redirect = setTimeout(() => { location.href = '/index'; }, 2500);
+        return;
+      }
+      const ra = sessionStorage.getItem('mod_reauth_ok');
+      if (ra && ra !== '1') renderShell();
+      else showModPasswordGate();
+    } catch(e) {
+      if (!abort.signal.aborted) view.innerHTML = '<div class="mp-shell"><p>Couldn’t check moderator access. <a href="/modpanel">Try again</a></p></div>';
     }
   }
 
-  function raSelectTrack(id, title, meta) {
-    _raSelectedId = id;
-    var selEl = document.getElementById('ra-selected');
-    if (selEl) selEl.style.display = '';
-    var titleEl = document.getElementById('ra-selected-title');
-    if (titleEl) titleEl.textContent = title;
-    var metaEl = document.getElementById('ra-selected-meta');
-    if (metaEl) metaEl.textContent = meta;
-    var resultsEl = document.getElementById('ra-results');
-    if (resultsEl) resultsEl.innerHTML = '';
-    var searchEl = document.getElementById('ra-search');
-    if (searchEl) searchEl.value = '';
-    raUpdateSubmit();
+  function showModPasswordGate(err='') {
+    reset();
+    view.innerHTML = `<div class="mp-shell" style="max-width:415px;margin:10vh auto">
+      <form class="mp-pane mp-form" id="mod-gate">
+        <div class="mp-kicker">WAVERNRS · Staff</div><h1>Mod panel</h1>
+        <p>Confirm your account password to review members and uploads.</p>
+        <label for="mod-gate-pw">Password</label>
+        <input type="password" id="mod-gate-pw" autocomplete="current-password" class="wv-input" required>
+        <div id="mod-gate-alert" class="mp-warn" role="alert">${esc(err)}</div>
+        <button class="wv-pill brand" type="submit">Enter mod panel</button>
+      </form></div>`;
+    get('mod-gate-pw').focus();
+    get('mod-gate').onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const r = await fetch(API_BASE + '/mod/reauth', {
+          method:'POST', headers:{Authorization:'Bearer '+token, 'Content-Type':'application/json'},
+          body:JSON.stringify({password:get('mod-gate-pw').value}),signal:abort.signal
+        });
+        const d = await r.json();
+        if (abort.signal.aborted) return;
+        if (r.ok && d?.ok) {
+          if (d.reauth) sessionStorage.setItem('mod_reauth_ok', d.reauth);
+          renderShell();
+        } else showModPasswordGate(r.status === 429 ? 'Too many attempts. Try again later.' : d?.error || 'Incorrect password');
+      } catch(e) { if (!abort.signal.aborted) showModPasswordGate('Connection error. Try again.'); }
+    };
   }
 
-  function raUpdateSubmit() {
-    var btn = document.getElementById('ra-submit');
-    var fileEl = document.getElementById('ra-file');
-    var ready = _raSelectedId && fileEl && fileEl.files && fileEl.files.length > 0;
-    if (btn) {
-      btn.disabled = !ready;
-      btn.style.opacity = ready ? '1' : '.5';
-      btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+  const icons = {
+    users:'M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3a4 4 0 0 1 0 8M22 20v-2a5 5 0 0 0-4-5',
+    uploads:'M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 15V3m-5 5 5-5 5 5',
+    'replace-audio':'M3 10v4M7.5 5v14M12 2v20M16.5 7v10M21 10v4',
+    eras:'M3 3h9l10 10-9 9L3 12zM8 7v1',
+    dupes:'M8 8h13v13H8zM4 16H3V3h13v1',
+    search:'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 0 0 15 0M16 16l5 5',
+    refresh:'M20 11a8 8 0 1 0-2 7M20 4v7h-7',
+    arrow:'M5 12h14m-6-6 6 6-6 6'
+  };
+  const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+  const tabs = {users:'Users',uploads:'Recent uploads','replace-audio':'Replace audio',eras:'Era keywords',dupes:'Duplicates'};
+  const search = (id, label) => `<label class="mp-search">${icon('search')}<input type="search" autocomplete="off" class="wv-input" id="${id}" placeholder="${label}" aria-label="${label}"></label>`;
+  const newQueue = id => ({id, data:[], visible:[], selected:null, generation:0, loaded:false, loading:false, writing:false});
+  const queryId = {users:'user-search',uploads:'uploads-q',dupes:'dupes-q',eras:'eras-q','replace-audio':'ra-search'};
+  function queuePanel(id, placeholder, filters) {
+    return `<section id="mod-tab-${id}" hidden>
+      ${id === 'dupes' ? '<div class="mp-line"><p class="mp-fill">Compare track counts, plays and sources. Select the copy to keep in each group.</p><button class="wv-pill brand" id="dupes-scan">Scan for duplicates</button></div>' : ''}
+      <div class="mp-bar">
+        ${search(queryId[id],placeholder)}
+        <select class="wv-input" id="${id}-filter" aria-label="Filter ${tabs[id]}">${filters.map(([v,k])=>`<option value="${v}">${k}</option>`).join('')}</select>
+        ${id==='uploads' ? '<select id="uploads-source" class="wv-input" aria-label="Upload source"><option value="">All sources</option><option value="archive">Archive</option><option value="member">Members</option></select>':''}
+        ${id==='dupes'?'':`<button class="wv-pill" id="${id}-refresh" aria-label="Refresh ${tabs[id]}" title="Refresh">${icon('refresh')}</button>`}
+      </div>
+      <div class="mp-listinfo"><span role="status" id="${id}-count"></span><span><kbd>/</kbd> Search　<kbd>↑</kbd> <kbd>↓</kbd> Select in list</span></div>
+      <div class="mp-split" id="${id}-work">
+        <div class="mp-list" id="${id}-list" aria-label="${tabs[id]}"></div>
+        <div id="${id}-detail" class="mp-pane"></div>
+      </div>
+    </section>`;
+  }
+
+  function renderShell() {
+    queues = {users:newQueue('users'), uploads:newQueue('uploads'), dupes:newQueue('dupes')};
+    view.innerHTML = `<div class="mp-shell" id="mp-shell">
+      <div class="mp-top"><div><div class="mp-kicker">WAVERNRS · Staff</div><h1>Mod panel</h1></div>
+        <a class="wv-pill" href="/archivepanel" title="Archive uploads, link imports and Discord queue">Archive panel ${icon('arrow')}</a>
+      </div>
+      <nav class="mp-nav" aria-label="Moderator tools">${Object.keys(tabs).map(id=>`<button id="mtab-${id}" data-tab="${id}" aria-controls="mod-tab-${id}">${icon(id)}${tabs[id]}</button>`).join('')}</nav>
+      <div id="mod-alert" role="status"></div>
+      ${queuePanel('users','Search by username',[['','All accounts'],['any','Active timeouts'],['community','Community + LP chat'],['upload','Upload timeout'],['clear','No timeouts']])}
+      ${queuePanel('uploads','Search by title, artist or account',[['','All types'],['album','Comps'],['track','Edits']])}
+      ${audioPanel()}
+      <section id="mod-tab-eras" hidden>
+        <p>Separate keywords with commas. They apply to link imports. Set Discord and Reddit eras in the archive panel.</p>
+        <div class="mp-bar">${search('eras-q','Find an era or keyword')}
+          <select id="eras-filter" class="wv-input" aria-label="Filter eras"><option value="">All eras</option><option value="empty">No keywords</option><option value="changed">Unsaved changes</option></select>
+          <span class="mp-muted" id="eras-count" role="status"></span>
+        </div>
+        <div class="mp-pane" id="era-keywords-list"></div>
+      </section>
+      ${queuePanel('dupes','Search by comp, artist or reason',[['','All groups'],['archive','Archive only'],['member','Includes members'],['source','Same source link']])}
+    </div>`;
+    shell = get('mp-shell');
+    shell.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showModTab(b.dataset.tab));
+    Object.values(queues).forEach(bindQueue);
+    get('eras-q').oninput = get('eras-filter').onchange = filterEras;
+    bindAudio();
+    showModTab('users');
+  }
+
+  function showModTab(tab) {
+    current = tab;
+    for (const t in tabs) {
+      get('mod-tab-'+t).hidden = t!==tab;
+      get('mtab-'+t).classList.toggle('active',t===tab);
+      get('mtab-'+t).setAttribute('aria-pressed', String(t===tab));
+    }
+    shell.querySelectorAll('audio').forEach(el=>el.pause());
+    if (tab==='eras' && !erasReady && !eraBusy) loadEraKeywords();
+    const q = queues[tab];
+    if (q && !q.loaded && !q.loading) {
+      if (tab==='dupes') renderQueue(q);
+      else loadQueue(q);
     }
   }
 
-  // Wire file input change to enable/disable submit
-  document.addEventListener('change', function(e) {
-    if (e.target && e.target.id === 'ra-file') raUpdateSubmit();
-  });
+  document.addEventListener('keydown',event=>{
+    if (!shell || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,select,textarea,[contenteditable]')) return;
+    if (event.key==='/') {
+      event.preventDefault();
+      get(queryId[current]).focus();
+    }
+  },{signal:abort.signal});
+
+  function notice(message, error=false) {
+    const el = get('mod-alert');
+    if (!el) return;
+    clearTimeout(noticeTimer);
+    el.className = error?'mp-warn':'mp-ok';
+    el.textContent = message;
+    noticeTimer = setTimeout(()=>{el.textContent='';},error?11000:5200);
+  }
+
+
+  function bindQueue(q) {
+    const id = q.id;
+    get(queryId[id]).oninput = () => {
+      if (id==='dupes') { renderQueue(q); return; }
+      clearTimeout(q.timer);
+      q.generation++;
+      q.loaded=false;
+      setLoading(q,true);
+      q.timer = setTimeout(()=>loadQueue(q),230);
+    };
+    get(id+'-filter').onchange = () => renderQueue(q);
+    if (id==='uploads') get('uploads-source').onchange = () => renderQueue(q);
+    get(id==='dupes'?'dupes-scan':id+'-refresh').onclick=()=>loadQueue(q);
+    const list=get(id+'-list');
+    list.onclick = e => {
+      const row=e.target.closest('[data-row]');
+      if (!row) return;
+      selectRow(q,Number(row.dataset.row));
+      if (matchMedia('(max-width:920px)').matches) get(id+'-detail').scrollIntoView({block:'nearest'});
+    };
+    list.onkeydown = e => {
+      if (!e.target.matches('[data-row]') || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+      e.preventDefault();
+      const i = Number(e.target.dataset.row)+(e.key==='ArrowDown'?1:-1);
+      if (q.visible[i]) { selectRow(q,i); list.children[i].focus(); }
+    };
+  }
+
+  function setLoading(q,loading) {
+    q.loading=loading;
+    const el=get(q.id+'-work');
+    el.inert=loading || q.writing;
+    el.classList.toggle('mp-busy',loading);
+    el.setAttribute('aria-busy',loading);
+    get(q.id==='dupes'?'dupes-scan':q.id+'-refresh').disabled=loading||q.writing;
+    if (loading) get(q.id+'-count').textContent=q.id==='dupes'?'Scanning…':'Loading…';
+  }
+
+  async function loadQueue(q) {
+    clearTimeout(q.timer);
+    const id=q.id, gen=++q.generation, panel=shell;
+    const query=get(queryId[id]).value.trim();
+    setLoading(q,true);
+    if (!q.loaded && !q.data.length) get(id+'-work').hidden=true;
+    try {
+      const data = await modRequest(id==='dupes'?'duplicates':id+(query?'?q='+enc(query):''));
+      if (gen!==q.generation || panel!==shell) return;
+      q.data = id==='dupes'?data.groups:data;
+      q.loaded=true;
+      q.query=query;
+      if (id==='dupes') get('dupes-scan').textContent='Scan again';
+      renderQueue(q);
+    } catch(e) {
+      if (gen!==q.generation || panel!==shell) return;
+      get(id+'-work').hidden=true;
+      get(id+'-count').textContent=e.message+' Try refreshing.';
+      q.loaded=false;
+    } finally { if (panel===shell && gen===q.generation) setLoading(q,false); }
+  }
+
+  const archiveOnly=g=>g.albums.every(a=>a.is_archive);
+  const keyOf=(id,row)=>id==='dupes'?row.key||row.albums[0].id:id==='uploads'?row._type+row.id:row.id;
+  const avatar=u=>`<span class="mp-ava" style="--av:hsl(${(u.username.charCodeAt(0)*17+u.username.length*31)%360} 72% 68%)">${esc(u.username.slice(0,2).toUpperCase())}</span>`;
+  const cover=item=> item.cover_url ? `<img alt="" loading="lazy" class="mp-cover" src="${esc(item.cover_url)}">` : `<span class="mp-cover">${icon('replace-audio')}</span>`;
+  const typeLabel=item=>item._type==='track'?'Edit':'Comp';
+  const sourceLabel=item=>item.is_archive?'Archive':'Member';
+  function rowBody(id,item) {
+    if (id==='users') {
+      const n=Number(!!item.community_timeout)+Number(!!item.upload_timeout);
+      const desc=n===2?'Chat and uploads restricted':item.community_timeout?'Community + LP chat':item.upload_timeout?'Uploads restricted':'No active timeouts';
+      return `${avatar(item)}<span class="mp-grow"><strong>${esc(item.username)}</strong><small>${desc}</small></span>${n?`<span class="mp-tag mp-warn">${n} timeout${n===2?'s':''}</span>`:icon('arrow')}`;
+    }
+    if (id==='uploads') return `${cover(item)}<span class="mp-grow"><strong>${esc(item.title)}</strong><small>${esc(item.artist_name||'Unknown')} · ${sourceLabel(item)}</small></span><span class="mp-tag">${typeLabel(item)}</span>`;
+    const a=item.albums[0];
+    return `${cover(a)}<span class="mp-grow"><strong>${esc(a.title)}</strong><small>${esc(a.artist_name)} · ${item.albums.length} copies</small></span><span class="mp-tag ${archiveOnly(item)?'':'mp-warn'}">${archiveOnly(item)?'Archive':'Member'}</span>`;
+  }
+
+  function renderQueue(q) {
+    const id=q.id, filter=get(id+'-filter').value;
+    const searchText=get(queryId[id]).value.trim().toLowerCase(), source=get('uploads-source').value;
+    q.visible=q.data.filter(a=>{
+      if (id==='users') {
+        const any=a.community_timeout||a.upload_timeout;
+        return !filter || (filter==='any'?any:filter==='clear'?!any:a[filter+'_timeout']);
+      }
+      if (id==='uploads') return (!filter || a._type===filter) && (!source || (source==='archive')===!!a.is_archive);
+      if (filter==='source'&&!a.reason.includes('source') || filter==='member'&&archiveOnly(a) || filter==='archive'&&!archiveOnly(a)) return false;
+      return !searchText || a.albums.some(b=>[b.artist_name,b.title,a.reason].join(' ').toLowerCase().includes(searchText));
+    });
+    const n=q.visible.length;
+    const detail=get(id+'-detail'), list=get(id+'-list'), work=get(id+'-work');
+    work.hidden=!q.loaded;
+    detail.hidden=!n;
+    list.style.gridColumn=n?'':'1/-1';
+    if (!q.loaded) return;
+    const suffix=id==='dupes'?'duplicate groups':q.query?'search results':id==='users'?'newest accounts':'recent uploads';
+    const max=id==='users'?100:id==='uploads'?(q.query?120:50):0;
+    get(id+'-count').textContent=`${n} of ${q.data.length} ${suffix}${max && q.data.length>=max?' · first '+max:''}`;
+    if (!n) {
+      list.innerHTML=blank(q.data.length?'No matches. Try a different filter.':id==='dupes'?'No duplicate groups found.':'No matches found.');
+      detail.replaceChildren();
+      return;
+    }
+    const previousIndex = q.visible.findIndex(row=>keyOf(id,row)===q.selected);
+    const index = previousIndex>=0?previousIndex:Math.min(q.nextIndex||0,n-1);
+    q.nextIndex=0;
+    list.innerHTML=q.visible.map((item,i)=>`<button data-row="${i}" class="mp-row" aria-pressed="false">${rowBody(id,item)}</button>`).join('');
+    if (previousIndex<0 && !index) list.scrollTop=0;
+    selectRow(q,index);
+  }
+
+  function selectRow(q,index) {
+    const id=q.id, item=q.visible[index], list=get(id+'-list'), pane=get(id+'-detail');
+    if (!item) return;
+    q.selected=keyOf(id,item);
+    list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    const row=list.children[index];
+    row.setAttribute('aria-pressed','true');
+    const box=list.getBoundingClientRect(), bounds=row.getBoundingClientRect();
+    if (bounds.bottom>box.bottom) list.scrollTop+=bounds.bottom-box.bottom+4;
+    if (bounds.top<box.top) list.scrollTop+=bounds.top-box.top-4;
+    pane.innerHTML=`<div class="mp-cardhead"><span class="mp-kicker">${id==='users'?'Account':id==='uploads'?'Upload':'Comparison'} · ${index+1} / ${q.visible.length}</span>
+      <div class="mp-line mp-tight"><button class="wv-pill mp-mobile" data-step="0">List</button><button class="wv-pill" data-step="-1" ${!index?'disabled':''}>Previous</button><button class="wv-pill" data-step="1" ${index===q.visible.length-1?'disabled':''}>Next</button></div></div><div class="mp-sect" data-content></div>`;
+    pane.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
+      if (btn.dataset.step==='0') { row.focus(); return; }
+      selectRow(q,index+Number(btn.dataset.step));
+      pane.querySelector(`[data-step="${btn.dataset.step}"]`)?.focus({preventScroll:true});
+    });
+    const content=pane.querySelector('[data-content]');
+    if (id==='users') userDetail(item,content);
+    else if (id==='uploads') uploadDetail(item,content);
+    else duplicateDetail(item,content);
+  }
+
+  async function writeQueue(q,operation) {
+    if (q.writing || q.loading) return;
+    const panel=shell;
+    q.writing=true;
+    q.nextIndex=q.visible.findIndex(item=>keyOf(q.id,item)===q.selected);
+    get('mod-tab-'+q.id).inert=true;
+    try { await operation(); }
+    catch(e) { if (panel===shell) notice(e.message,true); }
+    finally {
+      q.writing=false;
+      if (panel===shell) {
+        get('mod-tab-'+q.id).inert=false;
+        setLoading(q,q.loading);
+      }
+    }
+  }
+
+  function userDetail(u,el) {
+    el.innerHTML=`<div class="mp-line">${avatar(u)}<div class="mp-grow"><h2>${esc(u.username)}</h2><small>${esc(u.id)}</small></div></div>
+      ${['community','upload'].map(type=>{
+        const active=u[type+'_timeout'], label=type==='community'?'Community + LP chat':'Uploads';
+        return `<form class="mp-sect" data-type="${type}"><h3>${label}</h3>
+          ${active ? `<p>${active.expires_at?'Until '+stamp(active.expires_at):'Permanent'} · ${esc(active.reason||'No reason given')}</p><button class="wv-pill">Remove timeout</button>`:
+          `<div class="mp-line"><select class="wv-input" name="hours" aria-label="${label} duration"><option value="1">1 hour</option><option value="24">24 hours</option><option value="168">7 days</option><option value="720">30 days</option><option value="">Permanent</option></select>
+          <label class="mp-fill"><input class="wv-input" name="reason" placeholder="Reason (optional)" aria-label="${label} reason"></label><button class="wv-pill mp-warn">Timeout</button></div>`}
+          </form>`;
+      }).join('')}
+      <div class="mp-sect mp-cardhead"><strong>Account access</strong><button id="mod-reset" class="wv-pill">Reset password</button></div>`;
+    el.querySelectorAll('form').forEach(form=>form.onsubmit=e=>{
+      e.preventDefault();
+      const type=form.dataset.type, active=u[type+'_timeout'];
+      const name=type==='community'?'community and listening party chat':'uploads';
+      const hours=form.elements.hours?.value, reason=form.elements.reason?.value.trim()||null;
+      const action=active?'Remove the timeout for '+name:'Restrict '+name+(hours?' for '+form.elements.hours.selectedOptions[0].textContent:' permanently');
+      if (!confirm(action+' for '+u.username+'?'+(reason?'\n'+reason:''))) return;
+      const q=queues.users;
+      writeQueue(q,async()=>{
+        if (active) await modRequest('timeout/'+enc(u.id)+'/'+type,'DELETE');
+        else await modRequest('timeout','POST',{user_id:u.id,type,duration_hours:hours?Number(hours):null,reason});
+        notice((active?'Removed timeout for ':'Applied timeout to ')+u.username);
+        await loadQueue(q);
+      });
+    });
+    get('mod-reset').onclick=()=>{
+      if (!confirm('Reset the password for '+u.username+'? This creates a one-time temporary password.')) return;
+      writeQueue(queues.users,async()=>{
+        const d=await modRequest('users/'+enc(u.id)+'/reset-password','POST');
+        el.querySelector('.mp-temp')?.remove();
+        const box=document.createElement('div');
+        box.className='mp-temp';
+        box.innerHTML=`<p>Share this only with ${esc(d.username||u.username)} in private.</p><div class="mp-line"><code class="mp-fill">${esc(d.temp_password)}</code><button class="wv-pill">Copy</button><button class="wv-pill">Dismiss</button></div>`;
+        const [copy,dismiss]=box.querySelectorAll('button');
+        copy.onclick=async()=>{try {await navigator.clipboard.writeText(d.temp_password);copy.textContent='Copied';} catch(e){copy.textContent='Select to copy';}};
+        dismiss.onclick=()=>box.remove();
+        el.append(box);
+      });
+    };
+  }
+
+  function uploadDetail(item,el) {
+    const isAlbum=item._type==='album';
+    el.innerHTML=`<div class="mp-line">${item.cover_url?`<img class="mp-detail-cover" alt="" src="${esc(item.cover_url)}">`:cover(item)}
+      <div class="mp-fill"><div class="mp-kicker">${typeLabel(item)} · ${sourceLabel(item)}</div><h2>${esc(item.title)}</h2><p>${esc(item.artist_name||'Unknown')}</p><small>${stamp(item.created_at)}</small></div></div>
+      <div class="mp-line mp-sect"><a class="wv-pill brand" href="/${isAlbum?'album':'track'}?id=${enc(item.id)}" target="_blank" rel="noopener">Open ${isAlbum?'comp':'edit'} ${icon('arrow')}</a>${isAlbum?'':'<button id="mod-replace" class="wv-pill">Replace audio</button>'}</div>
+      <div class="mp-sect"><p>${isAlbum?'Only the last 60 deleted comps can be restored from Deleted in the archive panel.':'Removing an edit permanently deletes it.'}</p><button id="mod-takedown" class="wv-pill mp-warn">Take down</button></div>`;
+    if (!isAlbum) get('mod-replace').onclick=()=>{
+      if (audioBusy) return notice('Wait for the current replacement to finish.',true);
+      if (!allowTrackChange()) return;
+      showModTab('replace-audio');
+      selectTrack(item);
+    };
+    get('mod-takedown').onclick=()=>{
+      if (!confirm('Take down “'+item.title+'” by '+(item.artist_name||'Unknown')+'?\n'+(isAlbum?'Only the last 60 deleted comps can be restored.':'This edit will be permanently deleted.'))) return;
+      const q=queues.uploads;
+      writeQueue(q,async()=>{
+        await modRequest((isAlbum?'albums/':'tracks/')+enc(item.id),'DELETE');
+        q.data=q.data.filter(a=>a!==item);
+        if (isAlbum) pruneGroups([item.id]);
+        if (!isAlbum && selectedTrack?.id===item.id && !audioBusy) selectTrack(null);
+        renderQueue(q);
+        notice('Removed “'+item.title+'”.');
+      });
+    };
+  }
+
+
+  function audioPanel() {
+    return `<section id="mod-tab-replace-audio" hidden>
+      <div class="mp-split"><div class="mp-pane">
+        <div class="mp-kicker">01 · Original</div><h2>Find the track</h2>
+        <div class="mp-bar">${search('ra-search','Search track titles')}</div><div id="ra-results" role="status"></div>
+        <div id="ra-selected" hidden></div>
+        <small>Use this when a track plays the wrong file. The new audio keeps its plays, likes and comments.</small>
+      </div>
+      <div class="mp-pane"><div class="mp-kicker">02 · Replacement</div>
+        <h2><label for="ra-file">Choose an audio file</label></h2>
+        <div class="mp-bar"><input class="wv-input" type="file" id="ra-file" accept="audio/*,.flac,.ogg,.wav,.aac,.mp3"></div>
+        <small>MP3, WAV, FLAC, AAC or OGG · Up to 200 MB</small>
+        <div id="ra-audition"></div>
+        <div class="mp-sect"><p>Uploading sends a new file to Internet Archive and changes the track URL immediately. The old file stays online.</p>
+        <button class="wv-pill brand" id="ra-submit" disabled>Upload replacement</button>
+        <div id="ra-status" role="status"></div></div>
+      </div></div>
+    </section>`;
+  }
+
+  const trackMeta=t=>[t.artist_name,t.album_title,t.track_position?'Track '+t.track_position:null].filter(Boolean).join(' · ');
+  function allowTrackChange() {
+    return !get('ra-file').files.length || confirm('Switch tracks and clear the current replacement file?');
+  }
+  function bindAudio() {
+    get('ra-search').oninput=e=>{
+      const query=e.target.value.trim(), panel=shell, gen=++audioGeneration, results=get('ra-results');
+      clearTimeout(searchTimer);
+      results.replaceChildren();
+      if (query.length<2) return;
+      results.textContent='Searching…';
+      searchTimer=setTimeout(async()=>{
+        try {
+          const data=await modRequest('tracks/search?q='+enc(query));
+          if (panel!==shell || gen!==audioGeneration) return;
+          tracks=data;
+          results.innerHTML=tracks.length?tracks.map((t,i)=>`<button class="mp-track" data-index="${i}">${cover(t)}<span class="mp-grow"><strong>${esc(t.title)}</strong><small>${esc(trackMeta(t))}</small></span>${icon('arrow')}</button>`).join(''):blank('No matching tracks.');
+        }catch(e) {if (gen===audioGeneration) results.textContent=e.message;}
+      },230);
+    };
+    get('ra-results').onclick=e=>{
+      const row=e.target.closest('[data-index]');
+      if (row && (!selectedTrack||allowTrackChange())) selectTrack(tracks[row.dataset.index]);
+    };
+    get('ra-file').onchange=previewAudio;
+    get('ra-submit').onclick=submitReplaceAudio;
+    get('mod-tab-replace-audio').addEventListener('play',e=>{
+      shell.querySelectorAll('audio').forEach(a=>{if (a!==e.target) a.pause();});
+    },true);
+  }
+
+  function selectTrack(t) {
+    clearTimeout(searchTimer);
+    ++audioGeneration;
+    get('ra-search').value='';
+    get('ra-results').replaceChildren();
+    get('ra-status').textContent='';
+    const selected=get('ra-selected');
+    selected.hidden=!t;
+    selected.querySelector('audio')?.pause();
+    selected.replaceChildren();
+    if (selectedTrack) get('ra-file').value='';
+    selectedTrack=t;
+    if (t) {
+      selected.innerHTML=`<div class="mp-line">${cover(t)}<div class="mp-fill"><h3 id="ra-selected-title">${esc(t.title)}</h3><small id="ra-selected-meta">${esc(trackMeta(t))}</small></div>
+        <button class="wv-pill" id="ra-change">Change</button></div>
+        ${t.ia_url && /^https?:\/\//i.test(t.ia_url)?`<audio controls preload="none" aria-label="Current audio" src="${esc(t.ia_url)}"></audio>`:''}
+        <p><a href="/track?id=${enc(t.id)}" target="_blank" rel="noopener">Open original track ↗</a></p>`;
+      get('ra-change').onclick=()=>{if (allowTrackChange()){selectTrack(null);get('ra-search').focus();}};
+    }
+    previewAudio();
+  }
+
+  function previewAudio() {
+    const box=get('ra-audition'), file=get('ra-file').files[0];
+    box.querySelector('audio')?.pause();
+    box.replaceChildren();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl=null;
+    get('ra-status').textContent='';
+    const tooBig=file && file.size>200*1024*1024;
+    get('ra-submit').disabled=audioBusy||!selectedTrack||!file||tooBig;
+    if (!file) return;
+    if (tooBig) { box.innerHTML='<p class="mp-warn">This file exceeds 200 MB.</p>'; return; }
+    previewUrl=URL.createObjectURL(file);
+    box.innerHTML=`<p>${esc(file.name)} · ${(file.size/1048576).toFixed(2)} MB</p><audio preload="none" controls aria-label="Replacement preview" src="${esc(previewUrl)}"></audio>`;
+  }
 
   async function submitReplaceAudio() {
-    if (!_raSelectedId) return;
-    var fileEl = document.getElementById('ra-file');
-    if (!fileEl || !fileEl.files || !fileEl.files.length) return;
-    var statusEl = document.getElementById('ra-status');
-    var btn = document.getElementById('ra-submit');
-
-    if (btn) { btn.disabled = true; btn.textContent = 'Uploading…'; btn.style.opacity = '.6'; }
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-2);">uploading to Internet Archive...this might take a minute</span>';
-
-    var fd = new FormData();
-    fd.append('audio', fileEl.files[0]);
-    var raHeaders = authHeaders();
-    delete raHeaders['Content-Type'];
-
+    const file=get('ra-file').files[0], btn=get('ra-submit'), status=get('ra-status'), panel=shell;
+    if (audioBusy||btn.disabled||!selectedTrack||!file) return;
+    if (!confirm('Replace audio for “'+selectedTrack.title+'” ('+trackMeta(selectedTrack)+') with '+file.name+'? The change takes effect immediately.')) return;
+    const fd=new FormData();
+    fd.append('audio',file);
+    audioBusy=true;
+    btn.disabled=true;
+    get('mod-tab-replace-audio').inert=true;
+    shell.querySelectorAll('audio').forEach(a=>a.pause());
+    status.textContent='Uploading to Internet Archive…';
     try {
-      var r = await fetch(API_BASE + '/mod/tracks/' + _raSelectedId + '/replace-audio', {
-        method: 'POST',
-        headers: raHeaders,
-        body: fd,
-      });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Upload failed');
-      if (statusEl) statusEl.innerHTML = '<span style="color:var(--green);">✓ audio replaced...the player uses the new file right away</span>';
-      // Reset form
-      _raSelectedId = null;
-      var selEl = document.getElementById('ra-selected');
-      if (selEl) selEl.style.display = 'none';
-      if (fileEl) fileEl.value = '';
-    } catch (err) {
-      if (statusEl) statusEl.innerHTML = '<span style="color:var(--red);">' + escHtml(err.message) + '</span>';
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Upload Replacement'; btn.style.opacity = '1'; }
-      raUpdateSubmit();
+      await modRequest('tracks/'+enc(selectedTrack.id)+'/replace-audio','POST',fd);
+      selectTrack(null);
+      status.textContent='Audio replaced. The new file is ready to play.';
+    } catch(e) {status.textContent=e.message;}
+    finally {
+      if (panel===shell) {
+        audioBusy=false;
+        get('mod-tab-replace-audio').inert=false;
+        btn.disabled=!selectedTrack||!get('ra-file').files.length;
+      }
     }
   }
 
   async function loadEraKeywords() {
-    var el = document.getElementById('era-keywords-list');
-    if (!el) return;
+    const el=get('era-keywords-list'), panel=shell;
+    eraBusy=true;
+    el.innerHTML=busy;
     try {
-      var tags = await api('/eratags');
-      _arcRenderKeywords(tags || []);
-    } catch (err) {
-      el.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(err.message || 'couldnt load the era tags') + '</div>';
-    }
-  }
-
-  function _arcRenderKeywords(tags) {
-    var el = document.getElementById('era-keywords-list');
-    if (!el) return;
-    el.innerHTML = tags.map(function(t) {
-      return (
-        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span style="font-size:13px;font-weight:600;min-width:110px;flex-shrink:0;">' + escHtml(t.name) + '</span>' +
-          '<input id="kw-' + escHtml(t.id) + '" class="wv-input" ' +
-            'value="' + escHtml((t.keywords || []).join(', ')) + '" ' +
-            'placeholder="keyword1, keyword2..." ' +
-            'style="flex:1;min-width:180px;font-size:13px;padding:7px 10px;">' +
-          '<button class="wv-pill brand" style="padding:6px 14px;font-size:12px;" ' +
-            'onclick="saveEraTagKeywords(\'' + escHtml(t.id) + '\', this)">Save</button>' +
-        '</div>'
-      );
-    }).join('');
-  }
-
-  async function saveEraTagKeywords(tagId, btn) {
-    var inp = document.getElementById('kw-' + tagId);
-    if (!inp) return;
-    var keywords = inp.value.split(',').map(function(k) { return k.trim(); }).filter(Boolean);
-    var orig = btn.textContent;
-    btn.disabled = true;
-    try {
-      await api('/eratags/' + tagId + '/keywords', { method: 'PATCH', body: JSON.stringify({ keywords: keywords }) });
-      btn.textContent = '✓';
-      setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 1500);
-    } catch (err) {
-      btn.textContent = 'Error';
-      setTimeout(function() { btn.textContent = orig; btn.disabled = false; }, 1500);
-    }
-  }
-
-  // ── Duplicates tab ────────────────────────────────────────────────────────
-  var _dupeGroups = [];
-
-  async function loadDuplicates() {
-    var el = document.getElementById('dupes-list');
-    var sum = document.getElementById('dupes-summary');
-    if (!el) return;
-    el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-    if (sum) sum.textContent = 'Scanning…';
-    try {
-      var r = await fetch(API_BASE + '/mod/duplicates', { headers: authHeaders() });
-      var d = await r.json();
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      _dupeGroups = d.groups || [];
-      if (sum) {
-        sum.textContent = _dupeGroups.length
-          ? _dupeGroups.length + ' duplicate group' + (_dupeGroups.length !== 1 ? 's' : '') + ' found'
-          : 'no duplicates found';
-      }
-      renderDuplicates();
-    } catch (err) {
-      if (sum) sum.textContent = '';
-      el.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(err.message) + '</div>';
-    }
-  }
-
-  function renderDuplicates() {
-    var el = document.getElementById('dupes-list');
-    if (!el) return;
-    if (!_dupeGroups.length) {
-      el.innerHTML = '<div style="color:var(--text-3);font-size:14px;padding:12px 0;">nothing to clean up...no duplicate comps found</div>';
-      return;
-    }
-    el.innerHTML = _dupeGroups.map(function(g, gi) {
-      var allArchive = g.albums.every(function(a) { return a.is_archive; });
-      var rows = g.albums.map(function(a) {
-        var checked = a.id === g.suggested_keep_id ? ' checked' : '';
-        var badge = a.id === g.suggested_keep_id
-          ? '<span style="font-size:10px;font-weight:700;color:var(--green);letter-spacing:.04em;">SUGGESTED</span>'
-          : '';
-        return '<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:var(--surface-2);margin-bottom:6px;cursor:pointer;">' +
-          '<input type="radio" name="dupe-keep-' + gi + '" value="' + escHtml(a.id) + '"' + checked + ' style="flex-shrink:0;">' +
-          (a.cover_url
-            ? '<img src="' + escHtml(a.cover_url) + '" style="width:34px;height:34px;border-radius:5px;object-fit:cover;flex-shrink:0;" onerror="this.style.opacity=0">'
-            : '<div style="width:34px;height:34px;border-radius:5px;background:var(--hair);flex-shrink:0;"></div>') +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-              escHtml(a.title || 'Untitled') + ' ' + badge + '</div>' +
-            '<div style="font-size:11.5px;color:var(--text-3);">' +
-              a.track_count + ' track' + (a.track_count !== 1 ? 's' : '') +
-              ' · ' + (a.play_count || 0) + ' plays' +
-              ' · ' + _discordRelTime(a.created_at) +
-              (a.is_archive ? ' · archive' : '') +
-            '</div>' +
-          '</div>' +
-          '<a href="/album?id=' + escHtml(a.id) + '" target="_blank" rel="noopener" ' +
-            'onclick="event.stopPropagation()" class="wv-pill" style="font-size:11px;padding:3px 10px;flex-shrink:0;">View</a>' +
-        '</label>';
-      }).join('');
-
-      return '<div class="wv-card" style="padding:16px 18px;margin-bottom:14px;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
-          '<div style="font-size:14px;font-weight:700;">' + escHtml(g.albums[0].artist_name) + ' · ' + escHtml(g.albums[0].title || '') + '</div>' +
-          '<span style="font-size:11px;color:var(--text-3);">' + g.albums.length + ' copies · ' + escHtml(g.reason) + '</span>' +
-        '</div>' +
-        rows +
-        '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
-          '<button class="wv-pill" style="font-size:12px;padding:5px 14px;background:color-mix(in srgb, var(--red) 13%, transparent);color:var(--red);border:1px solid color-mix(in srgb, var(--red) 27%, transparent);" ' +
-            'onclick="mergeDupeGroup(' + gi + ', this)">' + (allArchive ? 'Keep selected, merge the rest' : 'Keep selected, delete the rest') + '</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  window.mergeDupeGroup = async function(gi, btn) {
-    var g = _dupeGroups[gi];
-    if (!g) return;
-    var picked = document.querySelector('input[name="dupe-keep-' + gi + '"]:checked');
-    if (!picked) { showAlert('pick which copy to keep first', 'error'); return; }
-    var keepId = picked.value;
-    var removeIds = g.albums.map(function(a) { return a.id; }).filter(function(id) { return id !== keepId; });
-    if (!removeIds.length) return;
-    var allArchive = g.albums.every(function(a) { return a.is_archive; });
-    var n = removeIds.length;
-    var ask = allArchive
-      ? 'Merge ' + n + ' cop' + (n === 1 ? 'y' : 'ies') + ' into the one you picked? You can bring them back from Removed in the archive panel.'
-      : 'Delete ' + n + ' duplicate cop' + (n === 1 ? 'y' : 'ies') + '? their tracks get deleted too. you cant undo this';
-    if (!confirm(ask)) return;
-
-    var idleLabel = allArchive ? 'Keep selected, merge the rest' : 'Keep selected, delete the rest';
-    if (btn) { btn.disabled = true; btn.textContent = allArchive ? 'Merging…' : 'Deleting…'; }
-    try {
-      var r = await fetch(API_BASE + '/mod/duplicates/merge', {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ keep_id: keepId, remove_ids: removeIds }),
+      const tags=await api('/eratags');
+      if (panel!==shell) return;
+      el.innerHTML=tags.map((t,i)=>`<form class="mp-keyword" data-dirty="false">
+        <label for="kw-${i}">${esc(t.name)}</label>
+        <input id="kw-${i}" class="wv-input" value="${esc((t.keywords||[]).join(', '))}" placeholder="Comma-separated keywords">
+        <button class="wv-pill" disabled>Save</button></form>`).join('')+'<div id="eras-empty" class="mp-blank" hidden>No eras match these filters.</div>';
+      el.querySelectorAll('form').forEach((form,i)=>{
+        const input=form.querySelector('input'), btn=form.querySelector('button');
+        input.oninput=()=>{
+          const dirty=input.value!==input.defaultValue;
+          form.dataset.dirty=String(dirty);
+          btn.classList.toggle('brand',dirty);
+          btn.disabled=!dirty;
+          btn.textContent='Save';
+          filterEras(form);
+        };
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          if (btn.disabled) return;
+          const keywords=input.value.split(',').map(k=>k.trim()).filter(Boolean);
+          btn.disabled=input.disabled=true;
+          btn.textContent='Saving…';
+          try {
+            await api('/eratags/'+enc(tags[i].id)+'/keywords',{method:'PATCH',body:JSON.stringify({keywords})});
+            if (panel!==shell) return;
+            input.defaultValue=input.value=keywords.join(', ');
+            form.dataset.dirty='false';
+            btn.textContent='Saved';
+            btn.classList.remove('brand');
+            filterEras();
+            notice('Saved '+tags[i].name+'.');
+          } catch(e) {
+            btn.disabled=false;
+            btn.textContent='Retry';
+            if (panel===shell) notice(e.message,true);
+          } finally { input.disabled=false; }
+        };
       });
-      var d = await r.json();
-      if (_modNeedsReauth(r, d)) return;
-      if (!r.ok) throw new Error(d.error || 'Failed');
-      var parts = [];
-      if (d.merged) parts.push('merged ' + d.merged);
-      if (d.deleted) parts.push('removed ' + d.deleted);
-      var failed = d.failed || [];
-      if (failed.length) {
-        showAlert((parts.length ? parts.join(', ') + ', ' : '') + failed.length + ' failed: ' + (failed[0].error || 'unknown error'), 'error');
-        if (btn) { btn.disabled = false; btn.textContent = idleLabel; }
-        return;
-      }
-      showAlert((parts.join(', ') || 'nothing changed') + '.', 'success');
-      _dupeGroups.splice(gi, 1);
-      renderDuplicates();
-      var sum = document.getElementById('dupes-summary');
-      if (sum) sum.textContent = _dupeGroups.length + ' duplicate group' + (_dupeGroups.length !== 1 ? 's' : '') + ' remaining';
-    } catch (err) {
-      showAlert(err.message, 'error');
-      if (btn) { btn.disabled = false; btn.textContent = idleLabel; }
-    }
-  };
-
-  function _discordRelTime(iso) {
-    if (!iso) return '';
-    var d = new Date(iso);
-    var diff = Date.now() - d.getTime();
-    if (diff < 60000) return 'just now';
-    if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
-    if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
-    return Math.floor(diff / 86400000) + 'd ago';
+      erasReady=true;
+      filterEras();
+    } catch(e) {
+      el.innerHTML=blank(e.message)+'<button class="wv-pill">Try again</button>';
+      el.querySelector('button').onclick=loadEraKeywords;
+    } finally { if (panel===shell) eraBusy=false; }
   }
+
+  function filterEras(active) {
+    if (!erasReady) return;
+    const q=get('eras-q').value.toLowerCase().trim(), filter=get('eras-filter').value;
+    let changed=0,n=0;
+    get('era-keywords-list').querySelectorAll('form').forEach(form=>{
+      const value=form.querySelector('input').value;
+      const dirty=form.dataset.dirty==='true';
+      if (dirty) changed++;
+      form.hidden=form!==active && (!(form.querySelector('label').textContent+' '+value).toLowerCase().includes(q) || filter==='empty'&&!!value.trim() || filter==='changed'&&!dirty);
+      if (!form.hidden) n++;
+    });
+    get('eras-empty').hidden=!!n;
+    get('eras-count').textContent=n+' shown · '+changed+' unsaved';
+  }
+
+  function pruneGroups(ids) {
+    const q=queues.dupes;
+    if (!q.loaded) return;
+    q.data=q.data.filter(g=>{
+      g.albums=g.albums.filter(a=>!ids.includes(a.id));
+      if (g.albums.length<2) return false;
+      if (!g.albums.some(a=>a.id===g.suggested_keep_id)) g.suggested_keep_id=g.albums[0].id;
+      if (ids.includes(g.choice)) g.choice=null;
+      return true;
+    });
+    renderQueue(q);
+  }
+
+  function duplicateDetail(g,el) {
+    const archive=archiveOnly(g), q=queues.dupes;
+    el.innerHTML=`<h2>${esc(g.albums[0].title)}</h2><p>${esc(g.reason)} · ${g.albums.length} copies</p>
+      <h3>Select the copy to keep</h3>
+      ${g.albums.map(a=>`<label class="mp-compare">
+        <input name="dupe-keep" type="radio" value="${esc(a.id)}" ${a.id===(g.choice||g.suggested_keep_id)?'checked':''}>${cover(a)}
+        <span class="mp-grow"><strong>${esc(a.title)} ${a.id===g.suggested_keep_id?'<span class="mp-tag mp-ok">Suggested</span>':''}</strong>
+          <small>${esc(a.artist_name)} · ${sourceLabel(a)}</small>
+          <small>${Number(a.track_count||0)} tracks · ${Number(a.play_count||0).toLocaleString()} plays</small><small>${stamp(a.created_at)}</small>
+          ${a.source_url && /^https?:\/\//i.test(a.source_url)?`<a class="mp-muted" target="_blank" rel="noopener noreferrer" href="${esc(a.source_url)}">Source ↗</a>`:''}
+        </span>
+        <a class="wv-pill" href="/album?id=${enc(a.id)}" target="_blank" rel="noopener">View</a>
+      </label>`).join('')}
+      <div class="mp-sect"><p>${archive?'An archive merge moves plays, likes and links to the selected copy. Merged copies can be restored from Removed. If merging is unavailable, the server can delete copies and their tracks permanently.':'This group includes member uploads. Unselected copies and their tracks may be deleted permanently.'}</p>
+      <button id="dupe-commit" class="wv-pill ${archive?'brand':'mp-warn'}">Keep selected, ${archive?'merge':'remove'} the rest</button></div>`;
+    el.querySelectorAll('input').forEach(input=>input.onchange=()=>{g.choice=input.value;});
+    get('dupe-commit').onclick=()=>{
+      const keep=el.querySelector('input:checked')?.value;
+      const chosen=g.albums.find(a=>a.id===keep);
+      if (!chosen) return notice('Choose a copy to keep.',true);
+      const remove=g.albums.filter(a=>a.id!==keep).map(a=>a.id);
+      if (!confirm('Keep “'+chosen.title+'” with '+chosen.track_count+' tracks by '+chosen.artist_name+'?\n'+(archive?'Merge':'Remove')+' '+remove.length+' other '+(remove.length===1?'copy':'copies')+'. Copies that cannot merge may be deleted permanently with their tracks.')) return;
+      writeQueue(q,async()=>{
+        const d=await modRequest('duplicates/merge','POST',{keep_id:keep,remove_ids:remove});
+        const failed=d.failed||[];
+        const summary=(d.merged||0)+' merged · '+(d.deleted||0)+' deleted';
+        if (failed.length || Number(d.merged||0)+Number(d.deleted||0)!==remove.length) {
+          notice(summary+' · '+(failed[0]?.error||'Some copies remain')+'. Refreshing groups.',true);
+          queues.uploads.loaded=false;
+          await loadQueue(q);
+          return;
+        }
+        pruneGroups(remove);
+        queues.uploads.data=queues.uploads.data.filter(a=>a._type!=='album'||!remove.includes(a.id));
+        if (queues.uploads.loaded) renderQueue(queues.uploads);
+        notice(summary+'.');
+      });
+    };
+  }
+
+  init();
+})();
+
 </script>
 </body>
 </html>

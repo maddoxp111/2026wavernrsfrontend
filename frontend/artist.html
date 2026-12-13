@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — editor</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
   <style id="ep-css">
     .ep-wrap { padding: 20px 0 48px; }
     .ep-hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 300px; display: flex; align-items: flex-end; background: var(--ep-bg, var(--surface-2)); isolation: isolate; }
@@ -117,6 +117,34 @@
       .ep-play, .ep-pill, .ep-latest { transition: none; }
     }
   </style>
+<style>
+
+    .ep-hero .ep-hero-txt { max-width:100%; }
+    .ep-hero .ep-actions { padding:16px 0 0; gap:9px; }
+    .ep-hero .ep-actions .ep-play { width:44px; height:44px; color:#171717; background:#fff; }
+    .ep-hero .ep-actions .ep-play svg { width:22px; }
+    .ep-hero .ep-actions .ep-pill,.ep-hero .ep-actions .ep-ib { min-height:44px; background:#09091040; border:1px solid #fff5; color:white; text-shadow:none; }
+    .ep-hero .ep-actions .ep-pill.on { background:#fff; color:#131313; }
+    .ep-hero .ep-actions :is(.ep-pill,.ep-ib):hover { background:#0008; color:#fff; border-color:#fff9; }
+    .ep-feature > section { display:flex; flex-direction:column; min-width:0; }
+    .ep-feature .ep-rows { flex:1; justify-content:space-evenly; }
+    .ep-feature .ep-latest { flex:1; justify-content:center; background:linear-gradient(125deg,color-mix(in srgb,var(--wv-wash, var(--brand)) 52%,var(--surface)),var(--surface)); border:1px solid var(--border); }
+    .ep-feature .ep-latest:hover { border-color:var(--hair-strong); }
+    .ep-feature .ep-latest-top { align-items:center; }
+    .ep-feature .ep-latest:has(.ep-latest-play) { padding-bottom:66px; }
+    .ep-feature .ep-latest-play { height:42px; width:42px; }
+    .ep-feature .ep-latest-art { width:clamp(92px,11vw,158px); height:auto; aspect-ratio:1; }
+    .ep-tabs .wv-seg button,.ep-wrap .art-era { min-height:34px; font-size:13px; font-weight:650; }
+    .ep-tabs .wv-seg { flex-wrap:wrap; }
+    @media(min-width:641px) {
+      .ep-wrap .ep-hero { min-height:255px; align-items:center; }
+      .ep-hero .ep-hero-in { align-items:center; }
+    }
+    @media(min-width:901px){ .ep-wrap .ep-feature { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:28px; } }
+    @media(max-width:640px){ .ep-hero .ep-actions{gap:7px} .ep-hero .ep-actions .ep-pill{padding:0 11px} .ep-hero .ep-actions a[href^="/archive-artist"]{flex-basis:100%;justify-content:center} }
+    @media(max-width:640px){ .ep-hero:not(.has-banner) .ep-hero-in { padding-top:22px; } }
+
+  </style>
 </head>
 <body>
 
@@ -133,11 +161,11 @@
   </div>
 </div>
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
-<script src="/js/playlists.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
+<script src="/js/playlists.js?v=c6a23bba7acf"></script>
 <script>
   initPlayer();
 
@@ -385,19 +413,19 @@
               '<span><b>' + epNum(releases) + '</b> release' + (releases === 1 ? '' : 's') + '</span>' +
               (joined && !isNaN(joined) ? '<span>joined ' + escHtml(joined.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })) + '</span>' : '') +
             '</div>' +
-          '</div>' +
-        '</div>' +
-      '</section>' +
-
       '<div class="ep-actions">' +
         '<button class="ep-play" onclick="artistPlayAll(false)" aria-label="Play all by ' + escHtml(name) + '" title="Play all">' + EP_ICON.play + '</button>' +
-        '<button class="ep-ib" onclick="artistPlayAll(true)" aria-label="Shuffle" title="Shuffle">' + EP_ICON.shuffle + '</button>' +
         (isOwner
           ? '<a href="/dashboard" class="ep-pill">Open studio</a>'
           : '<button class="ep-pill' + (isFollowing ? ' on' : '') + '" id="follow-btn" aria-pressed="' + isFollowing + '" onclick="toggleFollow()">' + (isFollowing ? 'Following' : 'Follow') + '</button>') +
-        (artist.archive && artist.archive.slug && artist.archive.comp_count ? '<a class="ep-pill" href="/archive-artist?a=' + encodeURIComponent(artist.archive.slug) + '">In the archive · ' + epNum(artist.archive.comp_count) + ' release' + (artist.archive.comp_count === 1 ? '' : 's') + '</a>' : '') +
+        '<button class="ep-ib" onclick="artistPlayAll(true)" aria-label="Shuffle" title="Shuffle">' + EP_ICON.shuffle + '</button>' +
         '<button class="ep-ib" onclick="shareArtist()" aria-label="Share profile" title="Share">' + EP_ICON.share + '</button>' +
+        (artist.archive && artist.archive.slug && artist.archive.comp_count ? '<a class="ep-pill" href="/archive-artist?a=' + encodeURIComponent(artist.archive.slug) + '">In the archive · ' + epNum(artist.archive.comp_count) + ' release' + (artist.archive.comp_count === 1 ? '' : 's') + '</a>' : '') +
       '</div>' +
+
+          '</div>' +
+        '</div>' +
+      '</section>' +
 
       (artist.bio ? '<p class="ep-bio">' + escHtml(artist.bio) + '</p>' : '') +
       ((artist.location || website) ? '<div class="ep-about" style="margin-top:8px;">' +

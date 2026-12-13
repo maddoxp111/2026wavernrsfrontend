@@ -16,6 +16,8 @@ function _clearAuthStorage() {
   localStorage.removeItem('user');
   localStorage.removeItem('wv_site_access');
   localStorage.removeItem('wv_roles');
+  sessionStorage.removeItem('admin_pw');
+  sessionStorage.removeItem('wv_is_admin');
   sessionStorage.removeItem('wv_is_mod');
   sessionStorage.removeItem('wv_is_archiver');
   sessionStorage.removeItem('wv_can_at');

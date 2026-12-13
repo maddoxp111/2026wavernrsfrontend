@@ -59,7 +59,7 @@
       'playlist-builder': 'playlists',
       artist: 'artists',
     };
-    var KNOWN = ['browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
+    var KNOWN = ['extras','browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
       'feed', 'playlists', 'playlist', 'upload', 'settings', 'about', 'album', 'track', 'artist',
       'search', 'community', 'lp', 'modpanel', 'archivepanel', 'archivetrackers', 'profile', 'admin', 'playlists',
       'music', 'tracker', 'notifications', 'wrapped', 'awards', 'whatsnew', 'games', 'status', 'privacy'];
@@ -81,16 +81,19 @@
   // else into the library. Apple Music uses a search field over labelled
   // sections.
   var NAV_MAIN = [
-    ['home',      'Home',      '/index',     'home'],
-    ['browse',    'Browse',    '/browse',    'discover'],
-    ['charts',    'Charts',    '/charts',    'chart'],
-    ['artists',   'Editors',   '/artists',   'profile'],
-    ['music',     'Artists',   '/music',     'mic'],
-    ['archive',   'Archive',   '/archive',   'archive'],
-    ['lp',        'Live LPs',  '/lp',        'headphones'],
-    ['community', 'Community', '/community', 'community'],
+    ['home','Home','/index','home'],
+    ['charts','Charts','/charts','chart'],
+    ['archive','Ye Archive','/resources','archive'],
+    ['feed','Following','/feed','feed'],
+    ['library','Library','/library','list'],
+    ['extras','Extras','/extras','more']
   ];
-
+  function mainTab(){
+    var cur=pageId();
+    if(['lp','artists','music','stats','about','awards','status','privacy','whatsnew','wrapped'].includes(cur))return 'extras';
+    if(['browse','eras'].includes(cur)||location.pathname==='/archive')return 'home';
+    return cur;
+  }
   function _skin() {
     var t = _storedTheme();
     return (t === 'spotify' || t === 'apple') ? t : '';
@@ -249,7 +252,7 @@
     html += _logoHTML();
     html += '<nav class="wv-sidebar-nav">';
     NAV_MAIN.forEach(function (n) { html += navItem(n[0], n[1], n[2], n[3]); });
-    if (isLoggedIn) html += navItem('feed', 'Following', '/feed', 'feed');
+
     html += '</nav>';
     html += '</div>';
 
@@ -421,6 +424,12 @@
       '<button type="button" class="wv-kbd-chip" onmousedown="event.preventDefault()" onclick="event.stopPropagation();window._wvQuickOpen()" title="Quick search" aria-label="Open quick search">' + _kbdLabel() + '</button>' +
       '</div></div>';
     html += '<button id="wv-search-btn-mobile" class="wv-icon-circle" onclick="var i=document.getElementById(\'search-q\');if(i){i.focus();if(i.select)i.select();}else navigate(\'/search\')" style="display:none;" aria-label="Search">' + icon('search') + '</button>';
+    if (!_skin()) {
+      html = '<a class="previewBrand" href="/index" aria-label="WAVERNRS home"><img width="30" height="30" src="/logo.png" alt="">wavernrs</a>'+html+
+        '<nav class="previewNav" aria-label="Main">'+ NAV_MAIN.map(function(n){
+          return '<a data-page="'+n[0]+'" href="'+n[2]+'" '+(n[0]===mainTab()?'class="sel" aria-current="page"':'')+'>'+n[1]+'</a>';
+        }).join('')+'</nav>';
+    }
     html += _topRightHTML(isLoggedIn, user,
       isLoggedIn && user ? '<a href="/upload" class="wv-pill wv-upload-pill" style="padding:7px 14px;font-size:12.5px;background:rgba(0,0,0,0.55);" onclick="navigate(\'/upload\');return false;">Upload</a>' : '');
     return html;
@@ -559,7 +568,7 @@
     var cur = pageId();
     var tabs = [
       { id: 'home', label: 'Home', href: '/index', ic: 'home' },
-      { id: 'browse', label: 'Browse', href: '/browse', ic: 'discover' },
+      { id:'charts', label:'Charts', href:'/charts', ic:'chart' },
       { id: 'search', label: 'Search', href: '/search', ic: 'search' },
       { id: 'library', label: 'Library', href: '/library', ic: 'list' },
     ];
@@ -572,6 +581,11 @@
 
   // ── Update active nav after SPA navigation ────────────────────
   function updateActive() {
+    document.querySelectorAll('.previewNav a').forEach(function(el) {
+      var active=el.dataset.page===mainTab();
+      el.classList.toggle('sel',active);
+      if(active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+    });
     var cur = pageId();
     document.querySelectorAll('.wv-nav-item[data-page]').forEach(function(el) {
       el.classList.toggle('is-active', el.dataset.page === cur);
@@ -1811,6 +1825,19 @@
     document.body.style.padding = '0';
     document.body.style.overflow = 'hidden';
     document.body.insertBefore(root, document.body.firstChild);
+    var scrollBox=root.querySelector('#wv-content');
+    function glassLevel(){
+      var depth=Math.max(0,Math.min(1,scrollBox.scrollTop/130));
+      if(root._glassDepth===depth)return;
+      root._glassDepth=depth;
+      root.style.setProperty('--glass-fill',(depth*55)+'%');
+      root.style.setProperty('--glass-line',depth*0.10);
+      root.style.setProperty('--glass-sat',1+depth*.55);
+      root.style.setProperty('--glass-blur',(depth*22)+'px');
+    }
+    scrollBox.addEventListener('scroll',glassLevel,{passive:true});
+    glassLevel();
+
 
     // The page's original #view was copied into the shell above. Drop the
     // stale one: it stays in the body off-screen otherwise, holding a second
@@ -2004,7 +2031,7 @@
   // Panel links come from the last answer the server gave for this login, so
   // they show on first paint and survive a check that fails while the API is
   // having a moment. The panels themselves still check on the server.
-  var _ROLE_FLAGS = { mod: 'wv_is_mod', archiver: 'wv_is_archiver', at: 'wv_can_at' };
+  var _ROLE_FLAGS = { admin:'wv_is_admin', mod: 'wv_is_mod', archiver: 'wv_is_archiver', at: 'wv_can_at' };
   function _roleKey() { var t = localStorage.getItem('token') || ''; return t ? t.slice(-24) : ''; }
   function _roleCache() {
     try { var c = JSON.parse(localStorage.getItem('wv_roles') || 'null'); return c && c.k && c.k === _roleKey() ? c : null; } catch (_) { return null; }
@@ -2012,7 +2039,7 @@
   (function () {
     var c = _roleCache();
     Object.keys(_ROLE_FLAGS).forEach(function (r) {
-      if (c && c[r]) sessionStorage.setItem(_ROLE_FLAGS[r], 'true');
+      if (r==='admin' ? !!sessionStorage.getItem('admin_pw') : c && c[r]) sessionStorage.setItem(_ROLE_FLAGS[r], 'true');
       else sessionStorage.removeItem(_ROLE_FLAGS[r]);
     });
   })();
@@ -2045,8 +2072,9 @@
         if (localStorage.getItem('token') !== token) return;
         var was = {};
         Object.keys(_ROLE_FLAGS).forEach(function (r) { was[r] = sessionStorage.getItem(_ROLE_FLAGS[r]) === 'true'; });
-        var now = { mod: was.mod, archiver: was.archiver, at: was.at };
+        var now = { admin: was.admin, mod: was.mod, archiver: was.archiver, at: was.at };
         if (results[0]) now.mod = !!results[0].is_mod;
+        if (results[1]) now.admin = !!results[1].is_admin || !!sessionStorage.getItem('admin_pw');
         if (results[1]) now.archiver = !!results[1].is_archiver;
         if (results[0] && results[1]) now.at = !!results[1].can_archive_trackers || now.archiver || now.mod;
         else if (results[1] && results[1].can_archive_trackers) now.at = true;
@@ -2054,7 +2082,7 @@
         try { localStorage.setItem('wv_roles', JSON.stringify({ k: _roleKey(), mod: now.mod, archiver: now.archiver, at: now.at, ts: Date.now() })); } catch (_) {}
         // Pages read these flags at script time, before this answer lands, so
         // tell them once it has.
-        window.dispatchEvent(new CustomEvent('wv-roles', { detail: { isMod: now.mod, isArchiver: now.archiver, canArchiveTrackers: now.at } }));
+        window.dispatchEvent(new CustomEvent('wv-roles', { detail: { isAdmin: now.admin, isMod: now.mod, isArchiver: now.archiver, canArchiveTrackers: now.at } }));
         var changed = Object.keys(_ROLE_FLAGS).some(function (r) { return was[r] !== now[r]; });
         if (changed) {
           var sidebar = document.getElementById('wv-sidebar');
@@ -2229,7 +2257,7 @@
   ensure('rails.js', 'wvRails');
   ensure('a11y.js', 'wvA11y');
   ensure('showplayer.js', 'wvShow');
-  ensure('pwa.js', 'wvPwa');
+
   ensure('footer.js', 'wvFooter');
   ensure('seo.js', 'wvSeo');
 })();
@@ -3368,17 +3396,13 @@ window.wvClampDesc = function (el) {
     el.style.margin = '0';
     el.parentNode.insertBefore(wrap, el);
     wrap.appendChild(el);
-    var bg = cs.backgroundColor;
-    if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) bg = getComputedStyle(document.body).getPropertyValue('--page-bg-base').trim() || '#121212';
     ['l', 'r'].forEach(function (d) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sh-btn ' + d; b.hidden = true;
-      b.style.background = 'linear-gradient(' + (d === 'l' ? '270deg' : '90deg') + ', transparent, ' + bg + ' 55%)';
-      b.style.borderRadius = d === 'l' ? cs.borderTopLeftRadius + ' 0 0 ' + cs.borderBottomLeftRadius : '0 ' + cs.borderTopRightRadius + ' ' + cs.borderBottomRightRadius + ' 0';
-      b.style.top = cs.borderTopWidth; b.style.bottom = (parseFloat(cs.paddingBottom) > 6 ? cs.paddingBottom : '0');
+      b.style.bottom = parseFloat(cs.paddingBottom) > 6 ? cs.paddingBottom : '0';
       b.setAttribute('aria-label', d === 'l' ? 'scroll left' : 'scroll right');
-      b.textContent = d === 'l' ? '‹' : '›';
-      b.onclick = function (e) { e.stopPropagation(); el.scrollBy({ left: (d === 'l' ? -1 : 1) * Math.max(120, el.clientWidth * 0.7), behavior: 'smooth' }); };
+      b.innerHTML = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+(d==='l'?'M12 5l-5 5 5 5':'M8 5l5 5-5 5')+'"/></svg>';
+      b.onclick = function (e) { e.stopPropagation(); el.scrollBy({ left: (d === 'l' ? -1 : 1) * Math.max(120, el.clientWidth * 0.7), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth' }); };
       wrap.appendChild(b);
     });
     el._shWrap = wrap;

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — log in</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
   <link rel="icon" type="image/x-icon" href="/icon.ico">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
 </head>
 <body>
 <div class="wv-auth-page" id="auth-root">
@@ -52,7 +52,7 @@
   </div>
 </div>
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
 <script>
   // Apply saved theme
   try {
@@ -68,7 +68,12 @@
 
   function showAlert(containerId, msg) {
     const el = document.getElementById(containerId);
-    if (el) el.innerHTML = '<div class="wv-form-error">' + msg + '</div>';
+    if (!el) return;
+    const error = document.createElement('div');
+    error.className = 'wv-form-error';
+    error.setAttribute('role', 'alert');
+    error.textContent = msg;
+    el.replaceChildren(error);
   }
   function clearAlert(containerId) {
     const el = document.getElementById(containerId);
@@ -112,6 +117,8 @@
   }
 
   async function doLogin() {
+    const btn = document.getElementById('login-btn');
+    if (btn.disabled) return;
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value;
     clearAlert('alert-container');
@@ -120,7 +127,6 @@
       return showAlert('alert-container', 'fill in everything first');
     }
 
-    const btn = document.getElementById('login-btn');
     btn.textContent = 'Logging in…';
     btn.disabled = true;
 
@@ -129,8 +135,15 @@
         method: 'POST',
         body: JSON.stringify({ username, password }),
       });
-      localStorage.setItem('token', token);
+      if (typeof token !== 'string' || !token.trim() || !user || !user.id) {
+        throw new Error('Sign-in did not finish. Please try again.');
+      }
       localStorage.setItem('user', JSON.stringify(user));
+      // Never carry staff access between account sessions.
+      sessionStorage.removeItem('admin_pw');
+      sessionStorage.removeItem('wv_is_admin');
+      sessionStorage.removeItem('mod_reauth_ok');
+      localStorage.setItem('token', token);
       location.href = _postLoginTarget();
     } catch (err) {
       showAlert('alert-container', err.message);

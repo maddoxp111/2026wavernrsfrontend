@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — listening parties</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
 </head>
 <body>
 <div id="view">
@@ -334,10 +334,10 @@
   </style>
   <div id="lp-root"><div class="loading"><div class="spinner"></div></div></div>
 </div>
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
 <script>
 initPlayer();
 (function () {
@@ -517,6 +517,13 @@ initPlayer();
 
   // ── List of parties ──────────────────────────────────────────
   var L = { sig: '', data: null, cards: {} };
+  var lpTintKey;
+  function tintRoom(cover, name) {
+    var key = cover || name || 'Listening parties';
+    if (lpTintKey === key || !alive()) return;
+    lpTintKey = key;
+    if (typeof window.setPageBgImage === 'function') window.setPageBgImage(cover || '', name || key);
+  }
   function cdChip(iso) {
     var ms = Date.parse(iso) - Date.now();
     return '<span class="lp-chip' + (ms < 3600e3 ? ' hot' : '') + '" data-cd="' + E(iso) + '">' + IC.clock + '<span>starts ' + E(countdown(iso)) + '</span></span>';
@@ -600,6 +607,8 @@ initPlayer();
     recent.sort(function (a, b) { return (Date.parse(b.ended_at) || 0) - (Date.parse(a.ended_at) || 0); });
     recent = recent.slice(0, 8);
     var empty = !mine.length && !live.length && !soon.length;
+    var feature = live[0] || mine[0] || soon[0] || recent[0];
+    tintRoom(feature && ((feature.now_playing && feature.now_playing.cover_url) || feature.cover_url), feature && feature.title);
     var focusId = document.activeElement && document.activeElement.getAttribute && (document.activeElement.getAttribute('data-go') || document.activeElement.getAttribute('data-cal'));
     var sec = function (title, list, extra) { return '<div class="lp-sec"><h2>' + title + (list.length > 1 ? ' <span class="lp-n">' + list.length + '</span>' : '') + '</h2>' + (extra || '<div class="lp-grid">' + list.map(card).join('') + '</div>') + '</div>'; };
     root.innerHTML = listHead(!mine.length && !empty) +
@@ -803,6 +812,7 @@ initPlayer();
     var el = document.getElementById('lp-hero'); if (!el) return;
     var cov = S.now && S.now.track ? S.now.track.cover_url : (S.items[0] && S.items[0].track && S.items[0].track.cover_url);
     var covSeed = S.now && S.now.track ? S.now.track.title : S.lp.title;
+    tintRoom(cov, covSeed);
     var isJoined = joined();
     var ppl = (S.listeners.people || []).slice(0, 8);
     var acts = '';
@@ -829,7 +839,11 @@ initPlayer();
       if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: S.lp.title, url: url }).catch(function () {}); return; }
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('link copied'); }).catch(function () { prompt('copy this link', url); });
     };
-    if ((b = document.getElementById('lp-start'))) b.onclick = async function () { this.disabled = true; await control('start'); join(); };
+    if ((b = document.getElementById('lp-start'))) b.onclick = async function () {
+      this.disabled = true;
+      try { await control('start'); }
+      finally { if (this.isConnected) this.disabled = !S.items.length; }
+    };
     if ((b = document.getElementById('lp-edit'))) b.onclick = function () { openForm(S.lp); };
     if ((b = document.getElementById('lp-end'))) b.onclick = async function () { if (!confirm(S.status === 'waiting' ? 'cancel this lobby?' : 'end this LP for everyone?')) return; await control('end'); };
     if ((b = document.getElementById('lp-del'))) b.onclick = async function () {
@@ -841,8 +855,13 @@ initPlayer();
 
   function join() {
     if (typeof lpTuneIn !== 'function') return;
-    lpTuneIn(id).then(function () { renderHero(); });
+    lpTuneIn(id).then(refreshMembership);
+    refreshMembership();
+  }
+  function refreshMembership() {
+    if (!alive() || !S.lp) return;
     renderHero();
+    if (S.status === 'waiting') renderStage();
   }
 
   function posNow() {
@@ -927,6 +946,7 @@ initPlayer();
 
   function updateLive() {
     var t = S.now && S.now.track; if (!t) return;
+    tintRoom(t.cover_url, t.title);
     xfade(document.getElementById('lp-nart'), t.cover_url, t.title, 200);
     xfade(document.getElementById('lp-nbg'), t.cover_url, t.title, 160);
     var paused = !!S.now.paused;
@@ -1309,7 +1329,8 @@ initPlayer();
       S.now = r.now; S.status = r.status; S.offset = Date.parse(r.server_time) - Date.now();
       if (r.now) S.curPos = r.now.position;
       renderAll();
-      if (joined() && typeof lpTuneIn === 'function') lpTuneIn(id);
+      if (action === 'start' && r.status === 'live') join();
+      else if (joined() && typeof lpTuneIn === 'function') lpTuneIn(id);
       if (action === 'end') loadRoom(true);
     } catch (e) { toast(e.message || 'couldnt do that', 'error'); }
   }
@@ -1399,7 +1420,7 @@ initPlayer();
     if (before !== key()) { if (S.seeking != null) S.seeking = null; renderAll(); }
   }
   function onLpState(e) { if (joined()) applyState(e.detail); }
-  function onLpLeft() { renderHero(); }
+  function onLpLeft() { refreshMembership(); }
   function onVisLp() {
     if (document.hidden) { S._hidAt = Date.now(); return; }
     if (!alive() || !S.lp || Date.now() - (S._hidAt || 0) < 3000) return;

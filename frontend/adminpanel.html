@@ -4,16 +4,123 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — admin</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
+  <link rel="stylesheet" href="/css/staff.css?v=c6a23bba7acf">
+  <style>
+    #admin-content{max-width:1280px;margin:auto;padding:22px 0 80px;--adm-wash:color-mix(in srgb,var(--brand) 14%,transparent)}
+    .adm-head,.adm-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .adm-head{margin:0 0 24px;justify-content:space-between}
+    .adm-head h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.045em;margin:3px 0 0}
+    .adm-label,#adm-nav h3{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--text-2);font-weight:700}
+    .adm-frame{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,40px)}
+    #adm-nav{position:sticky;top:calc(var(--bar-height,66px) + 12px);max-height:calc(100dvh - 182px);overflow:auto;scrollbar-width:thin}
+    #adm-nav h3{margin:22px 10px 6px}
+    #adm-nav button{display:flex;width:100%;gap:11px;align-items:center;text-align:left;color:var(--text-2);border-radius:10px;border:0;background:transparent;min-height:40px;padding:8px 11px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+    #adm-nav button:hover{background:var(--surface-2);color:var(--text)}
+    #adm-nav button.active{background:var(--adm-wash);color:var(--text)}
+    #adm-nav button.active svg{color:var(--brand)}
+    #adm-nav svg{flex:none}
+    #adm-tool{display:none}
+    #admin-content [hidden]{display:none!important}
+    #adm-main{min-width:0;overflow-wrap:anywhere;scroll-margin-top:calc(var(--bar-height,66px) + 10px)}
+    #adm-main h2#adm-title{font-size:23px;font-weight:750;letter-spacing:-.025em;margin:0 0 5px}
+    #adm-desc{font-size:14px;line-height:1.48;color:var(--text-2);margin:0 0 20px;max-width:70ch}
+    #adm-main .wv-input,#adm-nav input{padding:10px 12px;min-width:0;font-size:14px;min-height:40px;border-radius:11px}
+    #adm-main select.wv-input{width:auto;appearance:auto;max-width:100%}
+    #adm-main .admin-table{white-space:normal;display:table;overflow:visible}
+    #adm-main .admin-table td{overflow-wrap:anywhere}
+    #adm-main .admin-table tr.selected td{background:var(--adm-wash)}
+    #adm-main .admin-table th:last-child,#adm-main .admin-table td:last-child{text-align:right}
+    #adm-main .admin-table td:last-child .btn{margin-block:3px}
+    #adm-main .admin-table tr:hover td{transition:background .1s}
+    #adm-main input[type=checkbox]{color-scheme:dark;width:17px;height:17px;accent-color:var(--brand);cursor:pointer}
+    #adm-main .btn-danger{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 27%,transparent)}
+    #adm-main .btn-danger:hover{background:var(--red);color:white}
+    #adm-main .btn:disabled{opacity:.48;cursor:not-allowed}
+    #adm-main :is(#tab-badges,#tab-lockdown)>div{max-width:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px!important;align-items:start}
+    #adm-main :is(#tab-badges,#tab-lockdown)>div>div{min-width:0;margin:0!important;padding:18px!important}
+    #adm-main :is(#tab-badges,#tab-lockdown) div:has(>button,>#lock-status-dot){flex-wrap:wrap}
+    #adm-main :is(#tab-archivers,#tab-moderators)>div>h2,#adm-main #tab-archivers>div>p{display:none}
+    #adm-main :is(#tab-tracker,#tab-tourvideos,#tab-yespotlight)>div{max-width:none!important}
+    #adm-main :is(#tab-tracker,#tab-tourvideos,#tab-yespotlight)>div>div{padding:0!important;background:none!important}
+    #adm-main :is(#tab-tracker,#tab-tourvideos,#tab-yespotlight)>div>div>h2{display:none}
+    #admin-alert:not(:empty),#bulk-bar{position:sticky;top:calc(var(--bar-height,66px) + 6px);z-index:5;margin-bottom:12px;background:var(--elevated)!important;border-radius:12px;flex-wrap:wrap}
+    .adm-meta{font-size:12px;color:var(--text-2);line-height:1.5}
+    .adm-line{margin:0 0 14px}
+    .adm-line .wv-input[type=search]{flex:1 1 220px}
+    .adm-between{justify-content:space-between}
+    .adm-pager{display:flex;align-items:center;gap:6px}
+    #confirm-modal>div,#edit-modal>div{max-height:88dvh;overflow:auto;overflow-wrap:anywhere}
+    #confirm-extra ol{margin:0;padding:8px 12px 8px 30px;max-height:25vh;overflow:auto;font-size:13px;background:var(--surface);border-radius:10px}
+    #confirm-extra li{padding-block:4px}
+    #tv-list>div{content-visibility:auto;contain-intrinsic-size:auto 105px}
+    #eratag-drag-list>div{flex-wrap:wrap}
+    #eratag-drag-list .badge{white-space:normal;overflow-wrap:anywhere}
+    #admin-content :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+    @media(max-width:960px){
+      .adm-frame{display:block}
+      #adm-nav{display:none}
+      #adm-main #adm-title{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+      #adm-tool{display:block;width:100%;min-height:44px;appearance:auto;margin-bottom:22px}
+    }
+    @media(max-width:768px){
+      #admin-content{padding:14px 14px 100px}
+      #adm-main .admin-table thead{display:none}
+      #adm-main .admin-table,#adm-main .admin-table tbody{display:block}
+      #adm-main .admin-table tr{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--hair)}
+      #adm-main .admin-table td{display:block;padding:0;border:0;min-width:0}
+      #adm-main .admin-table tbody tr:hover{background:var(--surface-2)}
+      #adm-main .admin-table tbody tr:hover td{background:transparent}
+      #adm-main .admin-table tr.selected{background:var(--adm-wash)}
+      #adm-main .admin-table tr.selected td{background:none}
+      #adm-main .admin-table td:first-child,#adm-main #content-list td:nth-child(2){flex:1 1 calc(100% - 52px);font-weight:600;font-size:15px}
+      #adm-main #content-list td:first-child{flex:0 0 auto}
+      #adm-main .admin-table td:last-child{margin-left:auto}
+      #adm-main #content-list .adm-plays:after{content:" plays"}
+      #adm-main #users-list td:nth-child(2):before{content:"Joined "}
+      #adm-main #moderators-list td:nth-child(2):before,#adm-main #archivers-list td:nth-child(2):before{content:"Added "}
+      #adm-main #content-list thead,#adm-main #content-list thead tr{display:block;padding:0 0 4px;border:0}
+      #adm-main #content-list th{display:none;border:0}
+      #adm-main #content-list th:first-child{display:flex;gap:9px;align-items:center;width:100%!important;padding:0}
+      #adm-main #content-list th:first-child:after{content:"Select this page"}
+      #tv-list input[data-tv-yt],#tracker-tabs-list input{flex:1 1 100%!important;min-width:0!important}
+      #tracker-tabs-list>div{flex-wrap:wrap}
+      #eratag-drag-list .badge,#eratag-drag-list span:has(input){flex:1 1 72%!important}
+      #adm-main .btn-sm{min-height:36px}
+    }
+    #claim-list article{border-bottom:1px solid var(--hair);padding:18px 0;font-size:14px;line-height:1.5}
+    #claim-list article:first-child{padding-top:10px}
+    #claim-list .adm-line{margin:0;gap:8px}
+    #claim-list .claim-info{flex:1 1 250px;min-width:0}
+    #claim-list .claim-info strong{font-size:15px}
+    #claim-list .claim-kind{color:var(--brand);font-size:12px;font-weight:650;margin-left:10px}
+    #claim-list .claim-proof{color:var(--text-2);font-size:13px;margin-top:6px}
+    #claim-list summary{cursor:pointer;width:fit-content;font-weight:600}
+    #claim-list p{margin:5px 0;white-space:pre-wrap}
+    #claim-list .claim-review:not(:empty){margin-top:12px;background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:16px}
+    #claim-list .claim-review strong{color:var(--brand)}
+    #claim-list ul{margin:8px 0;padding-left:20px}
+    #claim-list .wv-input{display:block;width:100%;resize:vertical;margin:5px 0 12px}
+    #claim-list label{display:block;margin-top:12px;color:var(--text-2);font-size:13px}
+    #claim-list .claim-actions{display:flex;gap:8px;flex-wrap:wrap}
+    #claim-list .claim-yes{background:var(--adm-wash);color:var(--brand)}
+    #claim-list .claim-yes:hover{background:var(--brand);color:var(--page-bg)}
+    #claim-list .claim-actions button{min-height:36px;justify-content:center}
+    @media(max-width:600px){
+      #claim-list .claim-actions{width:100%;margin-top:5px}
+      #claim-list .claim-actions button{flex:1;min-height:42px}
+      #claim-list .claim-review:not(:empty){padding:12px}
+    }
+  </style>
 </head>
-<body>
+<body class="wv-staff">
 
 <div id="view">
 
 <!-- ── Edit modal ─────────────────────────────────────────── -->
-<div id="edit-modal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);">
+<div id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);">
   <div style="background:var(--elevated);border-radius:var(--r-lg);padding:32px 28px 24px;max-width:440px;width:calc(100% - 40px);box-shadow:0 8px 40px rgba(0,0,0,0.3);">
     <div id="edit-modal-title" style="font-size:17px;font-weight:700;margin-bottom:18px;"></div>
     <div class="form-group" style="margin-bottom:14px;">
@@ -27,13 +134,13 @@
     <div id="edit-modal-alert" style="margin-bottom:10px;font-size:13px;color:var(--red);"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+      <button class="btn btn-primary" id="edit-save" onclick="saveEdit()">Save</button>
     </div>
   </div>
 </div>
 
 <!-- ── Confirm modal ──────────────────────────────────────── -->
-<div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);">
+<div id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);">
   <div style="background:var(--elevated);border-radius:var(--r-lg);padding:32px 28px 24px;max-width:380px;width:calc(100% - 40px);box-shadow:0 8px 40px rgba(0,0,0,0.3);">
     <div id="confirm-title" style="font-size:17px;font-weight:700;margin-bottom:10px;"></div>
     <div id="confirm-msg"   style="font-size:14px;color:var(--text-2);line-height:1.55;margin-bottom:24px;"></div>
@@ -50,10 +157,10 @@
   <div style="background:var(--elevated);border-radius:var(--r-lg);padding:36px 32px;max-width:380px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.18);">
     <div style="font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;">wavernrs</div>
     <h1 style="font-size:24px;font-weight:800;margin:0 0 6px;">Admin Panel</h1>
-    <p style="font-size:14px;color:var(--text-2);margin:0 0 24px;">type the admin password to keep going</p>
-    <div id="gate-alert" style="margin-bottom:12px;"></div>
+    <p style="font-size:14px;color:var(--text-2);margin:0 0 24px;">Enter your admin password to access staff tools.</p>
+    <div id="gate-alert" role="alert" style="margin-bottom:12px;"></div>
     <div class="form-group" style="margin-bottom:16px;">
-      <input type="password" id="admin-pw" placeholder="Admin password" class="wv-input"
+      <input type="password" id="admin-pw" aria-label="Admin password" placeholder="Admin password" class="wv-input"
         style="width:100%;padding:11px 14px;font-size:14px;"
         onkeydown="if(event.key==='Enter') verifyAdmin()">
     </div>
@@ -62,32 +169,73 @@
 </div>
 
 <!-- ── Admin content ──────────────────────────────────────── -->
-<div id="admin-content" style="display:none;padding:28px 0 80px;max-width:1040px;">
-
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
-    <h1 style="font-size:26px;font-weight:800;margin:0;">Admin Panel</h1>
+<div id="admin-content" style="display:none">
+  <div class="adm-head">
+    <div><div class="adm-label">Wavernrs staff</div><h1>Admin panel</h1></div>
     <button class="btn btn-secondary btn-sm" onclick="adminSignOut()">Sign out</button>
   </div>
+  <div class="adm-frame">
+    <nav id="adm-nav" aria-label="Admin tools">
+      <input id="adm-find" type="search" class="wv-input" aria-label="Find a tool" oninput="filterAdminTools()" placeholder="Find a tool">
+      <section><h3>Review</h3>
+        <button id="atab-content" data-tool="content" data-summary="Search edits and comps, check plays, update titles or review a selection for removal." onclick="showAdminTab('content')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6M16 15l5 3-5 3z"/></svg>Content</button>
+        <button id="atab-claims" data-tool="claims" data-summary="Check the evidence and confirm an AI recommendation before a claim is resolved." onclick="showAdminTab('claims')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4H4v17h16V4h-4M8 2h8v5H8zM8 14l3 3 5-6"/></svg>Claims</button>
+        <button id="atab-users" data-tool="users" data-summary="Review join dates, timeouts and bans. Status filters apply to the first 100 results." onclick="showAdminTab('users')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7M18 14q5 1 5 7"/></svg>Users</button>
+        <button id="atab-eratags" data-tool="eratags" data-summary="Drag to reorder, select a name to rename, or assign an era to untagged comps and edits." onclick="showAdminTab('eratags')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h9l10 10-9 9L3 12zM8 7v1"/></svg>Era tags</button>
+      </section>
+      <section><h3>Publishing</h3>
+        <button id="atab-banners" data-tool="banners" data-summary="Publish a site announcement or change which messages are active." onclick="showAdminTab('banners')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8h5l11-4v16L9 16H4zM6 16l2 5M9 8v8"/></svg>Banners</button>
+        <button id="atab-badges" data-tool="badges" data-summary="Verify artists and manage highlighted or exclusive releases." onclick="showAdminTab('badges')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>Badges</button>
+        <button id="atab-tracker" data-tool="tracker" data-summary="Connect the Ye Archive to Google Sheets." onclick="showAdminTab('tracker')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM3 10h18M3 15h18M10 10v10"/></svg>Tracker</button>
+        <button id="atab-tourvideos" data-tool="tourvideos" data-summary="Find a concert by year, venue, city or show name." onclick="showAdminTab('tourvideos')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6h13v12H2zM15 10l7-4v12l-7-4"/></svg>Tour videos</button>
+        <button id="atab-yespotlight" data-tool="yespotlight" data-summary="Manage the featured song in the Ye Archive." onclick="showAdminTab('yespotlight')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 17V5l12-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Ye Spotlight</button>
+      </section>
+      <section><h3>Access</h3>
+        <button id="atab-moderators" data-tool="moderators" data-summary="Review access to moderation tools or grant permissions by username." onclick="showAdminTab('moderators')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2L3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></svg>Moderators</button>
+        <button id="atab-archivers" data-tool="archivers" data-summary="Archivers can upload archive comps without a panel password. This role does not grant moderation tools." onclick="showAdminTab('archivers')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>Archivers</button>
+        <button id="atab-lockdown" data-tool="lockdown" data-summary="Manage site access and request a refresh of all open tabs." onclick="showAdminTab('lockdown')"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Password gate</button>
+      </section>
+      <p id="adm-no-results" class="adm-meta" hidden>No tools found.</p>
+    </nav>
+    <select class="wv-input" id="adm-tool" aria-label="Admin tools" onchange="showAdminTab(this.value)">
+      <optgroup label="Review">
+        <option value="content">Content</option>
+        <option value="claims">Claims</option>
+        <option value="users">Users</option>
+        <option value="eratags">Era tags</option>
+      </optgroup>
+      <optgroup label="Publishing">
+        <option value="banners">Banners</option>
+        <option value="badges">Badges</option>
+        <option value="tracker">Tracker</option>
+        <option value="tourvideos">Tour videos</option>
+        <option value="yespotlight">Ye Spotlight</option>
+      </optgroup>
+      <optgroup label="Access">
+        <option value="moderators">Moderators</option>
+        <option value="archivers">Archivers</option>
+        <option value="lockdown">Password gate</option>
+      </optgroup>
+    </select>
+    <section id="adm-main" aria-labelledby="adm-title">
+      <h2 id="adm-title"></h2>
+      <p id="adm-desc"></p>
+      <div id="admin-alert" role="status"></div>
 
-  <div id="admin-alert" style="margin-bottom:16px;"></div>
-
-  <!-- Tab bar -->
-  <div style="display:flex;gap:0;margin-bottom:28px;border-bottom:1px solid var(--hair-strong);overflow-x:auto;flex-wrap:nowrap;" class="no-scrollbar">
-    <button class="wv-admin-tab active" id="atab-banners"  onclick="showAdminTab('banners')">Banners</button>
-    <button class="wv-admin-tab"        id="atab-eratags"  onclick="showAdminTab('eratags')">Era Tags</button>
-    <button class="wv-admin-tab"        id="atab-users"    onclick="showAdminTab('users')">Users</button>
-    <button class="wv-admin-tab"        id="atab-content"  onclick="showAdminTab('content')">Content</button>
-    <button class="wv-admin-tab"        id="atab-lockdown"    onclick="showAdminTab('lockdown')">🔒 Password gate</button>
-    <button class="wv-admin-tab"        id="atab-moderators" onclick="showAdminTab('moderators')">Moderators</button>
-    <button class="wv-admin-tab"        id="atab-archivers"  onclick="showAdminTab('archivers')">Archivers</button>
-    <button class="wv-admin-tab"        id="atab-tracker"  onclick="showAdminTab('tracker')">Tracker</button>
-    <button class="wv-admin-tab"        id="atab-tourvideos" onclick="showAdminTab('tourvideos')">Tour Videos</button>
-    <button class="wv-admin-tab"        id="atab-yespotlight" onclick="showAdminTab('yespotlight')">Ye Spotlight</button>
-    <button class="wv-admin-tab"        id="atab-badges"   onclick="showAdminTab('badges')">Badges</button>
+  <div id="tab-claims" style="display:none">
+    <div class="adm-line">
+      <select class="wv-input" aria-label="Claim status" id="claim-status">
+        <option value="open">Open</option><option value="approved">Approved</option><option value="rejected">Denied</option>
+      </select>
+      <input type="search" id="claim-search" class="wv-input" aria-label="Search claims" placeholder="Search names, credits or evidence">
+      <button class="btn btn-secondary btn-sm" id="claim-refresh">Refresh</button>
+    </div>
+    <div id="claim-feedback" class="adm-meta" role="status"></div>
+    <div id="claim-list"></div>
   </div>
 
   <!-- ── Banners tab ─────────────────────────────────────── -->
-  <div id="tab-banners">
+  <div id="tab-banners" style="display:none">
     <div style="display:flex;gap:12px;margin-bottom:20px;align-items:flex-end;flex-wrap:wrap;">
       <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
         <label>Message</label>
@@ -121,7 +269,7 @@
 
     <div style="margin-top:32px;">
       <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Untagged Content</div>
-      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px;">comps and edits that dont have an era tag yet</div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px;">Up to 200 comps and 200 edits. Save each assignment or refresh for the next batch.</div><button class="btn btn-secondary btn-sm" onclick="loadUntagged()">Refresh queue</button>
       <div id="untagged-list"><div class="loading"><div class="spinner"></div></div></div>
     </div>
   </div>
@@ -129,8 +277,11 @@
   <!-- ── Users tab ──────────────────────────────────────── -->
   <div id="tab-users" style="display:none;">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-      <input type="text" id="users-q" class="wv-input" placeholder="search by username..." style="flex:1;min-width:200px;max-width:340px;padding:9px 14px;" oninput="usersSearchInput()">
-      <span id="users-count" style="font-size:12px;color:var(--text-3);"></span>
+      <input type="search" aria-label="Search usernames" id="users-q" class="wv-input" placeholder="search by username..." style="flex:1;min-width:200px;max-width:340px;padding:9px 14px;" oninput="usersSearchInput()">
+      <select id="adm-status" class="wv-input" aria-label="Filter listed users by status" onchange="filterUsers()">
+        <option value="">All statuses</option><option value="active">Active</option><option value="timeout">Timed out</option><option value="banned">Banned</option>
+      </select>
+      <span role="status" id="users-count" style="font-size:12px;color:var(--text-3);"></span>
     </div>
     <div id="users-list"><div class="loading"><div class="spinner"></div></div></div>
   </div>
@@ -141,6 +292,11 @@
       <button class="wv-admin-tab active" id="content-tab-edits" onclick="showContentTab('edits')">Edits</button>
       <button class="wv-admin-tab"        id="content-tab-comps" onclick="showContentTab('comps')">Comps</button>
     </div>
+    <div class="adm-line" id="adm-searchbar">
+      <input id="content-search" type="search" maxlength="80" class="wv-input" aria-label="Search by title" placeholder="Search by title" oninput="contentSearchInput(this.value)">
+      <select class="wv-input" id="adm-tagged" aria-label="Filter by era assignment" onchange="resetContentPage()"><option value="">All titles</option><option value="1">Untagged only</option></select>
+      <select class="wv-input" id="adm-limit" aria-label="Results per page" onchange="resetContentPage()"><option value="25">25 per page</option><option value="50">50 per page</option><option value="100">100 per page</option></select>
+    </div>
     <div id="content-list"><div class="loading"><div class="spinner"></div></div></div>
   </div>
 
@@ -150,7 +306,7 @@
       <div style="background:var(--surface-2);border-radius:20px;padding:28px;">
         <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Password gate</h2>
         <p style="font-size:14px;color:var(--text-2);margin:0 0 24px;line-height:1.6;">
-          when its locked people need a password to get into any page on the site. the admin panel always works tho.
+          Require an access password across the entire site. The admin panel stays available.
         </p>
 
         <!-- Status row -->
@@ -161,7 +317,7 @@
             <div style="font-size:12px;color:var(--text-3);" id="lock-status-sub">anyone can use the site</div>
           </div>
           <div id="lock-toggle-btn" style="margin-left:auto;">
-            <button id="btn-lock-toggle" class="btn btn-secondary" onclick="toggleSiteLock()">Turn on the gate</button>
+            <button id="btn-lock-toggle" disabled class="btn btn-secondary" onclick="toggleSiteLock()">Turn on the gate</button>
           </div>
         </div>
 
@@ -181,7 +337,7 @@
       <div style="background:var(--surface-2);border-radius:20px;padding:28px;margin-top:16px;">
         <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Refresh everyone</h2>
         <p style="font-size:14px;color:var(--text-2);margin:0 0 18px;line-height:1.6;">
-          makes every open tab reload to the newest version within about a minute. it waits if someone is playing music or typing, and doesnt touch the upload page.
+          Refresh open tabs within about a minute. Playback and typing delay the refresh. The upload page stays open.
         </p>
         <button class="btn btn-primary" id="force-reload-btn" onclick="forceReloadEveryone()">Refresh everyone</button>
         <div id="force-reload-status" style="font-size:13px;color:var(--text-3);margin-top:10px;"></div>
@@ -237,8 +393,7 @@
       <div style="background:var(--surface-2);border-radius:20px;padding:28px;">
         <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Resources › Tracker Tabs</h2>
         <p style="font-size:14px;color:var(--text-2);margin:0 0 20px;line-height:1.6;">
-          set up the tabs on the Resources page. each tab links to a Google Sheet (or one tab of a sheet...copy the url while that tab is open so the <code>gid</code> is in it).
-          sheets have to be shared as <b>"Anyone with the link"</b>.
+          Copy the URL of the open sheet tab to include its <code>gid</code>. Set sharing to <b>Anyone with the link</b>.
         </p>
 
         <div id="tracker-tabs-list" style="margin-bottom:12px;"></div>
@@ -259,9 +414,12 @@
       <div style="background:var(--surface-2);border-radius:20px;padding:28px;">
         <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Ye Archive › Tour Videos</h2>
         <p style="font-size:14px;color:var(--text-2);margin:0 0 16px;line-height:1.6;">
-          swap the video on any show for a YouTube video. the setlist, timestamps, date, venue, notes and comps all stay. if the YouTube upload starts earlier or later than the original, set an offset in seconds so the setlist timestamps still line up (positive if the YouTube video has extra time at the start). changes go live right away.
+          Replace a video with a YouTube link or ID. Use a positive offset in seconds for extra footage at the start. Saving publishes immediately and keeps the setlist, timestamps, notes and comps.
         </p>
-        <input id="tv-q" class="wv-input" style="width:100%;padding:10px 14px;margin-bottom:14px;" placeholder="filter shows..." oninput="renderTourVideos()">
+        <div class="adm-line">
+        <select id="tv-filter" class="wv-input" aria-label="Video source" onchange="renderTourVideos()"><option value="">All shows</option><option value="none">Missing video</option><option value="override">Overrides</option></select>
+        <input id="tv-q" type="search" aria-label="Filter shows" class="wv-input" placeholder="Filter shows" oninput="renderTourVideos()">
+        </div>
         <div id="tv-list"><div class="loading"><div class="spinner"></div></div></div>
       </div>
     </div>
@@ -272,7 +430,7 @@
       <div style="background:var(--surface-2);border-radius:20px;padding:28px;">
         <h2 style="font-size:18px;font-weight:700;margin:0 0 6px;">Ye Archive › Spotlight</h2>
         <p style="font-size:14px;color:var(--text-2);margin:0 0 16px;line-height:1.6;">
-          the featured song on the Ye archive page, written as JSON. it needs a <code>title</code> and an <code>audio</code> id. <b>Clear</b> removes the one saved here and the page goes back to the built-in spotlight. saving needs this browser to be logged in with a staff account.
+          Enter JSON with a <code>title</code> and <code>audio</code> ID. Clear restores the built-in spotlight. Saving requires a signed-in staff account.
         </p>
         <div id="ys-source" style="font-size:12px;color:var(--text-3);margin-bottom:8px;"></div>
         <textarea id="ys-json" class="wv-input" rows="14" spellcheck="false" style="width:100%;font-family:monospace;font-size:12.5px;line-height:1.5;resize:vertical;" placeholder='{ "title": "...", "audio": "..." }'></textarea>
@@ -329,15 +487,17 @@
     </div>
   </div>
 
+    </section>
+  </div>
 </div><!-- /admin-content -->
 </div><!-- /view -->
 
-<script src="/js/router.js?v=625bc55ba5a2"></script>
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
 <script>
   var adminPw = null;
-  var activeAdminTab = 'banners';
+  var activeAdminTab = location.hash === '#claims' ? 'claims' : 'content';
   var activeContentTab = 'edits';
   var eraTagsCache = [];
 
@@ -362,6 +522,8 @@
   var _confirmResolve = null;
 
   function adminConfirm(title, msg, okLabel, extraHtml) {
+    if (_confirmResolve || !adminPw) return Promise.resolve(false);
+    var previousFocus = document.activeElement;
     return new Promise(function(resolve) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-msg').textContent   = msg;
@@ -371,8 +533,12 @@
       extra.style.display = extraHtml ? 'flex' : 'none';
       var modal = document.getElementById('confirm-modal');
       modal.style.display = 'flex';
+      document.getElementById('admin-content').inert = true;
+      document.getElementById('confirm-cancel').focus();
       _confirmResolve = function(result) {
         modal.style.display = 'none';
+        document.getElementById('admin-content').inert = false;
+        previousFocus?.focus({preventScroll:true});
         _confirmResolve = null;
         resolve(result);
       };
@@ -382,9 +548,19 @@
   document.getElementById('confirm-modal').addEventListener('click', function(e) {
     if (e.target === this && _confirmResolve) _confirmResolve(false);
   });
-  // Close on Escape
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && _confirmResolve) _confirmResolve(false);
+  ['confirm-modal','edit-modal'].forEach(function(id) {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        if (_confirmResolve) _confirmResolve(false);
+        else closeEditModal();
+      }
+      if (e.key !== 'Tab') return;
+      var controls = Array.from(this.querySelectorAll('button,input,textarea,select')).filter(function(el) { return el.offsetWidth && !el.disabled; });
+      var first = controls[0], last = controls[controls.length-1];
+      if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+    });
   });
 
   function showMsg(elId, msg, type) {
@@ -415,26 +591,41 @@
       }
       adminPw = pw;
       sessionStorage.setItem('admin_pw', pw);
+      sessionStorage.setItem('wv_is_admin','true');
       document.getElementById('auth-gate').style.display = 'none';
       document.getElementById('admin-content').style.display = '';
       loadAll();
     } catch (err) {
+      sessionStorage.removeItem('admin_pw');
+      sessionStorage.removeItem('wv_is_admin');
       showMsg('gate-alert', err.message || 'Invalid password');
     }
   }
 
   function adminSignOut() {
+    if (_contentRequest) _contentRequest.abort();
+    clearTimeout(_contentSearchTimer);
+    clearTimeout(_usersTimer);
     adminPw = null;
     sessionStorage.removeItem('admin_pw');
+    sessionStorage.removeItem('wv_is_admin');
     document.getElementById('admin-content').style.display = 'none';
     document.getElementById('auth-gate').style.display = 'flex';
     document.getElementById('admin-pw').value = '';
+    document.getElementById('lock-password').value = '';
+    // Drop all rendered staff data and pending searches on sign-out.
+    location.reload();
   }
 
   // ── Tab navigation ────────────────────────────────────────────
 
 
-  var _tvShows = [];
+  var _tvShows = [], tourDrafts = new Map();
+  document.getElementById('tv-list').addEventListener('input',function(e) {
+    var row = e.target.closest('div');
+    var video = row.querySelector('[data-tv-yt]');
+    if (video) tourDrafts.set(video.dataset.tvYt,{video:video.value, offset:row.querySelector('[data-tv-off]').value});
+  });
   function _tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   async function loadTourVideos() {
     var box = document.getElementById('tv-list');
@@ -447,19 +638,22 @@
     var box = document.getElementById('tv-list'); if (!box) return;
     var q = ((document.getElementById('tv-q') || {}).value || '').toLowerCase().trim();
     var list = _tvShows.filter(function (s) { return !q || (s.name + ' ' + s.year + ' ' + (s.venue || '') + ' ' + (s.city || '')).toLowerCase().indexOf(q) >= 0; });
+    var filter = document.getElementById('tv-filter').value;
+    if (filter === 'none') list = list.filter(function(s){return !s.override && !s.has_file && !s.base_youtube;});
+    if (filter === 'override') list = list.filter(function(s){return s.override;});
     var lastY = '';
     box.innerHTML = list.map(function (s) {
       var head = s.year !== lastY ? '<div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--text-3);margin:18px 0 6px;">' + _tvEsc(s.year) + '</div>' : '';
       lastY = s.year;
-      var o = s.override;
+      var o = s.override, draft = tourDrafts.get(String(s.id));
       var src = o ? 'YouTube override · ' + _tvEsc(o.youtube) + (o.offset ? ' · offset ' + o.offset + 's' : '') : s.has_file ? 'original video file' : s.base_youtube ? 'YouTube · ' + _tvEsc(s.base_youtube) : 'no video';
       return head + '<div style="display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px;border-radius:12px;background:var(--surface);margin-bottom:6px;">' +
-        '<div style="width:72px;height:48px;border-radius:6px;overflow:hidden;background:var(--surface-3);">' + (s.image ? '<img src="' + _tvEsc(s.image) + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">' : '') + '</div>' +
+        '<div style="width:72px;height:48px;border-radius:6px;overflow:hidden;background:var(--surface-3);">' + (s.image ? '<img loading="lazy" alt="" src="' + _tvEsc(s.image) + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove()">' : '') + '</div>' +
         '<div style="min-width:0;"><div style="font-weight:700;font-size:14px;">' + _tvEsc(s.name) + '</div>' +
         '<div style="font-size:12px;color:var(--text-3);margin:2px 0 8px;">' + _tvEsc([s.date, s.venue, s.city].filter(Boolean).join(' · ')) + ' · ' + s.setlist + ' setlist entries · <b style="color:' + (o ? 'var(--brand)' : 'var(--text-2)') + ';">' + src + '</b></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
-          '<input class="wv-input" data-tv-yt="' + _tvEsc(s.id) + '" style="flex:1;min-width:200px;padding:8px 12px;" placeholder="youtube link or id" value="' + _tvEsc(o ? 'https://youtu.be/' + o.youtube : '') + '">' +
-          '<input class="wv-input" data-tv-off="' + _tvEsc(s.id) + '" type="number" style="width:110px;padding:8px 12px;" placeholder="offset (s)" value="' + (o && o.offset ? o.offset : '') + '">' +
+          '<input class="wv-input" data-tv-yt="' + _tvEsc(s.id) + '" style="flex:1;min-width:200px;padding:8px 12px;" placeholder="youtube link or id" value="' + _tvEsc(draft ? draft.video : o ? 'https://youtu.be/' + o.youtube : '') + '">' +
+          '<input class="wv-input" data-tv-off="' + _tvEsc(s.id) + '" type="number" style="width:110px;padding:8px 12px;" placeholder="offset (s)" value="' + _tvEsc(draft ? draft.offset : o && o.offset ? o.offset : '') + '">' +
           '<button class="btn btn-primary btn-sm" onclick="saveTourVideo(\'' + _tvEsc(s.id) + '\', this)">Save</button>' +
           (o ? '<button class="btn btn-secondary btn-sm" onclick="resetTourVideo(\'' + _tvEsc(s.id) + '\', this)">Reset</button>' : '') +
           (o ? '<a class="btn btn-secondary btn-sm" href="/resources?view=tours&year=' + encodeURIComponent(s.year) + '&show=' + encodeURIComponent(s.id) + '" target="_blank">View</a>' : '') +
@@ -470,13 +664,13 @@
     var yt = document.querySelector('[data-tv-yt="' + CSS.escape(id) + '"]').value.trim();
     var off = document.querySelector('[data-tv-off="' + CSS.escape(id) + '"]').value;
     btn.disabled = true; btn.textContent = 'Saving...';
-    try { await adminApi('/admin/tour-videos', { method: 'POST', body: JSON.stringify({ id: id, youtube: yt, offset: +off || 0 }) }); await loadTourVideos(); }
+    try { await adminApi('/admin/tour-videos', { method: 'POST', body: JSON.stringify({ id: id, youtube: yt, offset: +off || 0 }) }); tourDrafts.delete(String(id)); await loadTourVideos(); }
     catch (e) { btn.disabled = false; btn.textContent = 'Save'; alert(e.message); }
   }
   async function resetTourVideo(id, btn) {
-    if (!confirm('Go back to the original video for this show?')) return;
+    if (!await adminConfirm('Reset this video?', 'Restore the original video for ' + (_tvShows.find(function(s){return s.id === id;})?.name || id) + '.', 'Reset')) return;
     btn.disabled = true;
-    try { await adminApi('/admin/tour-videos/' + encodeURIComponent(id), { method: 'DELETE' }); await loadTourVideos(); }
+    try { await adminApi('/admin/tour-videos/' + encodeURIComponent(id), { method: 'DELETE' }); tourDrafts.delete(String(id)); await loadTourVideos(); }
     catch (e) { btn.disabled = false; alert(e.message); }
   }
 
@@ -490,6 +684,7 @@
     try {
       var d = await api('/ye/spotlight/raw');
       var v = d ? d.value : null;
+      if (spotlightDirty) return;
       ta.value = v == null ? '' : (typeof v === 'string' ? v : JSON.stringify(v, null, 2));
       _ysSet('ys-source', d && d.source === 'setting' ? 'saved on the site' : d && d.source === 'file' ? 'coming from the built-in file (nothing saved on the site yet)' : '');
     } catch (e) {
@@ -506,9 +701,12 @@
     try { obj = JSON.parse(raw); }
     catch (e) { _ysSet('ys-err', escHtml('thats not valid JSON: ' + e.message)); return; }
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { _ysSet('ys-err', 'the spotlight has to be a JSON object like { "title": "...", "audio": "..." }'); return; }
+    if (!String(obj.title || '').trim() || !String(obj.audio || '').trim()) { _ysSet('ys-err','Enter a title and an audio ID.'); return; }
+    if (!await adminConfirm('Update Ye Spotlight?', 'Feature “' + obj.title + '” on the Ye Archive.', 'Publish')) return;
     var btn = document.getElementById('ys-save'); btn.disabled = true;
     try {
       await api('/ye/spotlight', { method: 'PUT', body: JSON.stringify({ spotlight: obj }) });
+      spotlightDirty = false;
       await loadYeSpotlight();
       _ysSet('ys-status', '<span style="color:var(--green);">saved</span>');
     } catch (e) { _ysSet('ys-err', escHtml(_ysErr(e))); }
@@ -521,38 +719,75 @@
     var btn = document.getElementById('ys-clear'); btn.disabled = true;
     try {
       await api('/ye/spotlight', { method: 'PUT', body: JSON.stringify({ spotlight: null }) });
+      spotlightDirty = false;
       await loadYeSpotlight();
       _ysSet('ys-status', '<span style="color:var(--green);">cleared</span>');
     } catch (e) { _ysSet('ys-err', escHtml(_ysErr(e))); }
     btn.disabled = false;
   }
 
+  function filterAdminTools() {
+    var input = document.getElementById('adm-find');
+    var q = input.value.trim().toLowerCase();
+    document.querySelectorAll('#adm-nav section').forEach(function(section) {
+      section.querySelectorAll('button').forEach(function(btn) {
+        btn.hidden = ![section.querySelector('h3').textContent,btn.textContent,btn.dataset.summary].join(' ').toLowerCase().includes(q);
+      });
+      section.hidden = !section.querySelector('button:not([hidden])');
+    });
+    document.getElementById('adm-no-results').hidden = !!document.querySelector('#adm-nav button:not([hidden])');
+  }
+  document.getElementById('adm-find').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.querySelector('#adm-nav button:not([hidden])')?.click();
+    if (e.key === 'Escape') { this.value = ''; filterAdminTools(); }
+  });
+
   function showAdminTab(tab) {
+    if (!adminPw) return;
+    var current = document.getElementById('atab-' + tab);
+    document.getElementById('adm-tool').value = tab;
+    document.getElementById('adm-find').value = '';
+    filterAdminTools();
+    document.getElementById('adm-title').textContent = current.textContent;
+    document.getElementById('adm-desc').textContent = current.dataset.summary;
+    clearMsg('admin-alert');
+    var main = document.getElementById('adm-main');
+    if (main.getBoundingClientRect().top < 60) main.scrollIntoView({block:'start'});
     activeAdminTab = tab;
-    ['banners','eratags','users','content','lockdown','moderators','archivers','tracker','tourvideos','yespotlight','badges'].forEach(function(t) {
+    ['banners','eratags','users','claims','content','lockdown','moderators','archivers','tracker','tourvideos','yespotlight','badges'].forEach(function(t) {
       var panel = document.getElementById('tab-' + t);
       var btn   = document.getElementById('atab-' + t);
       if (panel) panel.style.display = t === tab ? '' : 'none';
-      if (btn)   btn.classList.toggle('active', t === tab);
+      if (btn) { btn.classList.toggle('active', t === tab); btn.setAttribute('aria-current', t === tab ? 'page' : 'false'); }
     });
     if (tab === 'banners')    loadBanners();
-    if (tab === 'eratags')    { loadEraTags(); loadUntagged(); }
+    if (tab === 'eratags')    loadEraTags();
+    if (tab === 'claims' || location.hash === '#claims') {
+      history.replaceState(history.state, '', location.pathname + location.search + (tab === 'claims' ? '#claims' : ''));
+    }
+    adminClaims.setActive(tab === 'claims');
     if (tab === 'users')      loadUsers();
     if (tab === 'content')    loadContent();
     if (tab === 'lockdown')   loadLockdown();
     if (tab === 'moderators') loadModerators();
     if (tab === 'archivers')  loadArchivers();
-    if (tab === 'tracker')    loadTrackerSheet();
+    if (tab === 'tracker' && !trackerDirty) loadTrackerSheet();
     if (tab === 'tourvideos') loadTourVideos();
-    if (tab === 'yespotlight') loadYeSpotlight();
+    if (tab === 'yespotlight' && !spotlightDirty) loadYeSpotlight();
     if (tab === 'badges')     { searchBadgeArtists(); searchBadgeAlbums(); _doSearchBadgeTracks(); }
   }
 
 
   // ── Tracker (Resources) ───────────────────────────────────────
-  var trackerTabRows = [];
+  var trackerTabRows = [], trackerDirty = false, spotlightDirty = false, trackerLoading = false;
+  document.getElementById('tracker-tabs-list').addEventListener('input', function() { trackerDirty = true; });
+  document.getElementById('ys-json').addEventListener('input', function() { spotlightDirty = true; });
 
   async function loadTrackerSheet() {
+    if (trackerLoading) return;
+    trackerLoading = true;
+    var pane = document.getElementById('tab-tracker');
+    pane.inert = true;
     var status = document.getElementById('tracker-sheet-status');
     if (status) status.innerHTML = '';
     trackerTabRows = [];
@@ -567,9 +802,13 @@
         } catch (_) {}
       }
     } catch (e) {
-      if (status) status.innerHTML = '<span style="color:var(--red);">couldnt load</span>';
+      status.textContent = 'Could not load tracker tabs. Reopen this tool to retry.';
+      trackerLoading = false;
+      return;
     }
     renderTrackerTabsList();
+    trackerLoading = false;
+    pane.inert = false;
   }
 
   function renderTrackerTabsList() {
@@ -591,6 +830,7 @@
   }
 
   function addTrackerTab() {
+    trackerDirty = true;
     trackerTabRows.push({ name: '', url: '' });
     renderTrackerTabsList();
     // Focus the new name input
@@ -599,33 +839,39 @@
   }
 
   function removeTrackerTab(i) {
+    trackerDirty = true;
     trackerTabRows.splice(i, 1);
     renderTrackerTabsList();
   }
 
   async function saveTrackerSheet() {
     var status = document.getElementById('tracker-sheet-status');
+    if (!trackerTabRows.length && !await adminConfirm('Remove all tracker tabs?', 'The site will no longer list these tracker tabs.', 'Remove all')) return;
+    document.getElementById('tab-tracker').inert = true;
     if (status) status.innerHTML = 'Saving…';
     try {
       await adminApi('/admin/tracker-tabs', { method: 'POST', body: JSON.stringify({ tabs: trackerTabRows }) });
+      trackerDirty = false;
       if (status) status.innerHTML = trackerTabRows.length
         ? '<span style="color:var(--green);">Saved ' + trackerTabRows.length + ' tab' + (trackerTabRows.length !== 1 ? 's' : '') + '.</span>'
         : '<span style="color:var(--green);">all tabs removed</span>';
     } catch (e) {
       if (status) status.innerHTML = '<span style="color:var(--red);">Failed: ' + escHtml(e.message || 'unknown error') + '</span>';
+    } finally {
+      document.getElementById('tab-tracker').inert = false;
     }
   }
 
   function showContentTab(tab) {
     activeContentTab = tab;
-    _contentPage = 0; _contentQuery = '';
+    _contentPage = 0;
     document.getElementById('content-tab-edits').classList.toggle('active', tab === 'edits');
     document.getElementById('content-tab-comps').classList.toggle('active', tab === 'comps');
     loadContent();
   }
 
   function loadAll() {
-    loadBanners();
+    showAdminTab(activeAdminTab);
   }
 
   // ── Banners ───────────────────────────────────────────────────
@@ -645,8 +891,8 @@
           return '<tr>' +
             '<td>' + escHtml(b.message) + '</td>' +
             '<td><span class="badge">' + escHtml(b.type || 'info') + '</span></td>' +
-            '<td><button class="btn btn-sm ' + (b.active ? 'btn-primary' : 'btn-secondary') + '" onclick="toggleBanner(\'' + b.id + '\',' + b.active + ')">' + (b.active ? 'Active' : 'Inactive') + '</button></td>' +
-            '<td><button class="btn btn-danger btn-sm" onclick="deleteBanner(\'' + b.id + '\')">Delete</button></td>' +
+            '<td><button class="btn btn-sm ' + (b.active ? 'btn-primary' : 'btn-secondary') + '" onclick="toggleBanner(this,\'' + b.id + '\',' + b.active + ')">' + (b.active ? 'Active' : 'Inactive') + '</button></td>' +
+            '<td><button class="btn btn-danger btn-sm" onclick="deleteBanner(this,\'' + b.id + '\')">Delete</button></td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
     } catch (err) {
@@ -658,6 +904,7 @@
     var message = document.getElementById('banner-msg').value.trim();
     var type    = document.getElementById('banner-type').value;
     if (!message) { showMsg('admin-alert', 'type a banner message'); return; }
+    if (!await adminConfirm('Publish ' + type + ' banner?', message, 'Publish')) return;
     try {
       await adminApi('/admin/banners', { method: 'POST', body: JSON.stringify({ message: message, type: type }) });
       document.getElementById('banner-msg').value = '';
@@ -666,15 +913,16 @@
     } catch (err) { showMsg('admin-alert', err.message); }
   }
 
-  async function deleteBanner(id) {
-    if (!await adminConfirm('Delete banner?', 'this banner gets deleted from the site for good')) return;
+  async function deleteBanner(button, id) {
+    if (!await adminConfirm('Permanently delete this banner?', button.closest('tr').cells[0].textContent)) return;
     try {
       await adminApi('/admin/banners/' + id, { method: 'DELETE' });
       loadBanners();
     } catch (err) { showMsg('admin-alert', err.message); }
   }
 
-  async function toggleBanner(id, active) {
+  async function toggleBanner(button, id, active) {
+    if (!await adminConfirm(active ? 'Hide this banner?' : 'Publish this banner?', button.closest('tr').cells[0].textContent, active ? 'Hide' : 'Publish')) return;
     try {
       await adminApi('/admin/banners/' + id, { method: 'PATCH', body: JSON.stringify({ active: !active }) });
       loadBanners();
@@ -683,16 +931,19 @@
 
   // ── Era Tags ──────────────────────────────────────────────────
 
+  var untaggedGeneration = 0;
   async function loadUntagged() {
+    var generation = ++untaggedGeneration;
     var el = document.getElementById('untagged-list');
     if (!el) return;
     el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
     try {
-      var tags = eraTagsCache.length ? eraTagsCache : await fetch(API_BASE + '/eratags').then(function(r){return r.json();});
+      var tags = eraTagsCache;
       var [tracks, albums] = await Promise.all([
-        fetch(API_BASE + '/admin/tracks?untagged=1&limit=200', { headers: { 'X-Admin-Password': adminPw } }).then(function(r){return r.json();}),
-        fetch(API_BASE + '/admin/albums?untagged=1&limit=200', { headers: { 'X-Admin-Password': adminPw } }).then(function(r){return r.json();}),
+        adminApi('/admin/tracks?untagged=1&limit=200'),
+        adminApi('/admin/albums?untagged=1&limit=200'),
       ]);
+      if (generation !== untaggedGeneration) return;
       var untaggedTracks = Array.isArray(tracks) ? tracks : [];
       var untaggedAlbums = Array.isArray(albums) ? albums : [];
       if (!untaggedTracks.length && !untaggedAlbums.length) {
@@ -714,6 +965,7 @@
         untaggedTracks.map(function(t){ return row(t,'edit'); }).join('') +
         '</tbody></table>';
     } catch (err) {
+      if (generation !== untaggedGeneration) return;
       el.innerHTML = '<div style="color:var(--red);">Failed to load: '+escHtml(err.message)+'</div>';
     }
   }
@@ -729,7 +981,9 @@
         body: JSON.stringify({ era_tag_id: tagId }),
       });
       if (!r.ok) { var d = await r.json().catch(function(){return{};}); throw new Error(d.error || 'Save failed'); }
-      loadUntagged();
+      var row = document.getElementById(selectId)?.closest('tr');
+      if (row) row.remove();
+      if (!document.querySelector('#untagged-list tr td')) loadUntagged();
     } catch (err) { showMsg('admin-alert', err.message); }
   }
 
@@ -737,9 +991,13 @@
     var el = document.getElementById('eratags-list');
     el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
     try {
-      var tags = await fetch(API_BASE + '/eratags').then(function(r) { return r.json(); });
+      var tags = await fetch(API_BASE + '/eratags', {cache:'no-store'}).then(function(r) {
+        if (!r.ok) throw new Error('Could not load tags.');
+        return r.json();
+      });
       eraTagsCache = tags;
       renderEraTagsDraggable(tags);
+      loadUntagged();
     } catch (err) {
       el.innerHTML = '<div style="color:var(--red);">Failed: ' + escHtml(err.message) + '</div>';
     }
@@ -806,8 +1064,11 @@
     tags.splice(destIdx, 0, moved);
     eraTagsCache = tags;
     renderEraTagsDraggable(tags);
+    var list = document.getElementById('eratag-drag-list');
+    list.inert = true;
     try {
       var results = await Promise.all(tags.map(function(t, i) {
+        if (t.position === i) return {ok:true};
         return fetch(API_BASE + '/eratags/' + t.id, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPw },
@@ -815,7 +1076,9 @@
         });
       }));
       if (results.some(function(r) { return !r.ok; })) throw new Error('some positions didnt save');
+      tags.forEach(function(t,i){ t.position = i; });
     } catch (err) { showMsg('admin-alert', 'Reorder failed: ' + err.message); loadEraTags(); }
+    finally { list.inert = false; }
   }
 
   function startEraRename(row, t) {
@@ -873,7 +1136,7 @@
   }
 
   async function deleteEraTag(id) {
-    if (!await adminConfirm('Delete era tag?', 'anything tagged with this era loses its tag. you cant undo this')) return;
+    if (!await adminConfirm('Delete era tag?', 'All content tagged “' + (eraTagsCache.find(function(t){return t.id === id;})?.name || id) + '” will lose this tag. This cannot be undone.')) return;
     try {
       var r = await fetch(API_BASE + '/eratags/' + id, { method: 'DELETE', headers: { 'X-Admin-Password': adminPw } });
       if (!r.ok) { var d = await r.json().catch(function() { return {}; }); throw new Error(d.error || 'Failed'); }
@@ -885,11 +1148,27 @@
 
   var _usersTimer = null, _usersGen = 0;
   function usersSearchInput() {
+    ++_usersGen;
+    document.getElementById('users-list').inert = true;
     clearTimeout(_usersTimer);
     _usersTimer = setTimeout(loadUsers, 300);
   }
 
+  function filterUsers() {
+    var filter = document.getElementById('adm-status').value;
+    var rows = document.querySelectorAll('#users-list tbody tr');
+    var shown = 0;
+    rows.forEach(function(row) {
+      row.hidden = !!filter && row.dataset.status !== filter;
+      if (!row.hidden) shown++;
+    });
+    document.getElementById('users-count').textContent = shown + ' of ' + rows.length + ' results' + (rows.length === 100 ? ' · first 100' : '');
+  }
+
   async function loadUsers() {
+    clearTimeout(_usersTimer);
+    if (!adminPw) return;
+    document.getElementById('users-list').inert = false;
     var el = document.getElementById('users-list');
     var q = ((document.getElementById('users-q') || {}).value || '').trim();
     var gen = ++_usersGen;
@@ -897,8 +1176,7 @@
     try {
       var users = await adminApi('/admin/users' + (q ? '?q=' + encodeURIComponent(q) : ''));
       if (gen !== _usersGen) return;
-      var cnt = document.getElementById('users-count');
-      if (cnt) cnt.textContent = q ? users.length + ' match' + (users.length === 1 ? '' : 'es') + (users.length >= 100 ? ' (first 100)' : '') : 'the 100 newest accounts';
+      document.getElementById('users-count').textContent = '';
       if (!users.length) {
         el.innerHTML = '<div style="color:var(--text-3);font-size:14px;padding:16px 0;">' + (q ? 'no users match that' : 'no users') + '</div>';
         return;
@@ -917,32 +1195,40 @@
             ? '<button class="btn btn-secondary btn-sm" onclick="unbanUser(\'' + u.id + '\')">' + (bi.banned_until ? 'End timeout' : 'Unban') + '</button>'
             : '<button class="btn btn-secondary btn-sm" onclick="timeoutUser(\'' + u.id + '\')" style="margin-right:6px;">Timeout</button>' +
               '<button class="btn btn-danger btn-sm" onclick="banUser(\'' + u.id + '\')">Ban</button>';
-          return '<tr>' +
+          return '<tr id="adm-user-' + escHtml(u.id) + '" data-status="' + (u.banned ? bi.banned_until ? 'timeout' : 'banned' : 'active') + '">' +
             '<td style="font-weight:600;">' + escHtml(u.username) + '</td>' +
             '<td style="color:var(--text-2);">' + new Date(u.created_at).toLocaleDateString() + '</td>' +
             '<td>' + status + '</td>' +
             '<td>' + actions + '</td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
+      filterUsers();
     } catch (err) {
       if (gen !== _usersGen) return;
       el.innerHTML = '<div style="color:var(--red);">Failed: ' + escHtml(err.message) + '</div>';
     }
   }
 
+  function adminUserName(id) {
+    return document.getElementById('adm-user-' + id)?.cells[0].textContent || id;
+  }
+
   async function banUser(id) {
-    if (!await adminConfirm('Ban user?', 'this user gets banned for good and cant log in', 'Ban')) return;
-    try { await adminApi('/admin/users/' + id + '/ban', { method: 'POST' }); loadUsers(); }
+    if (!await adminConfirm('Ban @' + adminUserName(id) + '?', 'This blocks sign-in indefinitely until the ban is lifted.', 'Ban',
+       '<input id="ban-reason" class="wv-input" maxlength="200" placeholder="Reason (optional)" aria-label="Reason for ban">')) return;
+    var reason = document.getElementById('ban-reason').value.trim();
+    try { await adminApi('/admin/users/' + id + '/ban', { method: 'POST', body: JSON.stringify({ reason: reason || null }) }); loadUsers(); }
     catch (err) { showMsg('admin-alert', err.message); }
   }
 
   async function unbanUser(id) {
+    if (!await adminConfirm('Restore access for @' + adminUserName(id) + '?','Remove the current restriction immediately.', 'Restore access')) return;
     try { await adminApi('/admin/users/' + id + '/ban', { method: 'DELETE' }); loadUsers(); }
     catch (err) { showMsg('admin-alert', err.message); }
   }
 
   async function timeoutUser(id) {
-    var ok = await adminConfirm('Timeout user?', 'they get blocked from the site until the timeout ends', 'Timeout',
+    var ok = await adminConfirm('Time out @' + adminUserName(id) + '?', 'Block site access for the following duration.', 'Timeout',
       '<select id="timeout-hours" class="wv-input" style="width:100%;padding:9px 12px;">' +
         '<option value="1">1 hour</option><option value="24" selected>24 hours</option><option value="168">7 days</option><option value="720">30 days</option>' +
       '</select>' +
@@ -1003,8 +1289,11 @@
     var type = activeContentTab === 'edits' ? 'edit' : 'comp';
     if (!await adminConfirm(
       'Delete ' + ids.length + ' ' + type + (ids.length !== 1 ? 's' : '') + '?',
-      type === 'comp' ? 'it goes to the recycle bin (Archive panel > Deleted). only the last 60 deleted comps can be restored' : 'this cant be undone'
+      type === 'comp' ? 'Only the last 60 deleted comps can be restored from Archive panel → Deleted.' : 'These edits will be permanently deleted. This cannot be undone.',
+      'Delete ' + ids.length, '<ol>' + ids.map(function(id) { return '<li>' + escHtml(selectedTitle(id)) + '</li>'; }).join('') + '</ol>'
     )) return;
+    var list = document.getElementById('content-list');
+    list.inert = true;
     var endpoint = activeContentTab === 'edits' ? '/admin/tracks/bulk-delete' : '/admin/albums/bulk-delete';
     try {
       var r = await adminApi(endpoint, { method: 'POST', body: JSON.stringify({ ids: ids }) });
@@ -1012,68 +1301,78 @@
       var failed = (r && r.failed) || [];
       _selectedIds.clear();
       if (failed.length) showMsg('admin-alert', 'Deleted ' + n + ', ' + failed.length + ' failed: ' + (failed[0].error || 'unknown error'));
+      else if (n < ids.length) showMsg('admin-alert', 'Deleted ' + n + ' of ' + ids.length + '. Review the refreshed results.');
       else showMsg('admin-alert', '✓ Deleted ' + n + ' ' + type + (n !== 1 ? 's' : ''), 'success');
       setTimeout(function() { clearMsg('admin-alert'); }, failed.length ? 8000 : 3000);
       loadContent();
-    } catch (err) { showMsg('admin-alert', err.message); }
+    } catch (err) { list.inert = false; showMsg('admin-alert', err.message); }
   }
 
-  // The tables hold six figures of rows, so the panel asks for a page at a
-  // time and searches on the server rather than pulling the lot.
-  var _contentPage = 0, _contentPageSize = 100, _contentQuery = '', _contentFocusSearch = false, _contentSearchTimer = null;
+  // Keep the search control mounted through loading, empty and error states.
+  var _contentPage = 0, _contentPageSize = 25, _contentQuery = '', _contentSearchTimer, _contentRequest;
 
-  function contentToolbarHTML(isEdits, shown) {
-    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">' +
-      '<input id="content-search" class="wv-input" placeholder="search ' + (isEdits ? 'edits' : 'comps') + ' by title..." ' +
-        'value="' + escHtml(_contentQuery) + '" oninput="contentSearchInput(this.value)" ' +
-        'style="flex:1;min-width:200px;max-width:340px;padding:8px 12px;font-size:13px;">' +
-      '<span style="font-size:12px;color:var(--text-3);">' +
-        (shown ? 'Showing ' + shown + ' · page ' + (_contentPage + 1) : '') +
-      '</span></div>';
+  function contentToolbarHTML(shown, hasMore) {
+    var first = _contentPage * _contentPageSize + 1;
+    var range = shown ? first + '–' + (first + shown - 1) + ' · ' : '';
+    return '<div class="adm-line adm-between"><span class="adm-meta" role="status">' + range + 'Page ' + (_contentPage+1) + '</span>' + contentPagerHTML(hasMore) + '</div>';
   }
 
-  function contentPagerHTML(shown) {
-    var atEnd = shown < _contentPageSize;
-    return '<div style="display:flex;gap:8px;align-items:center;margin-top:14px;">' +
+  function contentPagerHTML(hasMore) {
+    return '<div class="adm-pager">' +
       '<button class="btn btn-secondary btn-sm" onclick="contentPage(-1)"' + (_contentPage === 0 ? ' disabled' : '') + '>Previous</button>' +
-      '<button class="btn btn-secondary btn-sm" onclick="contentPage(1)"' + (atEnd ? ' disabled' : '') + '>Next</button>' +
-      '</div>';
+      '<button class="btn btn-secondary btn-sm" onclick="contentPage(1)"' + (hasMore ? '' : ' disabled') + '>Next</button></div>';
   }
 
   window.contentPage = function(dir) {
-    var next = _contentPage + dir;
-    if (next < 0) return;
-    _contentPage = next;
+    if (_contentPage + dir < 0) return;
+    _contentPage += dir;
     loadContent();
+    document.getElementById('adm-main').scrollIntoView({block:'start'});
   };
 
+  function resetContentPage() {
+    _contentPage = 0;
+    loadContent();
+  }
+
   window.contentSearchInput = function(v) {
-    _contentQuery = v;
-    _contentFocusSearch = true;
+    _contentQuery = v.trim();
+    _contentPage = 0;
     clearTimeout(_contentSearchTimer);
-    _contentSearchTimer = setTimeout(function() { _contentPage = 0; loadContent(); }, 350);
+    if (_contentRequest) _contentRequest.abort();
+    document.getElementById('content-list').inert = true;
+    _contentSearchTimer = setTimeout(loadContent, 280);
   };
 
   async function loadContent() {
+    clearTimeout(_contentSearchTimer);
+    if (_contentRequest) _contentRequest.abort();
+    if (!adminPw) return;
+    var request = _contentRequest = new AbortController();
     var el = document.getElementById('content-list');
     _selectedIds.clear();
+    el.inert = false;
     el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
     try {
       var isEdits = activeContentTab === 'edits';
-      var qs = '?limit=' + _contentPageSize + '&offset=' + (_contentPage * _contentPageSize) +
+      _contentPageSize = Number(document.getElementById('adm-limit').value);
+      document.getElementById('content-search').placeholder = 'Search ' + activeContentTab + ' by title';
+      // Fetch one extra row to know if Next should be enabled.
+      var qs = '?limit=' + (_contentPageSize + 1) + '&offset=' + (_contentPage * _contentPageSize) +
+        (document.getElementById('adm-tagged').value ? '&untagged=1' : '') +
         (_contentQuery ? '&q=' + encodeURIComponent(_contentQuery) : '');
-      var items = await adminApi((isEdits ? '/admin/tracks' : '/admin/albums') + qs);
-      if (!Array.isArray(items)) items = [];
-
+      var items = await adminApi((isEdits ? '/admin/tracks' : '/admin/albums') + qs, {signal:request.signal});
+      if (request.signal.aborted || !el.isConnected) return;
+      if (!Array.isArray(items)) throw new Error('Unexpected response. Reload this list to try again.');
+      var hasMore = items.length > _contentPageSize;
+      items = items.slice(0,_contentPageSize);
       if (!items.length) {
-        el.innerHTML = contentToolbarHTML(isEdits, 0) +
-          '<div style="color:var(--text-3);font-size:14px;padding:16px 0;">' +
-          (_contentQuery ? 'nothing matches that' : (_contentPage ? 'no more ' : 'no ') + (isEdits ? 'edits' : 'comps')) +
-          '</div>';
+        el.innerHTML = contentToolbarHTML(0, false) + '<p class="adm-meta">' +
+          (_contentPage ? 'No more results.' : 'No matching ' + activeContentTab + '.') + '</p>';
         return;
       }
 
-      var html = contentToolbarHTML(isEdits, items.length) +
+      var html = contentToolbarHTML(items.length, hasMore) +
         // Bulk action toolbar (hidden until selection)
         '<div id="bulk-bar" style="display:none;align-items:center;gap:12px;padding:10px 14px;margin-bottom:12px;' +
           'background:var(--surface-2);border:1px solid var(--hair-strong);border-radius:12px;">' +
@@ -1083,7 +1382,7 @@
         '</div>' +
         '<table class="admin-table">' +
         '<thead><tr>' +
-          '<th style="width:36px;"><input type="checkbox" id="select-all-cb" onchange="_toggleAll(this)" title="Select all"></th>' +
+          '<th style="width:36px;"><input type="checkbox" id="select-all-cb" onchange="_toggleAll(this)" title="Select all on this page" aria-label="Select all on this page"></th>' +
           (isEdits
             ? '<th>Title</th><th>Artist</th><th>Plays</th><th style="width:160px;">Actions</th>'
             : '<th>Title</th><th>Artist</th><th style="width:160px;">Actions</th>') +
@@ -1103,32 +1402,37 @@
           : '<button class="btn btn-danger btn-sm" onclick="deleteComp(\'' + item.id + '\')">Remove</button>';
 
         html += '<tr id="crow-' + item.id + '">' +
-          '<td><input type="checkbox" class="content-row-cb" data-id="' + item.id + '" onchange="_toggleRow(\'' + item.id + '\',this)"></td>' +
-          '<td>' + link + '</td>' +
+          '<td><input type="checkbox" class="content-row-cb" aria-label="Select ' + escHtml(item.title) + '" data-id="' + item.id + '" onchange="_toggleRow(\'' + item.id + '\',this)"></td>' +
+          '<td>' + link + (!isEdits && item.is_archive ? ' <small class="adm-meta">Archived</small>' : '') + '</td>' +
           '<td style="color:var(--text-2);">' + artistName + '</td>' +
-          (isEdits ? '<td style="color:var(--text-3);">' + fmtNum(item.play_count) + '</td>' : '') +
+          (isEdits ? '<td class="adm-plays" style="color:var(--text-3);">' + fmtNum(item.play_count) + '</td>' : '') +
           '<td>' + editBtn + deleteBtn + '</td>' +
         '</tr>';
       });
 
       html += '</tbody></table>';
-      html += contentPagerHTML(items.length);
+      html += '<div class="adm-line" style="margin-top:16px;justify-content:flex-end">' + contentPagerHTML(hasMore) + '</div>';
       el.innerHTML = html;
-      var box = document.getElementById('content-search');
-      if (box && _contentFocusSearch) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); _contentFocusSearch = false; }
     } catch (err) {
-      el.innerHTML = '<div style="color:var(--red);">Failed: ' + escHtml(err.message) + '</div>';
+      if (request.signal.aborted) return;
+      el.innerHTML = '<div class="adm-line"><span style="color:var(--red)">' + escHtml(err.message) +
+        '</span><button class="btn btn-secondary btn-sm" onclick="loadContent()">Retry</button></div>';
     }
   }
 
+  function selectedTitle(id) {
+    var cells = document.getElementById('crow-' + id)?.cells;
+    return cells ? [cells[1].textContent,cells[2].textContent].filter(Boolean).join(' · ') : id;
+  }
+
   async function deleteTrack(id) {
-    if (!await adminConfirm('Delete edit?', 'this cant be undone')) return;
+    if (!await adminConfirm('Delete edit?', '“' + selectedTitle(id) + '” will be permanently deleted. This cannot be undone.')) return;
     try { await adminApi('/admin/tracks/' + id, { method: 'DELETE' }); _selectedIds.delete(id); loadContent(); }
     catch (err) { showMsg('admin-alert', err.message); }
   }
 
   async function deleteComp(id) {
-    if (!await adminConfirm('Delete comp?', 'it goes to the recycle bin (Archive panel > Deleted). only the last 60 deleted comps can be restored')) return;
+    if (!await adminConfirm('Delete comp?', '“' + selectedTitle(id) + '” will move to Archive panel → Deleted. Only the last 60 deleted comps can be restored.')) return;
     try { await adminApi('/admin/albums/' + id, { method: 'DELETE' }); _selectedIds.delete(id); loadContent(); }
     catch (err) { showMsg('admin-alert', err.message); }
   }
@@ -1152,10 +1456,15 @@
   async function loadLockdown() {
     adminApi('/admin/force-reload').then(function (d) { _frLabel(d.at); }).catch(function () {});
     var statusEl = document.getElementById('lockdown-status');
+    document.getElementById('btn-lock-toggle').disabled = true;
+    document.getElementById('lock-status-label').textContent = 'Checking site access…';
+    document.getElementById('lock-status-sub').textContent = '';
+    document.getElementById('lock-status-dot').style.background = 'var(--text-3)';
     try {
       var data = await adminApi('/admin/site-lock');
       _updateLockUI(data.locked, data.passwordSet);
     } catch (err) {
+      document.getElementById('lock-status-label').textContent = 'Site access unknown';
       if (statusEl) statusEl.innerHTML =
         '<span style="color:var(--red);">couldnt load the password gate state: ' + escHtml(err.message) + '</span>';
     }
@@ -1190,6 +1499,12 @@
   async function toggleSiteLock() {
     try {
       var current = await adminApi('/admin/site-lock');
+      if (!adminPw || activeAdminTab !== 'lockdown') return;
+      _updateLockUI(current.locked, current.passwordSet);
+      if (!current.locked && !current.passwordSet) return;
+      if (!await adminConfirm(current.locked ? 'Open the site?' : 'Lock the site?',
+        current.locked ? 'Anyone will be able to access the site without a password.' : 'Every visitor will need the access password. Admin access stays available.',
+        current.locked ? 'Open site' : 'Lock site')) return;
       var data = await adminApi('/admin/site-lock', {
         method: 'POST',
         body: JSON.stringify({ locked: !current.locked }),
@@ -1203,6 +1518,7 @@
   async function saveLockPassword() {
     var password = document.getElementById('lock-password').value;
     if (!password) { showMsg('admin-alert', 'type a password'); return; }
+    if (!await adminConfirm('Set the site access password?', 'This replaces the current visitor password. The admin password stays the same.', 'Set password')) return;
     try {
       var data = await adminApi('/admin/site-lock', {
         method: 'POST',
@@ -1243,7 +1559,7 @@
           return '<tr>' +
             '<td style="font-weight:600;">' + username + '</td>' +
             '<td style="color:var(--text-2);">' + granted + '</td>' +
-            '<td><button class="btn btn-danger btn-sm" onclick="removeMod(\'' + (m.users && m.users.id ? m.users.id : m.user_id) + '\')">Remove</button></td>' +
+            '<td><button class="btn btn-danger btn-sm" onclick="removeMod(this,\'' + (m.users && m.users.id ? m.users.id : m.user_id) + '\')">Remove</button></td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
     } catch (err) {
@@ -1258,7 +1574,8 @@
     if (!username) { resultEl.innerHTML = '<span style="color:var(--red);">type a username</span>'; return; }
 
     var match = await _lookupUser(username, resultEl);
-    if (!match) return;
+    if (!match || inputEl.value.trim() !== username || !adminPw || activeAdminTab !== 'moderators') return;
+    if (!await adminConfirm('Grant moderator access?', 'Give @' + match.username + ' moderator permissions immediately?', 'Grant access')) return;
 
     resultEl.innerHTML = '<span style="color:var(--text-2);">Found: <strong>' + escHtml(match.username) + '</strong>...adding</span>';
 
@@ -1273,8 +1590,8 @@
     }
   }
 
-  async function removeMod(userId) {
-    if (!await adminConfirm('Remove moderator?', 'this user loses mod perms right away', 'Remove')) return;
+  async function removeMod(button, userId) {
+    if (!await adminConfirm('Remove moderator?', '@' + button.closest('tr').cells[0].textContent + ' will lose moderator access immediately.', 'Remove')) return;
     try {
       await adminApi('/admin/moderators/' + userId, { method: 'DELETE' });
       loadModerators();
@@ -1300,7 +1617,7 @@
           return '<tr>' +
             '<td style="font-weight:600;">' + username + '</td>' +
             '<td style="color:var(--text-2);">' + added + '</td>' +
-            '<td><button class="btn btn-danger btn-sm" onclick="removeArchiver(\'' + (a.users && a.users.id ? a.users.id : a.user_id) + '\')">Remove</button></td>' +
+            '<td><button class="btn btn-danger btn-sm" onclick="removeArchiver(this,\'' + (a.users && a.users.id ? a.users.id : a.user_id) + '\')">Remove</button></td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
     } catch (err) {
@@ -1315,7 +1632,8 @@
     if (!username) { resultEl.innerHTML = '<span style="color:var(--red);">type a username</span>'; return; }
 
     var match = await _lookupUser(username, resultEl);
-    if (!match) return;
+    if (!match || inputEl.value.trim() !== username || !adminPw || activeAdminTab !== 'archivers') return;
+    if (!await adminConfirm('Grant archiver access?', 'Give @' + match.username + ' archiver permissions immediately?', 'Grant access')) return;
 
     resultEl.innerHTML = '<span style="color:var(--text-2);">Found: <strong>' + escHtml(match.username) + '</strong>...adding</span>';
 
@@ -1330,8 +1648,8 @@
     }
   }
 
-  async function removeArchiver(userId) {
-    if (!await adminConfirm('Remove archiver?', 'this user loses archiver perms right away', 'Remove')) return;
+  async function removeArchiver(button, userId) {
+    if (!await adminConfirm('Remove archiver?', '@' + button.closest('tr').cells[0].textContent + ' will lose archiver access immediately.', 'Remove')) return;
     try {
       await adminApi('/admin/archivers/' + userId, { method: 'DELETE' });
       loadArchivers();
@@ -1344,6 +1662,7 @@
   var _editId = null;
 
   function openEditModal(type, id, title, description) {
+    document.getElementById('admin-content').inert = true;
     _editType = type;
     _editId = id;
     document.getElementById('edit-modal-title').textContent = type === 'comp' ? 'Edit Comp' : 'Rename edit';
@@ -1353,11 +1672,12 @@
     if (type === 'comp') document.getElementById('edit-modal-desc-input').value = description || '';
     document.getElementById('edit-modal-alert').textContent = '';
     document.getElementById('edit-modal').style.display = 'flex';
-    setTimeout(function() { document.getElementById('edit-modal-title-input').focus(); }, 50);
+    document.getElementById('edit-modal-title-input').focus();
   }
 
   function closeEditModal() {
     document.getElementById('edit-modal').style.display = 'none';
+    document.getElementById('admin-content').inert = false;
     _editType = null;
     _editId = null;
   }
@@ -1369,13 +1689,20 @@
     if (_editType === 'comp') {
       body.description = document.getElementById('edit-modal-desc-input').value.trim() || null;
     }
+    var save = document.getElementById('edit-save');
+    if (save.disabled || !_editId) return;
+    save.disabled = true;
+    var editing = _editId;
     var endpoint = _editType === 'comp' ? '/admin/albums/' + _editId : '/admin/tracks/' + _editId;
     try {
       await adminApi(endpoint, { method: 'PATCH', body: JSON.stringify(body) });
-      closeEditModal();
+      if (_editId === editing) closeEditModal();
       loadContent();
     } catch (err) {
-      document.getElementById('edit-modal-alert').textContent = err.message || 'Save failed';
+      if (_editId === editing) document.getElementById('edit-modal-alert').textContent = err.message || 'Save failed';
+      else showMsg('admin-alert', err.message || 'Save failed');
+    } finally {
+      save.disabled = false;
     }
   }
 
@@ -1386,9 +1713,12 @@
   // ── Badges ────────────────────────────────────────────────────
 
   var _badgeArtistTimer = null;
+  var badgeSearchGen = {artist:0,album:0,track:0};
   var _badgeAlbumTimer = null;
 
   function searchBadgeArtists() {
+    badgeSearchGen.artist++;
+    document.getElementById('badge-artists-results').inert = true;
     clearTimeout(_badgeArtistTimer);
     _badgeArtistTimer = setTimeout(_doSearchBadgeArtists, 300);
   }
@@ -1397,9 +1727,12 @@
     var q = (document.getElementById('badge-artist-search').value || '').trim();
     var el = document.getElementById('badge-artists-results');
     if (!el) return;
+    var gen = ++badgeSearchGen.artist;
+    el.inert = false;
     el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">Searching…</div>';
     try {
       var data = await adminApi('/admin/badges/artists' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      if (gen !== badgeSearchGen.artist) return;
       if (!data.length) { el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">no artists found</div>'; return; }
       el.innerHTML = data.map(function(a) {
         var isV = a.is_verified;
@@ -1414,6 +1747,7 @@
         '</div>';
       }).join('');
     } catch (e) {
+      if (gen !== badgeSearchGen.artist) return;
       el.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(e.message) + '</div>';
     }
   }
@@ -1426,6 +1760,8 @@
   }
 
   function searchBadgeAlbums() {
+    badgeSearchGen.album++;
+    document.getElementById('badge-albums-results').inert = true;
     clearTimeout(_badgeAlbumTimer);
     _badgeAlbumTimer = setTimeout(_doSearchBadgeAlbums, 300);
   }
@@ -1434,9 +1770,12 @@
     var q = (document.getElementById('badge-album-search').value || '').trim();
     var el = document.getElementById('badge-albums-results');
     if (!el) return;
+    var gen = ++badgeSearchGen.album;
+    el.inert = false;
     el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">Searching…</div>';
     try {
       var data = await adminApi('/admin/badges/albums' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      if (gen !== badgeSearchGen.album) return;
       if (!data.length) { el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">no comps found</div>'; return; }
       el.innerHTML = data.map(function(a) {
         var isH = a.is_highlighted, isE = a.is_exclusive;
@@ -1457,6 +1796,7 @@
         '</div>';
       }).join('');
     } catch (e) {
+      if (gen !== badgeSearchGen.album) return;
       el.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(e.message) + '</div>';
     }
   }
@@ -1471,6 +1811,8 @@
   var _badgeTrackTimer = null;
 
   function searchBadgeTracks() {
+    badgeSearchGen.track++;
+    document.getElementById('badge-tracks-results').inert = true;
     clearTimeout(_badgeTrackTimer);
     _badgeTrackTimer = setTimeout(_doSearchBadgeTracks, 300);
   }
@@ -1479,10 +1821,13 @@
     var q = (document.getElementById('badge-track-search').value || '').trim();
     var el = document.getElementById('badge-tracks-results');
     if (!el) return;
+    var gen = ++badgeSearchGen.track;
+    el.inert = false;
     if (!q) { el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">type to search edits...</div>'; return; }
     el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">Searching…</div>';
     try {
       var data = await adminApi('/admin/badges/tracks?q=' + encodeURIComponent(q));
+      if (gen !== badgeSearchGen.track) return;
       if (!data.length) { el.innerHTML = '<div style="color:var(--text-3);font-size:13px;">no edits found</div>'; return; }
       el.innerHTML = data.map(function(t) {
         var isH = t.is_highlighted, isE = t.is_exclusive;
@@ -1505,6 +1850,7 @@
         '</div>';
       }).join('');
     } catch (e) {
+      if (gen !== badgeSearchGen.track) return;
       el.innerHTML = '<div style="color:var(--red);font-size:13px;">' + escHtml(e.message) + '</div>';
     }
   }
@@ -1516,6 +1862,9 @@
     } catch (e) { showMsg('admin-alert', e.message); }
   }
 
+</script>
+<script src="/js/admin-claims.js?v=c6a23bba7acf"></script>
+<script>
   // ── Auto-login ────────────────────────────────────────────────
   var savedPw = sessionStorage.getItem('admin_pw');
   if (savedPw) {

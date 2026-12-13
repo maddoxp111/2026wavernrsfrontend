@@ -371,14 +371,42 @@
       fillGrid(g, S.ptab);
     }
 
+    // One shuffled traversal per visit. Profile, post and permalink lookups
+    // keep their original indices in S.posts.
+    function homePosts() {
+      var posts = S.posts.slice();
+      for (var i = posts.length - 1; i > 0; --i) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = posts[i]; posts[i] = posts[j]; posts[j] = tmp;
+      }
+      return posts;
+    }
+
+    // Inline lettering stays consistent across devices without a script font.
+    function wordmark() {
+      return '<svg role="img" aria-label="Instagram" width="109" height="36" viewBox="0 0 138 45" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+        '<g stroke-width="3.5" transform="skewX(-4) translate(3 0)">' +
+        '<path d="M5 18C-3 15 5 3 13 3L13 22C13 30 10 34 6 32M20 13V27C22 16 26 10 29 13C31 16 27 27 32 27C35 27 39 16 40 13C41 11 43 11 43 12C42 15 39 14 42 18C50 24 43 30 37 26M53 5V22C53 30 59 28 61 20M48 11L60 10"/>' +
+        '<path d="M70 16C70 10 61 11 61 22C61 30 68 29 70 19M70 13V23C70 29 74 29 77 21"/>' +
+        '<path d="M86 16C86 10 77 11 77 22C77 30 84 29 86 19M86 13V31C86 48 73 39 80 33C90 24 92 27 94 15C94 10 90 12 93 15L99 14C96 25 99 31 104 22"/>' +
+        '<path d="M113 16C113 10 104 11 104 22C104 30 111 29 113 19M113 13V23C113 29 116 29 119 21M119 13V27C121 12 126 7 125 18V25C127 11 132 9 131 16C130 26 131 29 135 25"/>' +
+        '</g></svg>';
+    }
     function renderHome() {
       var v = ensureView('home');
       if (S.built.home) return;
+      if (!S.data) {
+        v.innerHTML = S.failed ? failHTML() : '<div class="igx-empty" role="status">Loading posts…</div>';
+        if (S.loading) S.loading.then(function () {
+          if (!S.destroyed && S.tab === 'home') renderHome();
+        });
+        return;
+      }
       S.built.home = 1;
       v.innerHTML =
-        barHTML(ib('exit', 'back', 'Back to the archive', 26) + '<span class="igx-word">Instagram</span>' + icon('chev', 14, 'igx-word-c'), '', ib('bell', 'heart', 'Notifications') + ib('dm', 'dm', 'Messages'), 'igx-bar-h') +
+        barHTML(ib('exit', 'back', 'Back to the archive', 26) + wordmark() + icon('chev', 14, 'igx-word-c'), '', ib('bell', 'heart', 'Notifications') + ib('dm', 'dm', 'Messages'), 'igx-bar-h') +
         '<div class="igx-scroll"><div class="igx-feed" data-f="home"></div></div>';
-      startFeed(v.querySelector('.igx-feed'), v.querySelector('.igx-scroll'), 'grid', 0, false);
+      startFeed(v.querySelector('.igx-feed'), v.querySelector('.igx-scroll'), 'home', 0, false);
     }
     function renderSearch() {
       var v = ensureView('search');
@@ -543,7 +571,7 @@
     }
 
     function startFeed(container, scroller, key, index, withStart) {
-      var list = listOf(key), n = list.length;
+      var list = key === 'home' ? homePosts() : listOf(key), n = list.length;
       var s = Math.max(0, index - (withStart ? 4 : 0)), e = Math.min(n, index + 6);
       var top = document.createElement('div'), bot = document.createElement('div');
       top.className = bot.className = 'igx-fs';
@@ -755,7 +783,7 @@
       if (act === 'dm') { showTab('dm'); return; }
       if (act === 'bell') { toast('notifications are on for ye'); return; }
       if (act === 'cam') { toast('camera isnt part of the archive'); return; }
-      if (act === 'retry') { S.failed = null; var v = viewsEl.querySelector('[data-v="profile"]'); if (v) renderProfile(); load().then(function () { renderProfile(); renderTabbar(); }); return; }
+      if (act === 'retry') { S.failed = null; var v = viewsEl.querySelector('[data-v="profile"]'); if (v) renderProfile(); load().then(function () { if (S.destroyed) return; renderProfile(); renderTabbar(); if (S.tab === 'home') renderHome(); }); return; }
     }
     function onScroll(e) {
       var car = e.target;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — archive panel</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
   <style>
     /* Narrow screens: the source cards (Discord servers, subreddits, MEGA
        jobs) put name + chips on the left and the big count on the right.
@@ -17,8 +17,8 @@
       #view h1 { font-size: 30px !important; }
     }
   </style>
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
   <style id="cr-style">
     #cr-card .cr-sub { font-size: 12px; color: var(--text-3); line-height: 1.55; }
     #cr-card .cr-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 14px; }
@@ -324,16 +324,104 @@
     @media (hover: none) { .qc-rv-keys, .qc-act kbd { display: none; } }
     @media (prefers-reduced-motion: reduce) { .qc-card { animation: none !important; transition: none !important; } }
   </style>
+  <link rel="stylesheet" href="/css/staff.css?v=c6a23bba7acf">
+<style id="archive-desk">
+.arc-shell {width:100%;max-width:1160px;margin-inline:auto;overflow-wrap:anywhere;}
+.arc-shell [hidden] {display:none!important}
+.arc-shell #arc-jump {display:flex;align-items:center;gap:6px;overflow:auto;position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--page-bg-base) 87%,transparent);backdrop-filter:blur(22px);padding:12px 0;margin:0 0 10px;scrollbar-width:thin}
+.arc-shell button:is(.arc-link,.cl-row){color:var(--text-2);background:transparent;border:1px solid transparent;font:inherit;cursor:pointer;text-align:left}
+.arc-shell button.arc-link {flex:none;font-weight:650;font-size:13px;padding:10px 14px;border-radius:24px}
+.arc-shell button.arc-link[aria-current],.arc-shell button.cl-row[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 14%,var(--surface));border-color:color-mix(in srgb,var(--brand) 32%,transparent);color:var(--text)}
+.arc-link span:not(:empty){margin-left:6px;color:var(--brand);font-size:12px}
+.arc-shell button:is(.arc-link,.cl-row):hover {background:var(--surface-hover)}
+.arc-shell :is(input,select,textarea,.wv-seg) {max-width:100%;min-width:0}
+.arc-shell .wv-seg {flex-wrap:wrap;height:auto}
+.arc-shell :focus-visible {outline:2px solid var(--brand);outline-offset:2px}
+.arc-shell > [data-arc] {scroll-margin-top:76px}
+.arc-shell .cl-row small,.arc-shell .cl-file dt,.arc-shell .cl-hint,.arc-shell .cl-kicker,.arc-shell .cl-meta,.arc-shell .cl-pager,.arc-shell .cl-diff small{color:var(--text-2)}
+.arc-shell > .wv-card {border-radius:20px;margin-top:0!important}
+.arc-shell > [data-arc=upload],.arc-shell > [data-arc=mega] {max-width:840px;margin-inline:auto}
+.arc-shell h1{font-size:clamp(26px,3.4vw,40px);font-weight:850;letter-spacing:-.04em;margin:4px 0}
+.arc-head,.cl-tools,.cl-actions,.cl-meta,.cl-pager {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.arc-head,.cl-pager {justify-content:space-between}
+.cl-kicker {font-size:11px;letter-spacing:.1em;font-weight:750;text-transform:uppercase;color:var(--text-3)}
+.cl-tools{margin:14px 0 10px}
+.cl-tools .wv-input {font-size:13px;min-height:38px;padding:8px 12px;width:auto;flex:0 1 auto}
+.cl-tools input.wv-input {flex:1 1 160px}
+#arc-claims-card :is(.wv-pill,.wv-see-all){font-size:12.5px;min-height:36px;padding:8px 13px}
+.cl-work {display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);gap:18px;align-items:start}
+.cl-rail {display:grid;gap:7px;min-width:0}
+.cl-pager,#cl-info,.cl-meta,.cl-hint {font-size:12px;color:var(--text-3);line-height:1.5}
+.cl-pager {padding:0 2px}
+#cl-queue {display:grid;gap:4px;overflow:auto;max-height:64vh;padding:3px;scrollbar-width:thin}
+.arc-shell button.cl-row {display:grid;gap:5px;border-radius:13px;padding:13px;background:var(--surface-2);font-size:13px;min-width:0}
+.cl-row strong {color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-row small {color:var(--text-3);font-size:11.5px;line-height:1.4}
+.cl-row span {font-weight:600;font-size:12px}
+.cl-pager button{font:inherit;font-weight:700;background:var(--surface-2);color:var(--text);padding:6px 10px;border:1px solid var(--hair);border-radius:9px;cursor:pointer}
+.cl-rail button:disabled {opacity:.45}
+#cl-list {min-width:0;display:grid;gap:10px}
+.cl-file {border-radius:16px;background:var(--surface-2);padding:18px;min-width:0;font-size:13px;line-height:1.5}
+.cl-file h2 {font-size:21px;letter-spacing:-.03em;margin:0}
+.cl-file a {color:var(--brand)}
+.cl-file dl {display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;margin:15px 0}
+.cl-file dt {color:var(--text-3)}
+.cl-file dd {margin:0;white-space:pre-wrap}
+.cl-file img {display:block;max-width:min(100%,240px);max-height:160px;border-radius:10px;margin-top:6px}
+.cl-file details {margin-top:10px}
+.cl-file summary {cursor:pointer;color:var(--text-2);font-size:12.5px;font-weight:600}
+.cl-file summary + div {margin-top:8px}
+.cl-review {margin-top:14px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--hair)}
+.cl-review p,.cl-review ul {margin:8px 0 12px;white-space:pre-wrap}
+.cl-review ul {padding-left:18px}
+.cl-review label {display:block;color:var(--text-2);margin:14px 0}
+.cl-review textarea {margin-top:6px;width:100%;font-size:13px;resize:vertical}
+.cl-change {margin-top:9px;padding:12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2)}
+.cl-diff {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px}
+.cl-diff span{min-width:0;white-space:pre-wrap}
+.cl-diff small {display:block;color:var(--text-3)}
+.cl-diff span+span {font-weight:650;color:var(--text);border-left:1px solid var(--hair);padding-left:10px}
+#qc-status{display:flex;flex-direction:column}
+#qc-status .qc-go {order:-2}
+#qc-status .qc-go-alt {order:-1}
+#qc-rv .qc-rv-by {justify-content:center}
+#qc-rv .qc-card-in {scrollbar-width:thin}
+#qc-rv .qc-cr {background:var(--surface-2);border:1px solid var(--hair);border-radius:12px}
+#qc-rv .qc-info{overflow-wrap:anywhere}
+#qc-rv .qc-ai-r,#qc-rv .qc-hold-r {font-size:14px;font-weight:600;line-height:1.5}
+#qc-rv .qc-rv-stage {background:radial-gradient(ellipse at top,color-mix(in srgb,var(--brand) 10%,transparent),transparent 68%)}
+@media(max-width:900px){
+  .cl-work{grid-template-columns:minmax(0,1fr);gap:10px}
+  #cl-queue{grid-auto-flow:column;grid-auto-columns:min(220px,82%);max-height:none;overflow-x:auto;scroll-snap-type:x proximity}
+  #cl-queue .cl-row{scroll-snap-align:start}
+  .cl-hint{display:none}
+}
+@media(max-width:640px){
+  .arc-shell .cl-row small,.arc-shell .cl-file dt,.arc-shell .cl-hint,.arc-shell .cl-kicker,.arc-shell .cl-meta,.arc-shell .cl-pager,.arc-shell .cl-diff small{color:var(--text-2)}
+.arc-shell > .wv-card {padding:12px!important}
+  .cl-file,.cl-review{padding:12px}
+  .cl-tools > * {flex-grow:1!important}
+  .cl-file dl {grid-template-columns:1fr;gap:3px}
+  .cl-file dt {margin-top:5px;font-size:12px}
+  .arc-shell .wv-seg button {font-size:12px;padding-inline:8px}
+  #qc-rv .qc-rv-by {flex-wrap:nowrap;justify-content:start;overflow-x:auto}
+  #qc-rv .qc-rv-by small{display:none}
+  #qc-rv .qc-rv-by button {flex:none}
+  #qc-rv .qc-rv-acts {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  #qc-rv .qc-act {font-size:10px}
+  #qc-rv .qc-act-ic {width:min(40px,12vw);height:min(40px,12vw)}
+}
+</style>
 </head>
-<body>
+<body class="wv-staff wv-archive">
 <div id="view">
   <div class="loading"><div class="spinner"></div></div>
 </div>
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
 <script>
   initPlayer();
 
@@ -356,7 +444,9 @@
           setTimeout(function() { window.location.href = '/index'; }, 2500);
           return;
         }
-        renderShell();
+        // The role check can complete before the credit and quality modules have loaded.
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderShell, { once: true });
+        else renderShell();
       })
       .catch(function() {
         document.getElementById('view').innerHTML =
@@ -366,22 +456,9 @@
 
   function renderShell() {
     document.getElementById('view').innerHTML =
-      '<div style="max-width:720px;">' +
-        '<h1 style="font-size:28px;font-weight:800;margin:0 0 4px;">Archive Panel</h1>' +
-        '<p style="font-size:14px;color:var(--text-2);margin:0 0 16px;line-height:1.55;">upload archive comps here...good stuff by artists who arent on wavernrs, saved so it doesnt get lost.</p>' +
-
-        '<div id="arc-jump" class="no-scrollbar" style="position:sticky;top:0;z-index:6;display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding:8px 0;margin:0 0 16px;background:color-mix(in srgb, var(--page-bg-base) 88%, transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);">' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-claims-card\')">Claims</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-manage-card\')">Manage</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-ov-card\')">Imports</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-upload-card\')">Upload</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-mega-card\')">MEGA</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-reddit-card\')">Reddit</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-discord-card\')">Discord</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'cr-card\')">Credit rules</button>' +
-          '<button type="button" class="wv-chip" style="border:0;cursor:pointer;font-family:inherit;font-size:12px;padding:5px 11px;" onclick="arcJump(\'arc-audit-card\')">Audit</button>' +
-        '</div>' +
-
+      '<div class="arc-shell"><header class="arc-head"><div><div class="cl-kicker">WAVERNRS · Staff</div><h1>Archive panel</h1></div>' +
+        '<button type="button" class="wv-pill" onclick="arcJump(\'quality\')">Quality review<span id="arc-quality-count"></span> <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></button></header>' +
+        '<nav id="arc-jump" aria-label="Archive tools"></nav>' +
         '<div class="wv-card" id="arc-ov-card" style="padding:18px 22px;margin-bottom:16px;">' +
           '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;">' +
             '<div><div class="k" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);">Everything left to import</div>' +
@@ -571,7 +648,7 @@
           '<div id="dc-queue" style="font-size:12.5px;color:var(--text-2);margin:8px 0 12px;"></div>' +
           '<div id="dc-sweep" style="display:none;font-size:12.5px;color:var(--text-2);margin:-4px 0 12px;padding:8px 12px;background:var(--surface-2);border-radius:var(--r-md);"></div>' +
           '<div id="dc-servers" style="display:flex;flex-direction:column;gap:10px;"><div class="loading"><div class="spinner"></div></div></div>' +
-          '<div id="dc-log-wrap" style="margin-top:14px;display:none;">' +
+          '<div id="dc-channel-wrap" hidden></div><div id="dc-log-wrap" style="margin-top:14px;display:none;">' +
             '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">' +
               '<div style="font-size:13px;font-weight:700;" id="dc-log-title">Imports</div>' +
               '<div class="wv-seg" id="dc-log-filter">' +
@@ -583,15 +660,40 @@
           '</div>' +
         '</div>' +
 
-        '<div class="wv-card" style="padding:20px 24px;margin-bottom:20px;" id="arc-claims-card">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
-            '<div><div style="font-size:14px;font-weight:700;">Comp claims</div>' +
-            '<div style="font-size:12px;color:var(--text-3);">these come from the Claim your comps page. check the proof, fix the comps with the manager below, then approve or decline with a note they can see.</div></div>' +
-            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="wv-pill" id="cl-ai-all" style="font-size:12px;padding:6px 12px;" onclick="clAiAll()" title="has the AI look at every open claim and show what it would do on each one">✨ AI review all open</button><button class="wv-pill" id="cl-recheck" style="font-size:12px;padding:6px 12px;" onclick="clRecheck()" title="re-checks your last 10 approved claims against the current rules and shows what still needs fixing">Re-check last 10 approved</button>' +
-            '<div class="wv-seg"><button class="on" id="cl-tab-open" onclick="clLoad(\'open\')">Open</button><button id="cl-tab-approved" onclick="clLoad(\'approved\')">Approved</button><button id="cl-tab-rejected" onclick="clLoad(\'rejected\')">Declined</button></div></div>' +
-          '</div>' +
-          '<div id="cl-list" style="display:flex;flex-direction:column;gap:8px;"></div>' +
-        '</div>' +
+        `<section class="wv-card" id="arc-claims-card" style="padding:20px">
+          <div class="arc-head">
+            <div class="wv-seg" role="group" aria-label="Claim status">
+              <button class="on" id="cl-tab-open" onclick="clLoad('open')">Open</button>
+              <button id="cl-tab-approved" onclick="clLoad('approved')">Approved</button>
+              <button id="cl-tab-rejected" onclick="clLoad('rejected')">Declined</button>
+            </div>
+            <div class="cl-actions">
+              <button class="wv-pill" id="cl-recheck" onclick="clRecheck()">Re-check last 10 approved</button>
+              <button class="wv-pill" id="cl-ai-all" onclick="clAiAll()">Review visible claims</button>
+            </div>
+          </div>
+          <div class="cl-tools" id="cl-tools">
+            <input type="search" class="wv-input" id="cl-q" aria-label="Search claims" placeholder="Search users, credits, links or evidence" oninput="clFilter()">
+            <select class="wv-input" id="cl-type" aria-label="Claim type" onchange="clFilter()">
+              <option value="">All types</option><option value="rename">Rename</option><option value="transfer">Transfer</option>
+              <option value="stolen">Ownership</option><option value="remove">Removal</option><option value="other">Other</option>
+            </select>
+            <select class="wv-input" id="cl-state" aria-label="AI review status" onchange="clFilter()">
+              <option value="">All reviews</option><option value="pending">Unreviewed</option><option value="needs_human">Needs a person</option>
+              <option value="approve">AI suggests approval</option><option value="decline">AI suggests decline</option><option value="take_down">Takedowns</option>
+            </select>
+            <button class="wv-see-all" onclick="clClear()">Clear</button>
+          </div>
+          <div id="cl-info" role="status"></div>
+          <div class="cl-work" id="cl-work">
+            <aside class="cl-rail" id="cl-rail">
+              <div class="cl-pager"><span id="cl-position" aria-live="polite"></span><div><button id="cl-prev" onclick="clStep(-1)" aria-label="Previous claim" aria-keyshortcuts="K">←</button> <button id="cl-next" onclick="clStep(1)" aria-label="Next claim" aria-keyshortcuts="J">→</button></div></div>
+              <div id="cl-queue" aria-label="Claim queue"></div>
+              <div class="cl-hint">J / K to move · / to search</div>
+            </aside>
+            <div id="cl-list"></div>
+          </div>
+        </section>` +
         '<div class="wv-card" style="padding:20px 24px;margin-bottom:20px;" id="arc-manage-card">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
             '<div><div style="font-size:14px;font-weight:700;">Manage the archive</div>' +
@@ -724,25 +826,9 @@
         '</div>' +
 
       '</div>';
-    (function () {
-      var claims = document.getElementById('arc-claims-card'), manage = document.getElementById('arc-manage-card');
-      var first = claims && claims.parentNode && claims.parentNode.querySelector(':scope > .wv-card');
-      if (claims && manage && first && first !== claims) { first.parentNode.insertBefore(claims, first); first.parentNode.insertBefore(manage, first); }
-    })();
     if (typeof window.crInit === 'function') window.crInit();
     if (typeof window.qcInit === 'function') window.qcInit();
-    if (typeof window.mgLoad === 'function') window.mgLoad();
-    dcSweepPoll();
-
-    arcBulkAddRow();
-    arcBulkAddRow();
-    arcBulkAddRow();
-    loadMegaJobs(); loadOverview(); rdLoad();
-    if (!window._apMiss) {
-      window._apMiss = {};
-      document.addEventListener('visibilitychange', function() { if (document.hidden) return; var m = window._apMiss; window._apMiss = {}; Object.keys(m).forEach(function(k) { m[k](); }); });
-    }
-    var apPoll = function(k, el, fn) { var run = function() { if (!document.getElementById(el)) return; if (document.hidden) { window._apMiss[k] = run; return; } fn(); }; return run; };
+    arcBulkAddRow(); arcBulkAddRow(); arcBulkAddRow();
     [['ur','Untitled'],['sr','Samply']].forEach(function initRecovery([prefix,label]){
       const lookup=id=>document.getElementById(prefix+'-'+id);
       const run=lookup('run'),check=lookup('check'),stop=lookup('stop'),summary=lookup('summary'),progress=lookup('progress');
@@ -803,19 +889,61 @@
       window._pageCleanup=window._pageCleanup||[];
       window._pageCleanup.push(()=>clearTimeout(timer));
     });
-    if (!window._ovPoll) window._ovPoll = setInterval(apPoll('ov', 'ov-total', function() { loadOverview(); rdLoad(true); }), 30000);
-    if (!window._mjPoll) window._mjPoll = setInterval(apPoll('mj', 'mj-list', function() { loadMegaJobs(true); }), 10000);
-    dcLoad();
-    if (typeof window.clLoad === 'function') window.clLoad('open');
-    if (!window._dcPoll) window._dcPoll = setInterval(apPoll('dc', 'dc-servers', function() { dcLoad(true); }), 60000);
+    var nav = document.getElementById('arc-jump');
+    var groups = {
+      claims: ['Claims','arc-claims-card'], manage: ['Manage','arc-manage-card'],
+      imports: ['Imports','arc-ov-card'], upload: ['Upload','arc-upload-card'],
+      mega: ['MEGA','arc-mega-card'], reddit: ['Reddit','arc-reddit-card'],
+      discord: ['Discord','arc-discord-card'], credits: ['Credit rules','cr-card'], audit: ['Audit','arc-audit-card']
+    };
+    var keys = Object.keys(groups), current = '', seen = {};
+    var parts = Array.from(nav.parentNode.children).slice(2);
+    parts.forEach(function(part) {
+      current = keys.find(function(k) { return groups[k][1] === part.id; }) || current;
+      part.dataset.arc = current;
+    });
+    nav.innerHTML = keys.map(function(k) {return '<button type="button" class="arc-link" data-key="' + k + '">' + groups[k][0] + '<span id="arc-count-' + k + '"></span></button>';}).join('');
+    nav.onclick = function(e) { var b = e.target.closest('button'); if (b) arcJump(b.dataset.key); };
+    var loaders = {imports:loadOverview, reddit:rdLoad, discord:dcLoad, mega:loadMegaJobs};
+    var refresh = function(k) {
+      if (document.hidden || !nav.isConnected || nav.dataset.active !== k) return;
+      loaders[k](true);
+    };
+    var timers = Object.entries({imports:30000,reddit:30000,discord:60000,mega:10000}).map(function(entry){
+      return setInterval(function(){refresh(entry[0]);},entry[1]);
+    });
+    function visible() {var k=nav.dataset.active;if(loaders[k])refresh(k);}
+    document.addEventListener('visibilitychange',visible);
+    window._pageCleanup = window._pageCleanup || [];
+    window._pageCleanup.push(function(){
+      timers.forEach(clearInterval);document.removeEventListener('visibilitychange',visible);
+      document.removeEventListener('keydown',clKeys); _clQueue.stop = true;
+    });
+    window.arcJump = function(id, initial) {
+      var quality = id === 'quality' || id === 'review';
+      var key = quality ? 'manage' : keys.find(function(k){return k === id || groups[k][1] === id;}) || 'claims';
+      parts.forEach(function(p){p.hidden = p.dataset.arc !== key;});
+      nav.dataset.active = key;
+      Array.from(nav.children).forEach(function(b){
+        if (b.dataset.key === key) {
+          b.setAttribute('aria-current','page');
+          nav.scrollLeft = b.offsetLeft - (nav.clientWidth - b.clientWidth) / 2;
+        } else b.removeAttribute('aria-current');
+      });
+      if (!initial) nav.scrollIntoView({block:'start'});
+      if (!seen[key]) {
+        if (key === 'claims') clLoad('open');
+        if (key === 'manage') mgLoad();
+        if (key === 'credits') crLoad();
+        if (key === 'discord' || key === 'reddit') dcSweepPoll();
+      }
+      if (quality) mgTab('quality');
+      if (loaders[key]) loaders[key](!!seen[key]);
+      seen[key] = true;
+    };
+    document.addEventListener('keydown',clKeys);
+    arcJump(location.hash.slice(1) || 'claims',true);
   }
-
-  window.arcJump = function(id) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.style.scrollMarginTop = '60px';
-    el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   // ── MEGA bulk imports (live) ─────────────────────────────────────────────
   function _mjAgo(iso) { if (!iso) return ''; var d = (Date.now() - new Date(iso).getTime()) / 1000; if (d < 60) return Math.floor(d) + 's ago'; if (d < 3600) return Math.floor(d / 60) + 'm ago'; return Math.floor(d / 3600) + 'h ' + Math.floor((d % 3600) / 60) + 'm ago'; }
@@ -1078,14 +1206,16 @@
     }).join('');
   }
   window.dcChannels = async function(gid) {
-    var wrap = document.getElementById('dc-log-wrap'); if (!wrap) return;
+    var wrap = document.getElementById('dc-channel-wrap'); if (!wrap) return;
+    wrap.hidden=false;
+    document.getElementById('dc-log-wrap').style.display='none';
     wrap.style.display = ''; wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>'; wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
       var d = await api('/discord/servers/' + gid + '/channels');
       var bad = d.channels.filter(function(c) { return !c.readable; }), ok = d.channels.filter(function(c) { return c.readable; });
       var POL = { import: ['ok', 'imports'], hold: ['warn', 'held for review'], skip: ['bad', 'skipped'] };
       var row = function(c) { var p = POL[c.policy]; return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 8px;border-radius:8px;background:var(--surface-2);font-size:12.5px;"><span style="color:var(--text-3);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(c.category || '') + '</span><b style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#' + escHtml(c.name) + '</b><span style="color:var(--text-3);">' + escHtml(c.type) + '</span>' + (p ? '<span class="wv-chip ' + p[0] + '" title="what the bot does with new posts here...change it under Manage › Quality › Channel rules">' + p[1] + '</span>' : '') + (c.readable ? '<span class="wv-chip acc">readable</span>' : '<span class="wv-chip bad">needs ' + escHtml(c.missing.join(' + ')) + '</span>') + '</div>'; };
-      wrap.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:13px;font-weight:700;">' + escHtml(d.guild) + ' · channels</div><button class="wv-see-all" onclick="document.getElementById(\'dc-log-wrap\').style.display=\'none\'">Close</button></div>' +
+      wrap.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:13px;font-weight:700;">' + escHtml(d.guild) + ' · channels</div><button class="wv-see-all" onclick="document.getElementById(\'dc-channel-wrap\').hidden=true">Close</button></div>' +
         (bad.length ? '<div style="font-size:12px;color:var(--text-2);margin-bottom:6px;">the bot cant read <b>' + bad.length + '</b> channel' + (bad.length === 1 ? '' : 's') + '. a server admin can fix it by giving the bots role <b>View Channel</b> and <b>Read Message History</b> on those channels (or their category), then hit <b>Scan all history</b>.</div>' : '<div style="font-size:12px;color:var(--text-2);margin-bottom:6px;">the bot can read every channel</div>') +
         '<div style="display:flex;flex-direction:column;gap:3px;">' + bad.map(row).join('') + (bad.length && ok.length ? '<div style="font-size:11px;color:var(--text-3);margin:8px 0 2px;">Readable</div>' : '') + ok.map(row).join('') + '</div>';
     } catch (e) { wrap.innerHTML = '<div class="wv-empty">' + escHtml(e.message) + '</div>'; }
@@ -1100,6 +1230,8 @@
   };
   window.dcGlobal = async function(a) { try { await api('/discord/' + a, { method: 'POST' }); dcLoad(true); } catch (e) { alert(e.message || 'Failed'); } };
   window.dcShowLog = function(gid, name) {
+    if (document.getElementById('arc-discord-card').hidden) arcJump('discord');
+    document.getElementById('dc-channel-wrap').hidden=true;
     _dc.guild = gid || '*'; document.getElementById('dc-log-wrap').style.display = '';
     document.getElementById('dc-log-title').textContent = 'Imports from ' + name;
     dcLoadLog(); if (_dc.data) dcRenderServers(_dc.data.guilds || []);
@@ -2321,12 +2453,14 @@
   window.mgSearchInput = function() { clearTimeout(_mg.timer); _mg.timer = setTimeout(function() { mgLoad(); }, 250); };
   window.mgLoad = async function(more) {
     var list = document.getElementById('mg-list'); if (!list) return;
+    var request=_mg.request=(_mg.request||0)+1;
     var q = (document.getElementById('mg-q') || {}).value || '', sort = (document.getElementById('mg-sort') || {}).value || 'newest';
     if (!more) { _mg.items = []; list.innerHTML = '<div class="loading"><div class="spinner"></div></div>'; }
     try {
       var d = await api('/archive-manage/comps?limit=40&offset=' + _mg.items.length + '&sort=' + sort + (q ? '&q=' + encodeURIComponent(q) : ''));
+      if (request!==_mg.request) return;
       _mg.items = _mg.items.concat(d.items || []); _mg.total = d.total || 0;
-    } catch (e) { list.innerHTML = '<div class="wv-empty">' + escHtml(e.message) + '</div>'; return; }
+    } catch (e) { if(request!==_mg.request)return; list.innerHTML = '<div class="wv-empty">' + escHtml(e.message) + '</div>'; return; }
     document.getElementById('mg-count').textContent = _mg.total.toLocaleString() + ' comp' + (_mg.total === 1 ? '' : 's');
     list.innerHTML = _mg.items.length ? _mg.items.map(function(a) {
       var acct = a.artists ? a.artists.display_name : '—';
@@ -2524,47 +2658,162 @@
 
   // ── Comp claims ──────────────────────────────────────────────────────────
   var CL_LABEL = { rename: 'Wrong name, rename', transfer: 'Move to their account', stolen: 'Posted by someone else', remove: 'Take down', other: 'Other' };
+  var _clQueue = {status:'open',rows:[], visible:[], id:null, epoch:0, batch:false, stop:false, loading:false,
+    reviewing:new Set(), saving:new Set(), errors:{}, drafts:{}, notes:{}, counts:{}};
+  function clEl(id) { return document.getElementById('cl-' + id); }
+  function clTell(text) { if(clEl('info')) clEl('info').textContent = text || ''; }
+  function clLabel(row) { return CL_LABEL[row.claim_type] || row.claim_type || 'Other'; }
+  function clCounts() {
+    var c = _clQueue.counts;
+    Object.entries({open:'Open',approved:'Approved',rejected:'Declined'}).forEach(function(pair) {
+      clEl('tab-' + pair[0]).textContent = pair[1] + (c[pair[0]] != null ? ' (' + Number(c[pair[0]]) + ')' : '');
+    });
+    document.getElementById('arc-count-claims').textContent = c.open || '';
+  }
+  function clTools(status) {
+    var q = _clQueue;
+    clSaveDraft();q.stop=true;q.status=status;q.id=null;q.rows=[];q.visible=[];q.epoch++;
+    ['open','approved','rejected'].forEach(function(t) {
+      var b = clEl('tab-' + t);
+      b.classList.toggle('on', t === status);
+      b.setAttribute('aria-pressed',String(t===status));
+    });
+    clEl('tools').hidden = clEl('rail').hidden = status === 'check';
+    clEl('work').style.display = status === 'check' ? 'block' : '';
+    clEl('ai-all').hidden = clEl('state').hidden = status !== 'open';
+    clEl('ai-all').disabled = true;
+    clEl('state').value = clEl('type').value = clEl('q').value = '';
+    clEl('position').textContent = clEl('queue').textContent = '';
+    clEl('list').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    clTell('');
+    return q.epoch;
+  }
   window.clLoad = async function(status) {
-    status = status || 'open';
-    ['open', 'approved', 'rejected'].forEach(function(t) { var b = document.getElementById('cl-tab-' + t); if (b) b.classList.toggle('on', t === status); });
-    var list = document.getElementById('cl-list'); if (!list) return;
-    list.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-    var d; try { d = await api('/claims?status=' + status); } catch (e) { list.innerHTML = '<div class="wv-empty">' + escHtml(e.message) + '</div>'; return; }
-    var c = d.counts || {};
-    var ob = document.getElementById('cl-tab-open'); if (ob) ob.textContent = 'Open' + (c.open ? ' (' + c.open + ')' : '');
-    if (!d.claims.length) { list.innerHTML = '<div class="wv-empty">no ' + (status === 'open' ? 'open' : status) + ' claims</div>'; return; }
-    list.innerHTML = d.claims.map(function(k) {
-      var links = String(k.comp_links || '').split(/\s+/).filter(Boolean);
-      return '<div style="background:var(--surface-2);border-radius:var(--r-lg);padding:14px 16px;" id="cl-' + k.id + '">' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><b>' + escHtml(CL_LABEL[k.claim_type] || k.claim_type) + '</b><span class="wv-chip">' + escHtml(k.username || 'user') + '</span><span style="font-size:12px;color:var(--text-3);">' + new Date(k.created_at).toLocaleString() + '</span>' + (k.status !== 'open' ? '<span class="wv-chip ' + (k.status === 'approved' ? 'acc' : 'bad') + '">' + k.status + '</span>' : '') + '</div>' +
-        '<div style="font-size:12.5px;color:var(--text-2);display:grid;gap:4px;">' +
-          '<div><span style="color:var(--text-3);">Comps:</span> ' + links.map(function(u) { return /^https?:/.test(u) ? '<a href="' + escHtml(u) + '" target="_blank" style="color:var(--brand);">' + escHtml(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : escHtml(u); }).join(' · ') + '</div>' +
-          (k.listed_as ? '<div><span style="color:var(--text-3);">Listed as:</span> ' + escHtml(k.listed_as) + (k.wanted_name ? ' → <b>' + escHtml(k.wanted_name) + '</b>' : '') + '</div>' : (k.wanted_name ? '<div><span style="color:var(--text-3);">Wants:</span> <b>' + escHtml(k.wanted_name) + '</b></div>' : '')) +
-          '<div><span style="color:var(--text-3);">Proof:</span> <span style="white-space:pre-wrap;">' + escHtml(k.proof).replace(/https?:\/\/\S+/g, function(u) { return /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u) ? '<a href="' + u + '" target="_blank"><img src="' + u + '" style="max-width:160px;max-height:120px;border-radius:8px;vertical-align:middle;margin:2px 4px 2px 0;"></a>' : '<a href="' + u + '" target="_blank" style="color:var(--brand);">' + u + '</a>'; }) + '</span></div>' +
-          (k.message ? '<div><span style="color:var(--text-3);">Note:</span> <span style="white-space:pre-wrap;">' + escHtml(k.message) + '</span></div>' : '') +
-          (k.contact ? '<div><span style="color:var(--text-3);">Contact:</span> ' + escHtml(k.contact) + '</div>' : '') +
-          (k.staff_note ? '<div><span style="color:var(--text-3);">Staff note:</span> ' + escHtml(k.staff_note) + '</div>' : '') +
-        '</div>' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
-          (k.status === 'open' ? '<button class="wv-pill" style="font-size:12px;padding:5px 12px;" onclick="clAiReview(\'' + k.id + '\')">✨ AI resolve</button>' : '') +
-          '<button class="wv-pill" style="font-size:12px;padding:5px 12px;" onclick="clChatOpen(\'' + k.id + '\')">💬 Talk to AI</button>' +
-          '<button class="wv-pill" style="font-size:12px;padding:5px 12px;" onclick="clOpenComps(\'' + k.id + '\')">Open these comps in the manager</button>' +
-          (k.claim_type === 'transfer' || k.claim_type === 'stolen' ? '<button class="wv-pill" style="font-size:12px;padding:5px 12px;" onclick="clTransfer(\'' + k.id + '\')">Move comps to their account</button>' : '') +
-          (k.status !== 'approved' ? '<button class="wv-pill brand" style="font-size:12px;padding:5px 12px;" onclick="clSet(\'' + k.id + '\',\'approved\')">Approve</button>' : '') +
-          (k.status !== 'rejected' ? '<button class="wv-pill" style="font-size:12px;padding:5px 12px;color:var(--red);" onclick="clSet(\'' + k.id + '\',\'rejected\')">Decline</button>' : '') +
-          (k.status !== 'open' ? '<button class="wv-see-all" onclick="clSet(\'' + k.id + '\',\'open\')">Reopen</button>' : '') +
-        '</div><div id="cl-ai-' + k.id + '"></div><div id="cl-chat-' + k.id + '"></div></div>';
-    }).join('');
-    d.claims.forEach(function(k) { if (_clRev[k.id]) _clAiRender(k.id, _clRev[k.id]); if (_clChat[k.id]) _clChatPaint(k.id); });
+    var q = _clQueue, epoch = clTools(status || 'open');
+    q.loading = true;
+    try {
+      var d = await api('/claims?status=' + q.status);
+      if (epoch !== q.epoch || !clEl('list')) return;
+      q.rows=d.claims || [];
+      q.counts=d.counts || {};
+      clCounts();
+      q.loading = false;
+      clFilter();
+    } catch(e) {
+      if (epoch !== q.epoch || !clEl('list')) return;
+      clEl('list').innerHTML = '<div class="wv-empty">' + escHtml(e.message || 'Could not load claims') + ' <button class="wv-pill" onclick="clLoad(this.dataset.status)" data-status="' + q.status + '">Try again</button></div>';
+    }
   };
+  function clClear() { clEl('q').value=clEl('type').value=clEl('state').value='';clFilter(); }
+  function clSaveDraft() {
+    var id = _clQueue.id;
+    if (!id) return;
+    var n = clEl('ai-note-'+id), t = clEl('chat-in-'+id);
+    if (n) _clQueue.notes[id]=n.value;
+    if (t && !t.disabled) _clQueue.drafts[id]=t.value;
+  }
+  function clFilter(position) {
+    var q = _clQueue;
+    if(q.status==='check' || q.loading || !clEl('list')) return;
+    clSaveDraft();
+    var term=clEl('q').value.trim().toLowerCase(), type=clEl('type').value, state=clEl('state').value;
+    q.visible=q.rows.filter(function(k) {
+      if(type && k.claim_type!==type) return false;
+      var rv = _clRev[k.id];
+      if(state==='take_down' ? !rv || !(rv.actions||[]).some(a=>a.type==='take_down')
+        : state==='pending' ? !!rv : state && (!rv || state!==rv.decision)) return false;
+      return !term || [k.username,k.listed_as,k.wanted_name,k.proof,k.comp_links,k.message,k.contact,k.staff_note,clLabel(k),rv && rv.summary].join(' ').toLowerCase().includes(term);
+    });
+    if (!q.visible.some(k=>k.id===q.id)) q.id=(q.visible[Math.min(position || 0,q.visible.length-1)] || {}).id;
+    clRail();clFile();
+  }
+  Object.assign(window,{clFilter,clClear,clPick,clStep});
+  function clKeys(e) {
+    if (!clEl('rail') || clEl('rail').closest('[hidden]') || document.getElementById('qc-rv') || document.querySelector('dialog[open]') ||
+      e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey ||
+      e.target.closest('input,textarea,select,[contenteditable=true]')) return;
+    if (!['j','k','/'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === '/') clEl('q').focus(); else clStep(e.key==='j'?1:-1);
+  }
+  function clStep(delta) {
+    var q=_clQueue;
+    clPick(q.visible.findIndex(k=>k.id===q.id)+delta);
+  }
+  function clPick(i) {
+    var q=_clQueue;
+    if (!q.visible[i]) return;
+    clSaveDraft();q.id=q.visible[i].id;
+    clRail();clFile();
+    if (clEl('work').getBoundingClientRect().top < 55) { clEl('work').style.scrollMarginTop='70px';clEl('work').scrollIntoView({block:'start'}); }
+  }
+  function clRail() {
+    var q=_clQueue, idx=q.visible.findIndex(k=>k.id===q.id), rail=clEl('queue');
+    var oldX=rail.scrollLeft,oldY=rail.scrollTop,focused=rail.contains(document.activeElement);
+    clEl('position').textContent = (idx+1)+' of '+q.visible.length+' claims';
+    clEl('prev').disabled=idx<=0;clEl('next').disabled=idx>=q.visible.length-1;
+    var btn=clEl('ai-all'), count=q.visible.filter(k=>!_clRev[k.id] && !q.reviewing.has(k.id)).length;
+    if (!q.batch) {btn.disabled=!count;btn.textContent='AI review ('+count+')';btn.title='Review the filtered, unreviewed claims. No changes are applied.';}
+    rail.innerHTML=q.visible.map(function(k,i) {
+      var rv=_clRev[k.id], stamp=q.reviewing.has(k.id)?'Reviewing…':q.errors[k.id]?'Review failed':q.status!=='open'?'':!rv?'Unreviewed':rv.decision==='approve'?'AI suggests approval':rv.decision==='decline'?'AI suggests decline':'Needs a person';
+      return '<button class="cl-row" aria-pressed="'+(i===idx)+'" onclick="clPick('+i+')"><strong>'+escHtml(k.username||'User')+'</strong><span>'+escHtml(clLabel(k))+'</span><small>'+escHtml(new Date(k.created_at).toLocaleDateString())+(stamp?' · '+stamp:'')+'</small></button>';
+    }).join('');
+    rail.scrollLeft=oldX;rail.scrollTop=oldY;
+    var cur=rail.children[idx]; if(!cur)return;
+    if (focused)cur.focus({preventScroll:true});
+    var b=rail.getBoundingClientRect(),a=cur.getBoundingClientRect();
+    if(a.left<b.left || a.right>b.right)rail.scrollLeft+=a.left-b.left;
+    if(a.top<b.top || a.bottom>b.bottom)rail.scrollTop+=a.top-b.top;
+  }
+  function clFile() {
+    var q=_clQueue, k=q.visible.find(k=>k.id===q.id), list=clEl('list');
+    if (!k) {list.innerHTML='<div class="wv-empty">'+(q.rows.length?'No matches. <button class="wv-pill" onclick="clClear()">Clear filters</button>':'No '+(q.status==='rejected'?'declined':q.status)+' claims.')+'</div>';return;}
+    var id=String(k.id);
+    if (!/^[a-z0-9_-]+$/i.test(id)) {list.textContent='Invalid claim ID';return;}
+    var links=String(k.comp_links || '').split(/\s+/).filter(Boolean);
+    function field(title,v){return v?'<dt>'+title+'</dt><dd>'+v+'</dd>':'';}
+    function proof(s){return escHtml(s||'No proof attached').replace(/https?:\/\/[^\s]+/gi,function(u){
+      return '<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(u)?'<img loading="lazy" referrerpolicy="no-referrer" alt="Open submitted image" src="'+u+'">':u)+'</a>';
+    });}
+    var open=k.status==='open';
+    list.innerHTML = `<article class="cl-file" id="cl-${id}"><div class="cl-meta"><b>${escHtml(k.username||'User')}</b> · ${new Date(k.created_at).toLocaleString()} · ${escHtml(k.status)}</div>
+      <h2>${escHtml(clLabel(k))}</h2>
+      <dl>${field('Comps',links.map(u=>/^https?:\/\//i.test(u)?'<a href="'+escHtml(u)+'" target="_blank" rel="noopener noreferrer">'+escHtml(u.replace(/^https?:\/\/(www\.)?/i,''))+'</a>':escHtml(u)).join(' · '))}
+      ${field('Listed as',escHtml(k.listed_as||''))}${field('Requested',escHtml(k.wanted_name||''))}${field('Proof',proof(k.proof))}
+      ${field('Message',escHtml(k.message||''))}${field('Contact',escHtml(k.contact||''))}${field('Staff note',escHtml(k.staff_note||''))}</dl>
+      <div class="cl-actions">
+        ${open?'<button class="wv-pill brand" id="cl-start" onclick="clAiReview(\''+id+'\')">'+(_clRev[id]?'Review again':'Get AI review')+'</button>':''}
+        <button class="wv-pill" onclick="clChatOpen('${id}')">Talk to AI</button>
+        <button class="wv-pill" onclick="clOpenComps('${id}')">Manage comps</button>
+      </div>
+      <div id="cl-ai-${id}"></div><div id="cl-chat-${id}"></div>
+      <details ${!open?'open':''}><summary>Manual decisions</summary>
+        <div class="cl-actions">
+          ${['transfer','stolen'].includes(k.claim_type)?'<button class="wv-pill" onclick="clTransfer(\''+id+'\')">Move comps to account</button>':''}
+          ${k.status!=='approved'?'<button class="wv-pill" onclick="clSet(\''+id+'\',\'approved\')">Approve claim only</button>':''}
+          ${k.status!=='rejected'?'<button class="wv-pill" onclick="clSet(\''+id+'\',\'rejected\')">Decline</button>':''}
+          ${!open?'<button class="wv-pill" onclick="clSet(\''+id+'\',\'open\')">Reopen</button>':''}
+        </div></details></article>`;
+    if(open && q.reviewing.has(id)) {clEl('start').disabled=true; _clAiBox(id,'<p role="status">Checking the evidence and linked comps…</p>');}
+    else if(q.errors[id]) clEl('ai-'+id).textContent=q.errors[id];
+    else if(open && _clRev[id]) _clAiRender(id,_clRev[id]);
+    if(_clChat[id]) { _clChatPaint(id);clEl('chat-in-'+id).value=q.drafts[id]||''; }
+    if(q.saving.has(id))clEl(id).inert=true;
+  }
   var _clRev = window._clRev = window._clRev || {};
   var _clChat = window._clChat = window._clChat || {};
-  function _clDone(id, msg) {
+  function _clDone(id, msg, status) {
     delete _clRev[id]; delete _clChat[id];
-    var card = document.getElementById('cl-' + id);
-    if (card) { card.style.transition = 'opacity .25s'; card.style.opacity = '0'; setTimeout(function() { card.remove(); var left = document.querySelectorAll('#cl-list > [id^="cl-"]').length; var ob = document.getElementById('cl-tab-open'); if (ob && document.getElementById('cl-tab-open').classList.contains('on')) ob.textContent = 'Open' + (left ? ' (' + left + ')' : ''); }, 260); }
+    var q=_clQueue,idx=q.visible.findIndex(k=>k.id===id);
+    q.rows=q.rows.filter(k=>k.id!==id);
+    if(q.id===id)q.id=null;
+    delete q.notes[id];delete q.drafts[id];delete q.errors[id];
+    if(q.status!=='check'&&clEl('list')){
+      if(status && q.counts[status]!=null && q.status!==status)q.counts[status]++;
+      q.counts[q.status]=q.rows.length;clCounts();clFilter(Math.max(0,idx));clTell(msg);
+    }
     if (msg && typeof wvToast === 'function') wvToast(msg);
-    if (typeof mgLoad === 'function') mgLoad();
+    if (typeof mgLoad === 'function' && document.getElementById('arc-manage-card')) mgLoad();
   }
   function _clChatPaint(id) {
     var st = _clChat[id]; var box = document.getElementById('cl-chat-' + id); if (!box || !st) return;
@@ -2572,17 +2821,17 @@
     var plan = st.plan && ((st.plan.actions || []).length || st.plan.claim_status !== 'none') ? '<div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--surface);font-size:12.5px;">' +
       '<div style="color:var(--text-3);margin-bottom:4px;">ready to do (' + st.plan.expanded_count + ' comp change' + (st.plan.expanded_count === 1 ? '' : 's') + (st.plan.claim_status !== 'none' ? ', then ' + st.plan.claim_status + ' the claim' : '') + '):</div>' +
       '<ul style="margin:0 0 8px 18px;padding:0;">' + (st.plan.actions || []).map(function(a) { return '<li>' + escHtml(CL_ACT[a.type] || a.type) + (a.value ? ' <b>' + escHtml(a.value) + '</b>' : '') + ' · ' + (a.album_id ? '<a href="/album?id=' + encodeURIComponent(a.album_id) + '" target="_blank" style="color:var(--brand);">' + escHtml(a.album_id.slice(0, 8)) + '</a>' : 'every comp by <b>' + escHtml(a.creator) + '</b>') + '</li>'; }).join('') + '</ul>' +
-      '<button class="wv-pill brand" style="font-size:12px;padding:5px 12px;" onclick="clChatDo(\'' + id + '\', this)">Do it</button></div>' : '';
+      '<button class="wv-pill brand" style="font-size:12px;padding:5px 12px;" onclick="clChatDo(\'' + id + '\', this)">Apply plan</button></div>' : '';
     box.innerHTML = '<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-3);border:1px solid var(--hair);">' +
       '<div style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;" id="cl-chat-log-' + id + '">' + (msgs || '<div style="font-size:12px;color:var(--text-3);">tell it what to do, like "merge everything credited to knvtrs onto their account" or "credit these to Unknown and decline"</div>') + (st.busy ? '<div style="font-size:12px;color:var(--text-3);">thinking...</div>' : '') + '</div>' + plan +
       '<div style="display:flex;gap:6px;margin-top:8px;"><input id="cl-chat-in-' + id + '" class="wv-input" style="flex:1;padding:8px 10px;font-size:12.5px;" placeholder="tell the AI what to do..." onkeydown="if(event.key===\'Enter\')clChatSend(\'' + id + '\')"' + (st.busy ? ' disabled' : '') + '><button class="wv-pill brand" style="font-size:12px;padding:5px 12px;" onclick="clChatSend(\'' + id + '\')"' + (st.busy ? ' disabled' : '') + '>Send</button></div></div>';
     var log = document.getElementById('cl-chat-log-' + id); if (log) log.scrollTop = log.scrollHeight;
   }
-  window.clChatOpen = function(id) { if (!_clChat[id]) _clChat[id] = { msgs: [], plan: null, busy: false }; _clChatPaint(id); var i = document.getElementById('cl-chat-in-' + id); if (i) i.focus(); };
+  window.clChatOpen = function(id) { if (!_clChat[id]) _clChat[id] = { msgs: [], plan: null, busy: false }; if(!clEl('chat-in-'+id)) _clChatPaint(id); var i = document.getElementById('cl-chat-in-' + id); if (i) i.focus(); };
   window.clChatSend = async function(id) {
     var st = _clChat[id]; var inp = document.getElementById('cl-chat-in-' + id); if (!st || !inp) return;
     var t = inp.value.trim(); if (!t || st.busy) return;
-    st.msgs.push({ role: 'staff', text: t }); st.busy = true; st.plan = null; _clChatPaint(id);
+    delete _clQueue.drafts[id]; st.msgs.push({ role: 'staff', text: t }); st.busy = true; st.plan = null; _clChatPaint(id);
     try {
       var r = await api('/claims/' + id + '/chat', { method: 'POST', body: JSON.stringify({ messages: st.msgs }) });
       st.msgs.push({ role: 'ai', text: r.reply || '(no reply)' }); st.plan = r;
@@ -2592,71 +2841,120 @@
   };
   window.clChatDo = async function(id, btn) {
     var st = _clChat[id]; if (!st || !st.plan) return;
-    if (!confirm('make these changes' + (st.plan.claim_status !== 'none' ? ' and ' + st.plan.claim_status + ' the claim' : '') + '? (' + st.plan.expanded_count + ' comp changes)')) return;
-    btn.disabled = true; btn.textContent = 'doing it...';
+    if (_clQueue.saving.has(id) || _clQueue.reviewing.has(id)) return;
+    if (!confirm('Apply this plan' + (st.plan.claim_status !== 'none' ? ' and ' + st.plan.claim_status + ' the claim' : '') + '? (' + st.plan.expanded_count + ' comp changes)')) return;
+    clLock(id,true);btn.disabled = true; btn.textContent = 'Applying…';
     try {
       var r = await api('/claims/' + id + '/chat-apply', { method: 'POST', body: JSON.stringify({ actions: st.plan.actions, claim_status: st.plan.claim_status, user_note: st.plan.user_note }) });
       var msg = 'done: ' + (r.changed || 0) + ' change(s)' + (r.done && r.done.length ? '\n' + r.done.join('\n') : '');
       if (st.plan.claim_status !== 'none') { _clDone(id, msg.split('\n')[0]); return; }
-      st.msgs.push({ role: 'ai', text: msg }); st.plan = null; _clChatPaint(id); if (typeof mgLoad === 'function') mgLoad();
-    } catch (e) { btn.disabled = false; btn.textContent = 'Do it'; alert(e.message || 'Failed'); }
+      st.msgs.push({ role: 'ai', text: msg }); st.plan = null; delete _clRev[id];delete _clQueue.notes[id]; if(_clQueue.id===id){clFile();clRail();} if (typeof mgLoad === 'function') mgLoad();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Apply plan'; alert(e.message || 'Failed'); } finally { clLock(id,false); }
   };
   var CL_ACT = { move_to_account: 'Move to their account', move_to_user: 'Move to the account of', set_description: 'Set description to', move_to_archive: 'Take it off their account and credit as', set_creator_name: 'Credit as', set_title: 'Rename to', take_down: 'Take down' };
   function _clAiBox(id, html) { var b = document.getElementById('cl-ai-' + id); if (b) b.innerHTML = html; return b; }
-  function _clAiRender(id, rv) {
-    _clRev[id] = rv;
-    var dec = rv.decision === 'approve' ? '<span class="wv-chip acc">AI: approve</span>' : rv.decision === 'decline' ? '<span class="wv-chip bad">AI: decline</span>' : '<span class="wv-chip warn">AI: needs a person</span>';
-    var titles = {}; (rv.comps || []).forEach(function(c) { titles[c.id] = c.title + (c.credited_as ? ' (' + c.credited_as + ')' : ''); });
-    var acts = (rv.actions || []).map(function(a) {
-      return '<li><b>' + escHtml(CL_ACT[a.type] || a.type) + (a.value ? ' ' + escHtml(a.value) : '') + '</b> · <a href="/album?id=' + encodeURIComponent(a.album_id) + '" target="_blank" style="color:var(--brand);">' + escHtml(titles[a.album_id] || a.album_id) + '</a></li>';
+  function clAuto(rv) {
+    return ['approve','decline'].includes(rv.decision) && !(rv.actions||[]).some(a=>a.type==='take_down');
+  }
+  function _clAiRender(id,rv) {
+    var actions=rv.actions || [], evidence=[rv.reason,...(Array.isArray(rv.evidence)?rv.evidence:[rv.evidence])].filter(v=>typeof v==='string'&&v && v!==rv.summary);
+    var changes=actions.map(function(a){
+      var c=(rv.comps||[]).find(c=>c.id===a.album_id)||{};
+      var old=a.type==='set_title'?c.title:a.type==='set_description'?c.description:a.type==='take_down'?c.title:c.credited_as;
+      var next=a.type==='move_to_account'?'Claimant’s account':a.type==='take_down'?'Take down':a.value;
+      var val=v=>escHtml(v==null?'Unavailable':v===''?'Empty':String(v));
+      return `<div class="cl-change"><a target="_blank" rel="noopener" href="/album?id=${encodeURIComponent(a.album_id)}">${escHtml(c.title||a.album_id||'Comp')} <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></a> · ${escHtml(CL_ACT[a.type]||a.type)}
+        <div class="cl-diff"><span><small>Current</small>${val(old)}</span><span><small>Proposed</small>${val(next)}</span></div></div>`;
     }).join('');
-    var canAuto = rv.decision !== 'needs_human' && !(rv.actions || []).some(function(a) { return a.type === 'take_down'; });
-    _clAiBox(id, '<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--surface-3);border:1px solid var(--hair);">' +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">' + dec + '<span style="font-size:11.5px;color:var(--text-3);">' + escHtml(rv.confidence || '') + ' confidence</span></div>' +
-      '<div style="font-size:12.5px;color:var(--text);margin-bottom:6px;">' + escHtml(rv.summary || '') + '</div>' +
-      (acts ? '<div style="font-size:12px;color:var(--text-3);">if you approve it, it will:</div><ul style="margin:4px 0 8px 18px;padding:0;font-size:12.5px;color:var(--text-2);">' + acts + '</ul>' : '<div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">no changes to comps</div>') +
-      (rv.dropped ? '<div style="font-size:11.5px;color:var(--text-3);margin-bottom:6px;">' + rv.dropped + ' suggested change(s) ignored cause they pointed at comps that arent in this claim</div>' : '') +
-      '<div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">note they will see:</div>' +
-      '<textarea id="cl-ai-note-' + id + '" class="wv-input" rows="2" style="width:100%;font-size:12.5px;padding:7px 10px;resize:vertical;">' + escHtml(rv.user_note || '') + '</textarea>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' +
-        '<button class="wv-pill brand" style="font-size:12px;padding:5px 12px;" onclick="clAiApply(\'' + id + '\',\'approve\')">Approve' + (acts ? ' and make these changes' : '') + '</button>' +
-        '<button class="wv-pill" style="font-size:12px;padding:5px 12px;color:var(--red);" onclick="clAiApply(\'' + id + '\',\'decline\')">Decline</button>' +
-        (canAuto ? '<button class="wv-pill" style="font-size:12px;padding:5px 12px;" onclick="clAiApply(\'' + id + '\',\'ai\')">Let AI decide (' + (rv.decision === 'approve' ? 'approve' : 'decline') + ')</button>' : '') +
-      '</div></div>');
+    var verdict=rv.decision==='approve'?'Suggests approval':rv.decision==='decline'?'Suggests decline':'Needs a person';
+    _clAiBox(id,`<section class="cl-review">
+      <div class="cl-meta"><span class="wv-chip ${rv.decision==='approve'?'acc':rv.decision==='decline'?'bad':'warn'}">${verdict}</span>
+      ${rv.confidence!=null?escHtml(String(rv.confidence))+' confidence':''}</div>
+      <p>${escHtml(rv.summary || 'No summary returned. Check the claim evidence above.')}</p>
+      ${evidence.length?'<b>Evidence</b><ul>'+evidence.map(v=>'<li>'+escHtml(v)+'</li>').join('')+'</ul>':''}
+      <div class="cl-kicker">${changes?'Changes on approval':'No comp changes'}</div>${changes}
+      ${rv.dropped?'<p>'+Number(rv.dropped)+' changes excluded because the comps are outside this claim.</p>':''}
+      <label>Note visible to claimant<textarea id="cl-ai-note-${id}" class="wv-input" rows="2">${escHtml(_clQueue.notes[id]??rv.user_note??'')}</textarea></label>
+      <div class="cl-actions">
+        <button class="wv-pill brand" onclick="clAiApply('${id}','approve')">${changes?'Approve & apply changes':'Approve'}</button>
+        <button class="wv-pill" onclick="clAiApply('${id}','decline')">Decline</button>
+        ${clAuto(rv)?'<button class="wv-see-all" onclick="clAiApply(\''+id+'\',\'ai\')">Use AI decision · '+rv.decision+'</button>':''}
+      </div></section>`);
   }
   window.clAiReview = async function(id) {
-    _clAiBox(id, '<div style="margin-top:10px;font-size:12.5px;color:var(--text-3);">✨ The AI is checking the comps, the proof and the database...</div>');
-    try { var d = await api('/claims/' + id + '/ai-review', { method: 'POST', body: '{}' }); _clAiRender(id, d.review); }
-    catch (e) { _clAiBox(id, '<div style="margin-top:10px;font-size:12.5px;color:var(--red);">' + escHtml(e.message || 'AI review failed') + '</div>'); }
-  };
-  window.clAiApply = async function(id, mode) {
-    var noteEl = document.getElementById('cl-ai-note-' + id);
-    var label = mode === 'approve' ? 'approve this claim and make the changes listed?' : mode === 'decline' ? 'decline this claim?' : 'go with what the AI picked?';
-    if (!confirm(label)) return;
+    var q=_clQueue;
+    if (q.status!=='open'||q.saving.has(id)||q.reviewing.has(id)||!q.rows.some(k=>k.id===id))return;
+    if (_clRev[id]&&!confirm('Replace the previous review and its note?'))return;
+    clSaveDraft();delete q.notes[id];delete _clRev[id];delete q.errors[id];q.reviewing.add(id);
+    clRail();if(q.id===id)clFile();
     try {
-      var r = await api('/claims/' + id + '/ai-apply', { method: 'POST', body: JSON.stringify({ mode: mode, note: noteEl ? noteEl.value : '' }) });
-      _clDone(id, (r.decision === 'approve' ? 'Approved' : 'Declined') + (r.done && r.done.length ? ' · ' + r.done.length + ' change(s) made' : ''));
-    } catch (e) { alert(e.message || 'Failed'); }
+      var d=await api('/claims/'+id+'/ai-review',{method:'POST',body:'{}'});
+      if (!d.review) throw Error('No review returned.');
+      _clRev[id]=d.review;
+    } catch(e){q.errors[id]=e.message||'AI review failed';}
+    finally {
+      q.reviewing.delete(id);
+      if (q.status==='open' && clEl('list') && !q.loading) {
+        if(clEl('state').value || clEl('q').value) clFilter();
+        else {clRail();if(q.id===id){clSaveDraft();clFile();}}
+      }
+    }
+  };
+  function clLock(id,yes) {
+    if(yes)_clQueue.saving.add(id);else _clQueue.saving.delete(id);
+    if(clEl(id))clEl(id).inert=yes;
+  }
+  window.clAiApply = async function(id,mode) {
+    var q=_clQueue,rv=_clRev[id],row=q.visible.find(k=>k.id===id),note=clEl('ai-note-'+id);
+    if(!row||q.id!==id||!rv||!note||q.status!=='open'||q.saving.has(id)||q.reviewing.has(id)||(mode==='ai'&&!clAuto(rv)))return;
+    var action=mode==='ai'?rv.decision:mode,acts=action==='approve'?rv.actions||[]:[];
+    var details=acts.map(a=>[CL_ACT[a.type]||a.type,a.value, (rv.comps||[]).find(c=>c.id===a.album_id)?.title || a.album_id].filter(Boolean).join(' · ')).join('\n');
+    if(!confirm((action==='approve'?'Approve':'Decline')+' the claim from '+(row.username||'this user')+'?\n'+(details||'No comp changes.')+'\n\nNote to claimant: '+(note.value||'None')))return;
+    clLock(id,true);
+    try {
+      var r=await api('/claims/'+id+'/ai-apply',{method:'POST',body:JSON.stringify({mode:mode,note:note.value})});
+      _clDone(id,(r.decision==='approve'?'Approved':'Declined')+(r.done&&r.done.length?' · '+r.done.length+' changes':''),r.decision==='approve'?'approved':'rejected');
+    } catch(e){alert(e.message||'Failed');}finally{clLock(id,false);}
   };
   window.clAiAll = async function() {
-    var btn = document.getElementById('cl-ai-all');
-    var ids = Array.prototype.map.call(document.querySelectorAll('#cl-list > [id^="cl-"]'), function(el) { return el.id.slice(3); }).filter(function(x) { return /^[0-9a-f-]{36}$/.test(x); });
-    if (!ids.length) return;
-    btn.disabled = true;
-    for (var i = 0; i < ids.length; i++) { btn.textContent = '✨ Reviewing ' + (i + 1) + ' of ' + ids.length + '…'; await clAiReview(ids[i]); }
-    btn.disabled = false; btn.textContent = '✨ AI review all open';
+    var q=_clQueue,btn=clEl('ai-all');
+    if(q.batch){ q.stop=true;btn.disabled=true;btn.textContent='Stopping…';return; }
+    if(q.status!=='open')return;
+    var ids=q.visible.filter(k=>!_clRev[k.id]&&!q.saving.has(k.id)&&!q.reviewing.has(k.id)).map(k=>k.id);
+    if(!ids.length||!confirm('Request AI reviews for '+ids.length+' filtered claims? This may incur AI usage costs. No decisions will be applied.'))return;
+    q.batch=true;q.stop=false;
+    var done=0,failed=0;
+    try {
+      for(var id of ids){
+        if(q.stop||q.status!=='open'||!btn.isConnected)break;
+        if (_clRev[id]||q.reviewing.has(id))continue;
+        btn.textContent='Stop · '+(done+failed+1)+' / '+ids.length;
+        await clAiReview(id);if(q.errors[id])failed++;else if(_clRev[id])done++;
+      }
+    } finally {
+      q.batch=false;
+      if(q.status==='open'&&btn.isConnected){clRail();clTell(done+' reviewed · '+failed+' failed · No decisions applied');}
+    }
   };
-  window.clSet = async function(id, status) {
-    var note = prompt(status === 'approved' ? 'note for them (what you did)' : status === 'rejected' ? 'why it got declined (they will see this)' : 'note', '');
-    if (note === null) return;
-    try { await api('/claims/' + id, { method: 'PATCH', body: JSON.stringify({ status: status, staff_note: note }) }); clLoad(status === 'open' ? 'open' : 'open'); } catch (e) { alert(e.message || 'Failed'); }
+  window.clSet = async function(id,status) {
+    if(_clQueue.saving.has(id)||_clQueue.reviewing.has(id))return;
+    var note=prompt('Set this claim to '+status+'? Add a note for the claimant. This changes only the claim status.','');
+    if(note===null)return;
+    clLock(id,true);
+    try {
+      await api('/claims/'+id,{method:'PATCH',body:JSON.stringify({status:status,staff_note:note})});
+      _clDone(id,'Claim '+status,status);
+      if(status==='open')clLoad('open');
+    }catch(e){alert(e.message||'Failed');}finally{clLock(id,false);}
   };
   window.clOpenComps = async function(id) {
     try { var d = await api('/claims/' + id + '/comps'); if (!d.comps.length) { alert('none of the pasted links go to a comp on the site'); return; }
-      document.getElementById('mg-q').value = d.comps[0].title; mgTab('comps'); mgLoad(); document.getElementById('arc-manage-card').scrollIntoView({ behavior: 'smooth' }); if (d.comps.length === 1) mgOpen(d.comps[0].id);
+      arcJump('manage');document.getElementById('mg-q').value = d.comps[0].title; mgTab('comps'); mgLoad(); document.getElementById('arc-manage-card').scrollIntoView({ behavior: 'smooth' }); if (d.comps.length === 1) mgOpen(d.comps[0].id);
     } catch (e) { alert(e.message || 'Failed'); }
   };
   window.clTransfer = async function(id) {
+    if (_clQueue.saving.has(id)||_clQueue.reviewing.has(id))return;
+    clLock(id,true);
     try {
       var d = await api('/claims/' + id + '/comps');
       if (!d.comps.length) { alert('none of the pasted links go to a comp on the site'); return; }
@@ -2664,18 +2962,20 @@
       if (!confirm('move ' + d.comps.length + ' comp(s) to the account of ' + d.claimant_artist.display_name + ' as their own uploads?')) return;
       await api('/archive-manage/comps/bulk', { method: 'POST', body: JSON.stringify({ ids: d.comps.map(function(c) { return c.id; }), action: 'assign_account', value: d.claimant_artist.id }) });
       for (var i = 0; i < d.comps.length; i++) await api('/archive-manage/comps/' + d.comps[i].id, { method: 'PATCH', body: JSON.stringify({ is_archive: false, archive_artist_name: d.claimant_artist.display_name }) });
-      alert('moved...now approve the claim with a note'); mgLoad();
-    } catch (e) { alert(e.message || 'Failed'); }
+      delete _clRev[id];if(_clQueue.id===id)clFile();alert('Moved. Now approve the claim with a note.'); mgLoad();
+    } catch (e) { alert(e.message || 'Failed'); }finally{clLock(id,false);}
   };
   window.clRecheck = async function() {
     var list = document.getElementById('cl-list'), btn = document.getElementById('cl-recheck');
     if (!list) return;
-    btn.disabled = true; btn.textContent = 'checking (takes a minute)...';
+    var epoch=clTools('check');
+    btn.disabled=true;btn.textContent='Checking…';
     list.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
     var d;
     try { d = await api('/claims/recheck?limit=10'); }
-    catch (e) { list.innerHTML = '<div class="wv-empty">' + escHtml(e.message || 'Failed') + '</div>'; btn.disabled = false; btn.textContent = 'Re-check last 10 approved'; return; }
+    catch(e){btn.disabled=false;btn.textContent='Re-check last 10 approved';if(epoch===_clQueue.epoch) list.textContent=e.message||'Failed';return;}
     btn.disabled = false; btn.textContent = 'Re-check last 10 approved';
+    if(epoch!==_clQueue.epoch)return;
     var need = d.claims.filter(function(c) { return c.pending; }).length;
     list.innerHTML = '<div style="font-size:13px;color:var(--text-2);margin-bottom:4px;">' + d.claims.length + ' approved claims checked · <b>' + need + '</b> still need fixing' + (need ? ' <button class="wv-pill brand" style="font-size:12px;padding:4px 12px;margin-left:8px;" onclick="clRefixAll()">Fix all ' + need + '</button>' : '') + '</div>' +
       d.claims.map(function(c) {
@@ -2692,13 +2992,17 @@
       }).join('');
   };
   window.clRefix = async function(id, btn) {
+    if(btn && (btn.disabled || !btn.isConnected))return;
     if (btn) { btn.disabled = true; btn.textContent = 'fixing...'; }
     try { var r = await api('/claims/' + id + '/refix', { method: 'POST', body: '{}' }); if (btn) btn.outerHTML = '<div style="font-size:12.5px;color:var(--green);margin-top:8px;">fixed: ' + escHtml((r.done || []).join(', ') || 'nothing left to change') + '</div>'; return true; }
     catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Fix this one'; } alert(e.message || 'Failed'); return false; }
   };
   window.clRefixAll = async function() {
     var btns = document.querySelectorAll('[data-refix]');
-    for (var i = 0; i < btns.length; i++) await clRefix(btns[i].getAttribute('data-refix'), btns[i]);
+    if (_clQueue.refixing || !btns.length || !confirm('Apply fixes to all '+btns.length+' pending claims?'))return;
+    _clQueue.refixing=true;
+    try {for (var i = 0; i < btns.length && btns[i].isConnected; i++) await clRefix(btns[i].getAttribute('data-refix'), btns[i]);}
+    finally {_clQueue.refixing=false;}
     if (typeof mgLoad === 'function') mgLoad();
   };
 </script>
@@ -2741,7 +3045,6 @@
       manage.parentNode.insertBefore(card, manage.nextSibling);
       window._pageCleanup = window._pageCleanup || [];
       window._pageCleanup.push(function () { if (S.poll) { clearTimeout(S.poll); S.poll = null; } if (S.all) S.all.stop = true; });
-      crLoad();
     };
 
     window.crAutoStatus = async function () {
@@ -3022,13 +3325,13 @@
     function toast(m, kind) { if (typeof wvToast === 'function') wvToast(m, kind); }
     function emsg(e) { var d = e && e.data; return e && e.status === 503 && d && typeof d.error === 'string' && d.error.length < 200 ? d.error : (e && e.message) || 'something went wrong'; }
     function post(path, body) { return api('/archive-qc' + path, { method: 'POST', body: JSON.stringify(body || {}) }); }
-    function paneOn() { var p = $('mg-quality'); return !!(p && p.style.display !== 'none'); }
+    function paneOn() { var p = $('mg-quality'); return !!(p && !p.closest('[hidden]') && p.style.display !== 'none'); }
 
     window.qcInit = function () {
       var pane = $('mg-quality'); if (!pane || pane.dataset.ready) return;
       pane.dataset.ready = '1';
       pane.innerHTML =
-        '<div class="qc-sub">new Discord posts get filtered when they come in. clear junk (short clips, phone recordings, posts in the junk channels) is skipped, and anything borderline is held here for you...it never goes public until someone keeps it. the AI double-checks what does go live about 2 hours later and takes junk off the site (snippets, shitposts, works in progress, feedback posts, loops and stems, chat replies, reposts, memes, other artists). nothing gets deleted...anything removed is in the Removed list below and comes back with one tap.</div>' +
+        '<div class="qc-sub">Review held posts and flagged uploads. Check the source, listen to the tracks and compare credits. Removed comps can be restored below.</div>' +
         '<div id="qc-status"><div class="loading"><div class="spinner"></div></div></div>' +
         '<div id="qc-sweep"></div>' +
         '<div id="qc-chan"></div>' +
@@ -3058,10 +3361,6 @@
       window._pageCleanup = window._pageCleanup || [];
       window._pageCleanup.push(function () { rvClose(true); if (Q.poll) { clearInterval(Q.poll); Q.poll = null; } clearTimeout(Q.rm.timer); clearTimeout(Q.sw.timer); Q.sw.timer = null; clearTimeout(Q.ch.timer); if (Q.audio) { try { Q.audio.pause(); } catch (_) {} } });
       qcStatus(true);
-      if (/^#(quality|review)$/.test(location.hash)) {
-        if (typeof mgTab === 'function') mgTab('quality');
-        setTimeout(function () { var c = $('arc-manage-card'); if (c) c.scrollIntoView({ block: 'start' }); }, 300);
-      }
     };
 
     window.qcShow = function () {
@@ -3089,7 +3388,7 @@
         var b = $('qc-status'); if (b) b.innerHTML = '<div class="qc-box"><div class="qc-note is-bad">couldnt load the quality check: ' + esc(emsg(e)) + '</div><div class="qc-btns" style="justify-content:center;"><button class="wv-pill" data-qc-act="reload">try again</button></div></div>';
       });
     }
-    function tabCount(n) { var b = $('mg-tab-quality'); if (b) b.textContent = 'Quality' + (n ? ' (' + num(n) + ')' : ''); }
+    function tabCount(n) { var badge=$('arc-quality-count'); if (badge) badge.textContent = n ? ' (' + num(n) + ')' : ''; var b = $('mg-tab-quality'); if (b) b.textContent = 'Quality' + (n ? ' (' + num(n) + ')' : ''); }
     function paintStatus() {
       var box = $('qc-status'); if (!box) return;
       var s = Q.st || {}, cfg = s.config || {}, c = s.counts || null, t = s.totals || {}, b = s.batch, last = s.last || null;
@@ -3583,7 +3882,7 @@
     }
 
     // ── review screen ──
-    var RV_BY = [['all', 'All'], ['hold', 'Held by the bot'], ['sweep', 'Junk sweep'], ['ai', 'AI not sure']];
+    var RV_BY = [['all', 'All'], ['hold', 'Held by the bot'], ['sweep', 'Junk sweep'], ['ai', 'AI uncertain']];
     function rvByOk(v) { return v === 'hold' || v === 'sweep' || v === 'ai' || v === 'all' ? v : ''; }
     function rvByHtml(by) {
       return RV_BY.map(function (x) { return '<button type="button" class="wv-chip' + (x[0] === by ? ' acc' : '') + '" data-qc-act="rv-by" data-by="' + x[0] + '" aria-pressed="' + (x[0] === by) + '">' + x[1] + '</button>'; }).join('') +
@@ -3601,7 +3900,7 @@
       el.innerHTML =
         '<div class="qc-rv-top">' +
           '<button class="qc-rv-x" data-qc-act="close" aria-label="close the review">' + IC.close + '</button>' +
-          '<div class="qc-rv-h"><b>review</b><span id="qc-rv-left" aria-live="polite"></span></div>' +
+          '<div class="qc-rv-h"><b>Quality review</b><span id="qc-rv-left" aria-live="polite"></span></div>' +
           '<span class="qc-rv-keys">space play · ← remove · → keep · ↓ later · f fix credit · t fix title · m merge · z undo</span>' +
           '<label class="qc-rv-auto"><input type="checkbox" id="qc-rv-auto"' + (auto ? ' checked' : '') + '> autoplay</label>' +
         '</div>' +
@@ -3702,7 +4001,7 @@
       var held = it.held === true || by === 'rule:hold', rule = !held && by.indexOf('rule:') === 0, up = it.hidden === false;
       var live = up ? '<span class="wv-chip warn">still on the site</span>' : it.hidden === true || held ? '<span class="wv-chip">off the site</span>' : '';
       // fix credit also marks it ok, so it goes public just like keep
-      var tip = up ? 'its still on the site: keep leaves it up, remove takes it off' : 'keep (or fix credit) puts it on the site, remove keeps it off';
+      var tip = up ? 'Keep leaves this live. Remove hides it.' : 'Keep and Fix credit publish this comp. Remove keeps it hidden.';
       if (held || rule) {
         return '<div class="qc-hold"><div class="qc-ai-k"><span class="wv-chip warn">' + esc(held ? 'held by the bot' : byLabel(by)) + '</span>' + kindChip(ai.kind) + live + '</div>' +
           '<div class="qc-hold-r">' + esc((held ? 'Held: ' : 'Flagged: ') + (why || 'no reason given')) + '</div>' +
@@ -3723,13 +4022,14 @@
       if (it.original_date) facts.push(esc(day(it.original_date)));
       facts.push(plural(n, 'track'));
       var su = safeUrl(src.url);
-      var ev = ai.credit_ok === false && Array.isArray(ai.evidence) ? ai.evidence.filter(function (x) { return x != null && String(x).trim(); }).slice(0, 12) : [];
-      var credit = ai.credit_ok === false ? '<div class="qc-cr"><div class="qc-cr-h">credited to <b>' + esc(it.creator || 'Unknown') + '</b> · ' + (ai.credit_to ? 'looks like <b>' + esc(ai.credit_to) + '</b>\'s' : 'looks like someone else made it') + '</div>' +
-        (ev.length ? '<ul class="qc-cr-ev">' + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '';
+      var ev = Array.isArray(ai.evidence) ? ai.evidence.filter(function (x) { return x != null && String(x).trim(); }).slice(0, 12) : [];
+      var credit = ai.credit_ok === false || ev.length ? '<div class="qc-cr">' +
+        (ai.credit_ok===false?'<div class="cl-kicker">Check credit</div><div class="cl-diff"><span><small>Current</small>'+esc(it.creator||'Unknown')+'</span><span><small>Suggested</small>'+esc(ai.credit_to||'No suggested name')+'</span></div>':'') +
+        (ev.length ? '<b>Evidence</b><ul class="qc-cr-ev">' + ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' : '';
       var fix = '<div class="qc-fixing" hidden></div>';
       var dp = it.dup;
       var dup = dp ? '<div class="qc-dup"><div class="qc-dup-cv" style="background:' + esc(grad(dp.title)) + ';">' + (img(dp.cover_url, 96) ? '<img src="' + esc(img(dp.cover_url, 96)) + '" alt="" onerror="this.remove()">' : '') + '</div>' +
-        '<div class="qc-dup-m"><div class="qc-dup-h">might be the same comp as</div><a href="/album?id=' + encodeURIComponent(dp.id) + '" target="_blank" rel="noopener">' + esc(dp.title || 'untitled') + ' ↗</a>' +
+        '<div class="qc-dup-m"><div class="qc-dup-h">might be the same comp as</div><a href="/album?id=' + encodeURIComponent(dp.id) + '" target="_blank" rel="noopener">' + esc(dp.title || 'untitled') + ' <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></a>' +
         '<div class="qc-dup-s">' + esc(dp.creator || 'Unknown') + ' · ' + plural(dp.track_count, 'track') + (Number(dp.stars) ? ' · ⭐ ' + num(dp.stars) : '') + '</div></div>' +
         '<button class="wv-pill" data-qc-act="merge">merge into it</button></div>' : '';
       var tracks = tr.map(function (t, i) {
@@ -3749,8 +4049,8 @@
             whyHtml(it) +
             credit + dup + fix +
             '<div class="qc-facts">' + facts.join(' · ') + '</div>' +
-            '<div class="qc-links">' + (su ? '<a href="' + esc(su) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label || 'original post') + ' ↗</a>' : src.label ? '<span>' + esc(src.label) + '</span>' : '') +
-              '<a href="/album?id=' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">open the comp ↗</a></div>' +
+            '<div class="qc-links">' + (su ? '<a href="' + esc(su) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label || 'original post') + ' <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></a>' : src.label ? '<span>' + esc(src.label) + '</span>' : '') +
+              '<a href="/album?id=' + encodeURIComponent(it.id) + '" target="_blank" rel="noopener">open the comp <svg aria-hidden="true" style="vertical-align:middle" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M2 2H10V10"/></svg></a></div>' +
             (it.description ? '<div class="qc-msg-w"><div class="qc-msg">' + esc(it.description) + '</div><button class="qc-more" data-qc-act="msg" hidden>more</button></div>' : '') +
             '<div class="qc-tl"><div class="qc-tl-h">tracklist</div>' + (tracks || '<div class="qc-tl-none">nothing playable on this one</div>') +
               (n > tr.length && tr.length ? '<div class="qc-tl-more">+ ' + plural(n - tr.length, 'more track') + ' on the comp page</div>' : '') + '</div>' +
@@ -3820,9 +4120,12 @@
     function rvDecide(action, from, credit, done) {
       if (!R || R.busy) return;
       var S = R, it = S.queue[0]; if (!it) return;
+      if (action==='merge' && (!it.dup || !confirm('Merge “'+it.title+'” into “'+it.dup.title+'”?'))) return;
+      if (action==='fix_credit' && !confirm('Ask AI to fix the credit on “'+it.title+'” and publish the comp? Current credit: '+(it.creator||'Unknown')+(it.ai?.credit_to?' · Suggested: '+it.ai.credit_to:'')+' The server determines the final credit.')) return;
+      if (S.lastDecision && S.lastAction===action && Date.now()-S.lastDecision<260) { if (from) snapBack(curCard()); return; }
+      S.lastDecision=Date.now();S.lastAction=action;
       rvStop();
       S.queue.shift();
-      if (action === 'merge' && !it.dup) return;
       fly(curCard(), action === 'remove' ? 'l' : action === 'skip' ? 'd' : 'r', from, action === 'fix_credit' ? '.qc-stamp-fix:not(.qc-stamp-mg)' : action === 'merge' ? '.qc-stamp-mg' : '');
       var h = { item: it, action: action, state: 'pending', saved: false, by: S.by };
       S.hist.push(h); if (S.hist.length > 100) S.hist.shift();
@@ -3915,6 +4218,7 @@
     function rvAiTitle() {
       if (!R) return;
       var S = R, it = S.queue[0]; if (!it || it._titling) return;
+      if(!confirm('Ask AI to rename “'+it.title+'”? A new title will be applied immediately.'))return;
       var before = it.title;
       it._titling = 'fix';
       paintTitle(it);
@@ -4063,8 +4367,9 @@
     }
     function rvKey(e) {
       if (!R || !$('qc-rv')) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       var t = e.target, k = e.key;
+      if ((k===' ' || k==='Enter') && t.closest('button, a, input')) { e.stopPropagation(); if(e.repeat)e.preventDefault(); return; }
       if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'checkbox'))) return;
       e.stopPropagation();
       var act = null;
@@ -4095,11 +4400,12 @@
       if (!R || (e.pointerType === 'mouse' && e.button !== 0)) return;
       var o = R.drag; if (o && o.on && o.id !== e.pointerId && o.card.isConnected) return;
       R.drag = null;
-      var card = e.target.closest('.qc-card.qc-cur'); if (!card || e.target.closest('.qc-tr-bar, .qc-fix')) return;
+      var card = e.target.closest('.qc-card.qc-cur'); if (!card || e.target.closest('.qc-tr-bar, .qc-fix, button, a, input, select, textarea')) return;
       R.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, on: false, card: card, pts: [[e.clientX, performance.now()]] };
     }
     function rvMove(e) {
       var d = R && R.drag; if (!d || e.pointerId !== d.id) return;
+      if (!d.on && String(window.getSelection()).length) { R.drag=null; return; }
       var dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.on) {
         if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 14) R.drag = null; return; }

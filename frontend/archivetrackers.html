@@ -4,72 +4,105 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — archive trackers</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <link rel="stylesheet" href="/css/staff.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
 </head>
-<body>
+<body class="wv-staff">
 <div id="view">
   <style>
-    .at-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
-    .at-head h1 { margin:0; font-size:clamp(26px,4vw,34px); font-weight:800; letter-spacing:-.03em; }
-    .at-head p { margin:4px 0 0; color:var(--text-2); font-size:14px; max-width:620px; line-height:1.5; }
-    .at-wrap { display:grid; grid-template-columns:minmax(240px, 320px) minmax(0, 1fr); gap:18px; align-items:start; }
-    @media (max-width: 900px) { .at-wrap { grid-template-columns:minmax(0, 1fr); } }
-    .at-card { background:var(--surface); border-radius:var(--r-lg); padding:16px; }
-    .at-card + .at-card { margin-top:14px; }
-    .at-h { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3); margin:0 0 10px; display:flex; align-items:center; gap:8px; }
-    .at-h .sp { margin-left:auto; }
-    .at-list { display:grid; gap:6px; }
-    .at-tr { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px; cursor:pointer; background:transparent; border:0; color:var(--text); text-align:left; width:100%; font:inherit; }
-    .at-tr:hover { background:var(--surface-2); }
-    .at-tr.on { background:color-mix(in srgb, var(--brand) 16%, transparent); }
-    .at-tr .m { min-width:0; flex:1; }
-    .at-tr .t { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .at-tr .s { font-size:12px; color:var(--text-3); }
-    .at-form { display:grid; gap:8px; }
-    .at-form .wv-input { padding:9px 12px; font-size:13.5px; }
+    #at-root { --at-line: 1px solid var(--hair); --at-accent: color-mix(in srgb,var(--brand) 13%,transparent); }
+    #at-root [hidden] { display:none!important; }
+    #at-root :is(input,select,textarea).wv-input { border-radius:8px; padding:8px 10px; font-size:13px; min-width:0; border:var(--at-line); }
+    #at-root .wv-pill { justify-content:center; padding:8px 12px; }
+    #at-root :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    .at-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 16px; }
+    .at-head h1 { margin:0 auto 0 0; font-size:clamp(24px,3vw,32px); font-weight:800; letter-spacing:-.035em; }
+    .at-wrap { display:grid; grid-template-columns:clamp(235px,23%,300px) minmax(0,1fr); gap:16px; align-items:start; }
+    .at-card { background:var(--surface); border:var(--at-line); border-radius:12px; padding:14px; min-width:0; }
+    .at-tools { margin-bottom:12px; max-width:680px; margin-left:auto; }
+    .at-h { margin:0; font-size:15px; font-weight:750; display:flex; align-items:center; gap:8px; }
+    .at-h span { color:var(--text-2); font-size:12px; font-weight:500; }
+    .at-list { max-height:57vh; overflow:auto; overscroll-behavior:contain; margin:6px -4px 0; }
+    .at-list h3 { margin:0; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-2); padding:12px 6px 4px; }
+    .at-tr { display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; cursor:pointer; color:var(--text); border:0; background:transparent; text-align:left; width:100%; font:inherit; }
+    .at-tr:hover, .at-ent:hover { background:var(--surface-2); }
+    .at-tr.on { background:var(--at-accent); box-shadow:inset 3px 0 var(--brand); }
+    .at-tr .m, .at-ent .m, .at-title { min-width:0; flex:1; }
+    .at-tr .t, .at-ent .t, .at-ent .a { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+    .at-tr .t, .at-ent .t { font-size:14px; font-weight:700; }
+    .at-tr .s, .at-ent .a, .at-note { font-size:12px; color:var(--text-2); line-height:1.5; }
+    .at-tr .pic, .at-ent img, .at-ent .ph, .at-cover .pic, .at-overview .pic { width:38px; height:38px; border-radius:7px; object-fit:cover; background:var(--surface-2); flex:none; }
+    .at-tr div.pic, .at-overview div.pic { display:grid; place-items:center; color:var(--brand); font-weight:800; background:var(--at-accent); }
+    .at-overview { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .at-overview .pic { width:68px; height:68px; border-radius:10px; font-size:26px; }
+    .at-title h2 { font-size:clamp(18px,2vw,24px); line-height:1.18; letter-spacing:-.03em; margin:3px 0; overflow-wrap:anywhere; }
+    .at-title .at-note { overflow-wrap:anywhere; }
+    .at-title b { color:var(--brand); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .at-form, .at-form label { display:grid; gap:8px; min-width:0; }
+    .at-form label { gap:5px; font-size:12px; color:var(--text-2); }
     .at-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .at-row .wv-input { flex:1; min-width:160px; padding:9px 12px; font-size:13.5px; }
+    .at-row .wv-input { flex:1 1 115px; }
+    #at-root [aria-expanded=true] { background:var(--at-accent); color:var(--brand); }
+    .at-inline { border-top:var(--at-line); margin-top:12px; padding-top:12px; }
     .at-people { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
-    .at-person { display:inline-flex; align-items:center; gap:6px; padding:5px 6px 5px 11px; border-radius:999px; background:var(--surface-2); font-size:12.5px; font-weight:600; }
-    .at-person .x { border:0; background:transparent; color:var(--text-3); cursor:pointer; font-size:15px; line-height:1; padding:0 4px; }
-    .at-person .x:hover { color:var(--red); }
+    .at-person { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; background:var(--surface-2); font-size:12.5px; font-weight:600; overflow-wrap:anywhere; }
+    .at-person .x { border:0; background:transparent; color:var(--text-2); cursor:pointer; font-size:16px; line-height:1; padding:3px; }
+    .at-person .x:hover, #at-root .danger { color:var(--red); }
     .at-person .own { font-size:10px; font-weight:800; letter-spacing:.06em; color:var(--brand); }
-    .at-era { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); margin:16px 2px 6px; display:flex; gap:8px; align-items:center; }
-    .at-era span { font-weight:600; letter-spacing:0; text-transform:none; }
-    .at-ent { display:flex; align-items:center; gap:10px; padding:8px; border-radius:10px; }
-    .at-ent:hover { background:var(--surface-2); }
-    .at-ent img, .at-ent .ph { width:46px; height:46px; border-radius:8px; object-fit:cover; background:var(--surface-2); flex:none; }
-    .at-ent .m { min-width:0; flex:1; }
-    .at-ent .t { font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .at-ent .a { font-size:12px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .at-ent .d { font-size:12px; color:var(--text-3); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .at-kind { font-size:9.5px; font-weight:800; letter-spacing:.06em; padding:2px 6px; border-radius:5px; background:var(--surface-2); color:var(--text-2); text-transform:uppercase; }
+    .at-catalog { margin-top:12px; }
+    .at-filters { display:grid; grid-template-columns:minmax(140px,1.7fr) minmax(105px,1fr) minmax(90px,.75fr) minmax(117px,1fr); gap:6px; margin:10px 0; }
+    .at-era { font-size:13px; font-weight:750; padding:10px 4px; cursor:pointer; border-top:var(--at-line); overflow-wrap:anywhere; }
+    .at-era span { font-weight:500; color:var(--text-2); margin-left:6px; }
+    .at-ent { display:flex; align-items:center; gap:10px; padding:7px 5px; border-radius:8px; }
+    .at-ent .d { font-size:12px; color:var(--text-2); margin-top:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+    .at-kind { font-size:10px; font-weight:750; letter-spacing:.05em; padding:2px 6px; border-radius:4px; background:var(--surface-2); color:var(--text-2); text-transform:uppercase; }
     .at-acts { display:flex; gap:4px; flex:none; }
-    .at-ib { width:32px; height:32px; border-radius:8px; border:1px solid var(--hair); background:transparent; color:var(--text); cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; }
+    .at-ib { width:32px; height:32px; border-radius:8px; border:var(--at-line); background:transparent; color:var(--text); cursor:pointer; font-size:15px; display:grid; place-items:center; }
     .at-ib:hover { background:var(--surface); border-color:var(--text-3); }
     .at-ib:disabled { opacity:.35; cursor:default; }
-    .at-ib.danger:hover { color:var(--red); }
-    .at-res { display:grid; gap:4px; margin-top:8px; max-height:320px; overflow:auto; }
-    .at-empty { font-size:13px; color:var(--text-3); padding:10px 4px; }
-    .at-msg { font-size:12.5px; color:var(--text-2); min-height:0; margin-top:6px; }
+    .at-res { display:grid; gap:4px; max-height:320px; overflow:auto; }
+    .at-empty { font-size:13px; color:var(--text-2); padding:12px 4px; }
+    .at-msg { font-size:12.5px; color:var(--text-2); margin-top:6px; }
     .at-msg:empty { display:none; }
     .at-msg.bad { color:var(--red); }
-    .at-tr .pic { width:38px; height:38px; border-radius:8px; object-fit:cover; background:var(--surface-2); flex:none; }
-    .at-cover { display:flex; gap:14px; align-items:center; margin-bottom:12px; }
-    .at-cover .pic { width:104px; height:104px; border-radius:12px; object-fit:cover; background:var(--surface-2); flex:none; display:flex; align-items:center; justify-content:center; color:var(--text-3); font-size:12px; text-align:center; }
+    .at-cover { display:flex; gap:12px; align-items:center; }
+    .at-cover .pic { width:76px; height:76px; display:grid; place-items:center; color:var(--text-2); font-size:12px; }
     .at-cover .side { display:grid; gap:8px; min-width:0; flex:1; }
     .at-cover input[type=file] { display:none; }
-    @media (max-width: 600px) { .at-ent img, .at-ent .ph { width:40px; height:40px; } .at-ib { width:30px; height:30px; } .at-cover .pic { width:84px; height:84px; } }
+    .at-dialog .wv-vp { max-height:90dvh; overflow:auto; overflow-wrap:anywhere; }
+    .at-mobile { display:none; }
+    @media (max-width:960px) {
+      .at-desktop { display:none; }
+      .at-mobile { display:block; margin:0 0 10px; }
+      .at-wrap { display:block; }
+      .at-overview .at-row { width:100%; }
+    }
+    @media (max-width:768px) {
+      #at-root :is(input,select,textarea).wv-input { font-size:16px; }
+    }
+    @media (max-width:640px) {
+      .at-card { padding:11px; }
+      .at-head h1 { width:100%; }
+      #at-root .wv-pill { padding:9px 11px; }
+      .at-filters { grid-template-columns:1fr 1fr; }
+      .at-ent { gap:7px; padding:8px 0; }
+      .at-ent img, .at-ent .ph { width:34px; height:34px; }
+      .at-ent .t { white-space:normal; overflow-wrap:anywhere; }
+      .at-ib { width:34px; height:34px; }
+      .at-cover { flex-wrap:wrap; }
+      .at-cover .side { flex-basis:200px; }
+      .at-acts:has(.at-ib) { display:grid; grid-template-columns:repeat(2,1fr); }
+    }
   </style>
   <div class="wv-empty">Loading…</div>
 </div>
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
 <script>
 var AT = { list: [], sel: null, eras: null, staff: false, access: null, searchT: null };
 var AT_TAGS = [['', 'No tag'], ['⭐', '⭐ Best'], ['🏆', '🏆 One of the best'], ['💎', '💎 Hidden gem'], ['⌛', '⌛ Older']];
@@ -97,7 +130,9 @@ function atClick(e) {
 function atMsg(id, text, bad) { var m = document.getElementById(id); if (!m) return; m.textContent = text || ''; m.className = 'at-msg' + (bad ? ' bad' : ''); }
 function atToast(t) { if (typeof wvToast === 'function') wvToast(t); }
 function atCur() { return AT.list.find(function (t) { return t.id === AT.sel; }) || null; }
-function atThumb(u, px) { px = px || 96; return /^https?:\/\//.test(String(u || '')) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=' + px + '&h=' + px + '&fit=cover&output=webp' : ''; }
+function atThumb(u, px) {
+  if (/^\/(?![\/\\])/.test(String(u || ''))) return u;
+  px = px || 96; return /^https?:\/\//.test(String(u || '')) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=' + px + '&h=' + px + '&fit=cover&output=webp' : ''; }
 
 async function atInit() {
   if (typeof isLoggedIn === 'function' && !isLoggedIn()) { navigate('/login?next=' + encodeURIComponent(location.pathname + location.search)); return; }
@@ -129,89 +164,214 @@ async function atLoadAccess() {
   atPaintAccess();
 }
 
-function atItem(t) {
-  return '<button class="at-tr' + (t.id === AT.sel ? ' on' : '') + '" data-act="pick" data-id="' + atEsc(t.id) + '">' + (t.cover ? '<img class="pic" src="' + atEsc(atThumb(t.cover, 76)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<div class="pic"></div>') + '<div class="m"><div class="t">' + atEsc(t.name) + '</div><div class="s">' + t.entries.length + ' comps and edits · ' + t.members.length + (t.members.length === 1 ? ' person' : ' people') + '</div></div></button>';
+function atArt(t, px) {
+  var url = atThumb(t.cover, px);
+  return url ? '<img class="pic" src="' + atEsc(url) + '" alt="" loading="lazy">' :
+    '<div class="pic" aria-hidden="true">' + atEsc(t.name.slice(0,1).toUpperCase()) + '</div>';
 }
-function atListHTML(list, empty) { return list.length ? list.map(atItem).join('') : (empty ? '<div class="at-empty">' + empty + '</div>' : ''); }
+function atItem(t) {
+  return `<button class="at-tr${t.id === AT.sel ? ' on' : ''}" aria-current="${t.id === AT.sel}" data-act="pick" data-id="${atEsc(t.id)}">
+    ${atArt(t,76)}<div class="m"><div class="t">${atEsc(t.name)}</div>
+    <div class="s">${t.entries.length} entries · ${t.members.length} ${t.members.length === 1 ? 'person' : 'people'}</div></div></button>`;
+}
 function atRefreshLists() {
-  var a = document.getElementById('at-list-mine'), b = document.getElementById('at-list-others');
-  if (a) a.innerHTML = atListHTML(AT.list.filter(function (t) { return t.member; }), 'no trackers yet. make one below.');
-  if (b) b.innerHTML = atListHTML(AT.list.filter(function (t) { return !t.member; }), '');
+  var target = document.getElementById('at-list');
+  if (!target) return;
+  var q = document.getElementById('at-filter').value.toLowerCase().trim();
+  var all = AT.list.filter(t => t.name.toLowerCase().includes(q));
+  var mine = all.filter(t => t.member), other = all.filter(t => !t.member);
+  target.innerHTML = (mine.length ? '<h3>Your trackers</h3>' + mine.map(atItem).join('') : '') +
+    (other.length ? '<h3>Other trackers</h3>' + other.map(atItem).join('') : '') ||
+    '<div class="at-empty">' + (q ? 'No matching trackers' : 'No trackers yet') + '</div>';
+  document.getElementById('at-switch').innerHTML = AT.list.map(t =>
+    `<option value="${atEsc(t.id)}" ${t.id === AT.sel ? 'selected' : ''}>${atEsc(t.name)} · ${t.entries.length}</option>`
+  ).join('');
+}
+function atToggle(id) {
+  var el = document.getElementById(id), btn = document.querySelector('#at-root [aria-controls="' + id + '"]');
+  el.hidden = !el.hidden;
+  btn.setAttribute('aria-expanded', String(!el.hidden));
+  if (!el.hidden) {
+    var input = el.querySelector('input:not([type=file])');
+    if (input) input.focus();
+  }
+}
+function atPanelButton(id, label, primary) {
+  return `<button class="wv-pill${primary ? ' brand' : ''}" aria-controls="${id}" aria-expanded="false" onclick="atToggle('${id}')">${label}</button>`;
 }
 function atRender() {
   if (!atHere()) return;
-  var mine = AT.list.filter(function (t) { return t.member; }), others = AT.list.filter(function (t) { return !t.member; });
-  atView(
-    '<div class="at-head"><div><h1>Archive trackers</h1><p>make your own trackers for the archive. add comps and edits from their pages or here, give them an era, a tag and a description, and bring other people on to make a joint one. they show up in the Trackers tab on the archive.</p></div></div>' +
-    '<div class="at-wrap">' +
-      '<div>' +
-        '<div class="at-card"><div class="at-h">Your trackers</div><div class="at-list" id="at-list-mine">' + atListHTML(mine, 'no trackers yet. make one below.') + '</div></div>' +
-        (others.length ? '<div class="at-card"><div class="at-h">Everyone else\'s <span class="sp" style="font-weight:600;letter-spacing:0;text-transform:none;">staff can edit these</span></div><div class="at-list" id="at-list-others">' + atListHTML(others, '') + '</div></div>' : '') +
-        '<div class="at-card"><div class="at-h">New tracker</div><div class="at-form">' +
-          '<input class="wv-input" id="at-new-name" maxlength="80" placeholder="name, like Best of the Donda era">' +
-          '<textarea class="wv-input" id="at-new-blurb" rows="2" maxlength="400" placeholder="what its about (optional)"></textarea>' +
-          '<button class="wv-pill brand" onclick="atCreate(this)">Create tracker</button><div id="at-new-msg" class="at-msg"></div></div></div>' +
-        (AT.staff ? '<div class="at-card"><div class="at-h">Access</div><div style="font-size:12.5px;color:var(--text-3);margin-bottom:8px;">everyone with the archive panel can use trackers. add other people here.</div><div id="at-access" class="at-people"><span class="at-empty">loading…</span></div>' +
-          '<div class="at-row"><input class="wv-input" id="at-access-name" placeholder="username" onkeydown="if(event.key===\'Enter\')atGrant()"><button class="wv-pill" onclick="atGrant()">Give access</button></div><div id="at-access-msg" class="at-msg"></div></div>' : '') +
-      '</div>' +
-      '<div id="at-main">' + atMainHTML() + '</div>' +
-    '</div>'
-  );
+  atView(`<div class="at-head">
+    <h1>Archive trackers</h1>
+    ${AT.staff ? atPanelButton('at-permissions','Panel access') : ''}
+    ${atPanelButton('at-new','+ New tracker',true)}
+  </div>
+  ${AT.staff ? `<section class="at-card at-tools" id="at-permissions" hidden>
+    <h2 class="at-h">Panel access</h2>
+    <p class="at-note">Archive staff already have access. Add other users here to let them create trackers.</p>
+    <div id="at-access" class="at-people"></div>
+    <div class="at-row"><input class="wv-input" id="at-access-name" aria-label="Grant panel access by username" placeholder="Username" onkeydown="if(event.key==='Enter')atGrant()"><button class="wv-pill" onclick="atGrant()">Give access</button></div>
+    <div id="at-access-msg" class="at-msg" role="status"></div>
+  </section>` : ''}
+  <section class="at-card at-tools at-form" id="at-new" hidden>
+    <h2 class="at-h">New tracker</h2>
+    <div class="at-note">Trackers appear in the Archive. You can add comps and edits here or from their release pages.</div>
+    <label>Name<input class="wv-input" id="at-new-name" maxlength="80" placeholder="Best of the Donda era"></label>
+    <label>Description (optional)<textarea class="wv-input" id="at-new-blurb" rows="2" maxlength="400"></textarea></label>
+    <div class="at-row"><button class="wv-pill brand" onclick="atCreate(this)">Create tracker</button>
+    <button class="wv-pill" onclick="atToggle('at-new')">Cancel</button></div>
+    <div id="at-new-msg" class="at-msg" role="status"></div>
+  </section>
+  <div class="at-wrap">
+    <aside class="at-card at-desktop">
+      <input type="search" class="wv-input" id="at-filter" aria-label="Find a tracker" placeholder="Find a tracker" oninput="atRefreshLists()">
+      <div class="at-list" id="at-list"></div>
+    </aside>
+    <select class="wv-input at-mobile" id="at-switch" aria-label="Switch tracker" onchange="atPick(this.value)" ${AT.list.length ? '' : 'hidden'}></select>
+    <div id="at-main">${atMainHTML()}</div>
+  </div>`);
+  atRefreshLists();
   atPaintAccess();
+  if (!atCur()) atToggle('at-new');
 }
-
+function atGroups(t) {
+  var order = new Map((AT.eras || []).map((e,i) => [e.slug, i]));
+  var groups = new Map();
+  t.entries.forEach(function (x) {
+    if (!groups.has(x.es)) groups.set(x.es, { es:x.es, era:x.era || x.es || 'Unassigned', items:[] });
+    groups.get(x.es).items.push(x);
+  });
+  var gl = Array.from(groups.values()).sort((a,b) =>
+    (order.get(a.es) ?? 9999) - (order.get(b.es) ?? 9999) || a.era.localeCompare(b.era));
+  gl.forEach(g => g.items.sort((a,b) => (a.ord || 0) - (b.ord || 0)));
+  return gl;
+}
 function atMainHTML() {
   var t = atCur();
-  if (!t) return '<div class="at-card"><div class="at-empty">pick a tracker or make a new one</div></div>';
-  var eraOrder = {};
-  (AT.eras || []).forEach(function (e, i) { eraOrder[e.slug] = i; });
-  var groups = {};
-  t.entries.forEach(function (x) { (groups[x.es] = groups[x.es] || { es: x.es, era: x.era, items: [] }).items.push(x); });
-  var gl = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return (eraOrder[a.es] != null ? eraOrder[a.es] : 9999) - (eraOrder[b.es] != null ? eraOrder[b.es] : 9999) || a.era.localeCompare(b.era); });
-  gl.forEach(function (g) { g.items.sort(function (a, b) { return (a.ord || 0) - (b.ord || 0); }); });
+  if (!t) return '<div class="at-card at-empty">Your tracker entries will appear here.</div>';
+  var gl = atGroups(t);
   var people = t.members.map(function (m) {
     var canX = t.can_edit && !m.owner && (t.is_owner || AT.staff);
-    return '<span class="at-person">' + atEsc(m.username || 'someone') + (m.owner ? ' <span class="own">OWNER</span>' : '') + (canX ? '<button class="x" title="remove" data-act="unmember" data-id="' + atEsc(m.id) + '">×</button>' : '') + '</span>';
+    return `<span class="at-person">${atEsc(m.username || 'someone')}
+      ${m.owner ? '<span class="own">OWNER</span>' : ''}
+      ${canX ? `<button class="x" aria-label="Remove ${atEsc(m.username)}" data-act="unmember" data-id="${atEsc(m.id || m.user_id)}">×</button>` : ''}
+    </span>`;
   }).join('');
-  return '<div class="at-card">' +
-      '<div class="at-h">Tracker<span class="sp"><a class="wv-pill" href="/tracker?t=' + encodeURIComponent(t.slug) + '" onclick="navigate(this.getAttribute(\'href\'));return false;">View tracker</a></span></div>' +
-      atCoverHTML(t) +
-      (t.can_edit ? '<div class="at-form"><input class="wv-input" id="at-name" maxlength="80" value="' + atEsc(t.name) + '"><textarea class="wv-input" id="at-blurb" rows="2" maxlength="400" placeholder="what its about">' + atEsc(t.blurb || '') + '</textarea>' +
-        '<div class="at-row"><button class="wv-pill brand" onclick="atSaveInfo(this)">Save</button>' + (t.is_owner || AT.staff ? '<button class="wv-pill" style="color:var(--red);margin-left:auto;" onclick="atDelete()">Delete tracker</button>' : '') + '</div><div id="at-info-msg" class="at-msg"></div></div>'
-        : '<div style="font-weight:800;font-size:18px;">' + atEsc(t.name) + '</div>') +
-    '</div>' +
-    '<div class="at-card"><div class="at-h">People</div><div class="at-people">' + people + '</div>' +
-      (t.can_edit ? '<div class="at-row"><input class="wv-input" id="at-member-name" placeholder="add someone by username" onkeydown="if(event.key===\'Enter\')atAddMember()"><button class="wv-pill" onclick="atAddMember()">Add</button></div>' : '') +
-      (t.member && !t.is_owner ? '<div class="at-row"><button class="wv-pill" style="color:var(--red);" onclick="atLeave()">Leave tracker</button></div>' : '') +
-      '<div id="at-member-msg" class="at-msg"></div>' +
-    '</div>' +
-    (t.can_edit ? '<div class="at-card"><div class="at-h">Add comps and edits</div><div class="at-row"><input class="wv-input" id="at-search" placeholder="search the archive, or paste a comp link" oninput="atSearch()" onkeydown="if(event.key===\'Enter\')atSearch(true)"></div><div id="at-res" class="at-res"></div></div>' : '') +
-    '<div class="at-card"><div class="at-h">On this tracker<span class="sp" style="font-weight:600;letter-spacing:0;text-transform:none;">' + t.entries.length + '</span></div>' +
-      (gl.length ? gl.map(function (g) {
-        return '<div class="at-era">' + atEsc(g.era || g.es) + ' <span>' + g.items.length + '</span></div>' + g.items.map(function (x, i) { return atEntryHTML(t, g, x, i); }).join('');
-      }).join('') : '<div class="at-empty">nothing on it yet. add comps above or from a comp page.</div>') +
-    '</div>';
+  return `<section class="at-card">
+    <div class="at-overview">
+      ${atArt(t,140)}
+      <div class="at-title">
+        <b>${t.is_owner ? 'Owner' : t.can_edit ? 'Editor' : 'View only'}</b>
+        <h2>${atEsc(t.name)}</h2>
+        <div class="at-note">${t.entries.length} entries · ${gl.length} ${gl.length === 1 ? 'era' : 'eras'}</div>
+      </div>
+      <div class="at-row">
+        ${t.can_edit ? atPanelButton('at-info','Edit details') : ''}
+        ${atPanelButton('at-collab','People · ' + t.members.length)}
+        <a class="wv-pill" href="/tracker?t=${encodeURIComponent(t.slug)}" onclick="navigate(this.getAttribute('href'));return false;">View tracker</a>
+      </div>
+    </div>
+    ${!t.can_edit && t.blurb ? `<p class="at-note">${atEsc(t.blurb)}</p>` : ''}
+    ${t.can_edit ? `<div id="at-info" class="at-inline at-form" hidden>
+      ${atCoverHTML(t)}
+      <label>Name<input class="wv-input" id="at-name" maxlength="80" value="${atEsc(t.name)}"></label>
+      <label>Description<textarea class="wv-input" id="at-blurb" rows="2" maxlength="400">${atEsc(t.blurb || '')}</textarea></label>
+      <div class="at-row"><button class="wv-pill brand" onclick="atSaveInfo(this)">Save details</button>
+        ${t.is_owner || AT.staff ? '<button class="wv-pill danger" style="margin-left:auto" onclick="atDelete()">Delete tracker</button>' : ''}
+      </div><div id="at-info-msg" class="at-msg" role="status"></div>
+    </div>` : ''}
+    <div id="at-collab" class="at-inline" hidden>
+      <div class="at-people">${people}</div>
+      <div class="at-row">
+        ${t.can_edit ? `<input class="wv-input" id="at-member-name" placeholder="Username" aria-label="Collaborator username" onkeydown="if(event.key==='Enter')atAddMember()"><button class="wv-pill" onclick="atAddMember()">Add collaborator</button>` : ''}
+        ${t.member && !t.is_owner ? '<button class="wv-pill danger" onclick="atLeave()">Leave tracker</button>' : ''}
+      </div>
+      <div id="at-member-msg" class="at-msg" role="status"></div>
+    </div>
+  </section>
+  <section class="at-card at-catalog">
+    <div class="at-row"><h2 class="at-h" style="margin-right:auto">Entries <span id="at-count" aria-live="polite">${t.entries.length}</span></h2>
+      <button class="wv-pill" id="at-clear" onclick="atClear()" hidden>Clear filters</button>
+      ${t.can_edit ? atPanelButton('at-add','+ Add releases',true) : ''}
+    </div>
+    ${t.can_edit ? `<div id="at-add" class="at-inline" hidden>
+      <input type="search" class="wv-input" id="at-search" aria-label="Search the archive or paste a release link" placeholder="Search the archive or paste a release link" oninput="atSearch()" onkeydown="if(event.key==='Enter')atSearch(true)">
+      <div id="at-res" class="at-res" aria-live="polite"></div>
+    </div>` : ''}
+    <div class="at-filters" ${t.entries.length ? '' : 'hidden'}>
+      <input type="search" class="wv-input" id="at-query" placeholder="Find an entry" aria-label="Filter titles, creators and descriptions" oninput="atFilterEntries()">
+      <select class="wv-input" id="at-era" aria-label="Filter by era" onchange="atFilterEntries()">
+        <option value="">All eras</option>${gl.map(g => `<option value="${atEsc(g.es)}">${atEsc(g.era)} (${g.items.length})</option>`).join('')}
+      </select>
+      <select class="wv-input" id="at-kind" aria-label="Filter by type" onchange="atFilterEntries()">
+        <option value="">All types</option><option value="comp">Comps</option><option value="edit">Edits</option><option value="missing">Missing</option>
+      </select>
+      <select class="wv-input" id="at-tag" aria-label="Filter by tag" onchange="atFilterEntries()">
+        <option value="">All tags</option>${AT_TAGS.map(g => `<option value="${g[0] || 'none'}">${atEsc(g[1])}</option>`).join('')}
+      </select>
+    </div>
+    <div class="at-note" id="at-filter-note" hidden>Clear entry filters to reorder within an era.</div>
+    <div id="at-no-results" class="at-empty" hidden>No entries match these filters.</div>
+    ${gl.length ? gl.map(g => `<details class="at-group" data-era="${atEsc(g.es)}" open>
+      <summary class="at-era">${atEsc(g.era)}<span>${g.items.length}</span></summary>
+      ${g.items.map((x,i) => atEntryHTML(t,g,x,i)).join('')}
+    </details>`).join('') : '<div class="at-empty">No entries yet.</div>'}
+  </section>`;
+}
+function atClear() {
+  document.querySelectorAll('.at-filters .wv-input').forEach(el => el.value = '');
+  atFilterEntries();
+}
+function atFilterEntries() {
+  var t = atCur();
+  if (!t) return;
+  var q = document.getElementById('at-query').value.trim().toLowerCase();
+  var era = document.getElementById('at-era').value;
+  var kind = document.getElementById('at-kind').value;
+  var tag = document.getElementById('at-tag').value;
+  var count = 0, partial = false;
+  document.querySelectorAll('#at-main .at-group').forEach(function (group) {
+    var rows = group.querySelectorAll('.at-ent');
+    var n = 0;
+    rows.forEach(function (row) {
+      row.hidden = !!((kind && (kind === 'missing' ? row.dataset.missing !== 'true' : row.dataset.kind !== kind)) ||
+        (tag && row.dataset.tag !== tag) || (q && !row.querySelector('.m').textContent.toLowerCase().includes(q)));
+      if (!row.hidden) n++;
+    });
+    group.hidden = !n || !!(era && group.dataset.era !== era);
+    if (group.hidden) return;
+    if (q || era || kind || tag) group.open = true;
+    var reduced = n !== rows.length;
+    group.querySelector('.at-era span').textContent = reduced ? n + ' of ' + rows.length : n;
+    if (reduced) partial = true;
+    group.querySelectorAll('[data-act=move]').forEach(b => b.disabled = reduced || b.hasAttribute('data-edge'));
+    count += n;
+  });
+  document.getElementById('at-count').textContent = count === t.entries.length ? count : count + ' of ' + t.entries.length;
+  document.getElementById('at-no-results').hidden = !!count || !t.entries.length;
+  document.getElementById('at-clear').hidden = !(era || q || kind || tag);
+  document.getElementById('at-filter-note').hidden = !partial || !t.can_edit;
 }
 
 function atCoverHTML(t) {
   var pic = t.cover ? '<img class="pic" src="' + atEsc(atThumb(t.cover, 208)) + '" alt="">' : '<div class="pic">no cover yet</div>';
   if (!t.can_edit) return t.cover ? '<div class="at-cover">' + pic + '</div>' : '';
   return '<div class="at-cover">' + pic + '<div class="side">' +
-      '<div class="at-row"><label class="wv-pill brand" style="cursor:pointer;">' + (t.cover ? 'Change cover' : 'Upload cover') + '<input type="file" id="at-cover-file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="atCoverUpload(this)"></label>' +
+      '<div class="at-row"><label class="wv-pill brand" style="cursor:pointer;" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.querySelector(\'input\').click()}">' + (t.cover ? 'Change cover' : 'Upload cover') + '<input type="file" id="at-cover-file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="atCoverUpload(this)"></label>' +
         (t.cover ? '<button class="wv-pill" onclick="atCoverRemove(this)">Remove</button>' : '') + '</div>' +
-      '<div class="at-row"><input class="wv-input" id="at-cover-url" placeholder="or paste an image link" onkeydown="if(event.key===\'Enter\')atCoverLink()"><button class="wv-pill" onclick="atCoverLink()">Use link</button></div>' +
+      '<div class="at-row"><input class="wv-input" id="at-cover-url" aria-label="Cover image URL" placeholder="or paste an image link" onkeydown="if(event.key===\'Enter\')atCoverLink()"><button class="wv-pill" onclick="atCoverLink()">Use link</button></div>' +
       '<div id="at-cover-msg" class="at-msg"></div>' +
     '</div></div>';
 }
 
 function atEntryHTML(t, g, x, i) {
   var img = x.cover_url ? '<img src="' + atEsc(atThumb(x.cover_url)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<div class="ph"></div>';
-  return '<div class="at-ent">' + img +
-    '<div class="m"><div class="t">' + (x.tag ? x.tag + ' ' : '') + '<a href="/album?id=' + encodeURIComponent(x.album_id) + '" onclick="navigate(this.getAttribute(\'href\'));return false;" style="color:inherit;text-decoration:none;">' + atEsc(x.missing ? 'removed from the site' : x.title) + '</a> ' + (x.kind ? '<span class="at-kind">' + x.kind + '</span>' : '') + '</div>' +
+  return '<div class="at-ent" data-kind="' + atEsc(x.kind || '') + '" data-tag="' + atEsc(x.tag || 'none') + '" data-missing="' + !!x.missing + '">' + img +
+    '<div class="m"><div class="t">' + (x.tag ? atEsc(x.tag) + ' ' : '') + '<a href="/album?id=' + encodeURIComponent(x.album_id) + '" onclick="navigate(this.getAttribute(\'href\'));return false;" style="color:inherit;text-decoration:none;">' + atEsc(x.missing ? 'removed from the site' : x.title) + '</a> ' + (x.kind ? '<span class="at-kind">' + atEsc(x.kind) + '</span>' : '') + '</div>' +
       '<div class="a">' + atEsc(x.creator || '') + '</div>' + (x.d ? '<div class="d">' + atEsc(x.d) + '</div>' : '') + '</div>' +
     (t.can_edit ? '<div class="at-acts">' +
-      '<button class="at-ib" title="move up" ' + (i === 0 ? 'disabled' : '') + ' data-act="move" data-dir="-1" data-es="' + atEsc(g.es) + '" data-id="' + atEsc(x.album_id) + '">↑</button>' +
-      '<button class="at-ib" title="move down" ' + (i === g.items.length - 1 ? 'disabled' : '') + ' data-act="move" data-dir="1" data-es="' + atEsc(g.es) + '" data-id="' + atEsc(x.album_id) + '">↓</button>' +
+      '<button class="at-ib" title="move up" ' + (i === 0 ? 'disabled data-edge' : '') + ' data-act="move" data-dir="-1" data-es="' + atEsc(g.es) + '" data-id="' + atEsc(x.album_id) + '">↑</button>' +
+      '<button class="at-ib" title="move down" ' + (i === g.items.length - 1 ? 'disabled data-edge' : '') + ' data-act="move" data-dir="1" data-es="' + atEsc(g.es) + '" data-id="' + atEsc(x.album_id) + '">↓</button>' +
       '<button class="at-ib" title="edit" data-act="edit" data-id="' + atEsc(x.album_id) + '">✎</button>' +
       '<button class="at-ib danger" title="remove" data-act="remove" data-id="' + atEsc(x.album_id) + '">×</button></div>' : '') +
   '</div>';
@@ -225,18 +385,59 @@ function atPaintAccess() {
   }).join('') : '<span class="at-empty">nobody extra yet</span>';
 }
 
-function atReplace(tr) {
+function atReplace(tr, savedDetails) {
   if (!tr) return;
   var i = AT.list.findIndex(function (x) { return x.id === tr.id; });
   if (i >= 0) AT.list[i] = tr; else AT.list.unshift(tr);
-  var main = document.getElementById('at-main'); if (main) main.innerHTML = atMainHTML();
+  if (tr.id === AT.sel) atRefreshMain(savedDetails);
   atRefreshLists();
 }
 
-window.atPick = function (id) {
-  AT.sel = id;
+// Keep drafts, filters and the open era while a single entry changes.
+function atRefreshMain(savedDetails) {
+  var main = document.getElementById('at-main');
+  if (!main || !atHere()) return;
+  var values = new Map();
+  var focus = document.activeElement;
+  var panels = Array.from(main.querySelectorAll('[aria-expanded=true]'), el => el.getAttribute('aria-controls'));
+  var closed = new Set(Array.from(main.querySelectorAll('.at-group:not([open])'), el => el.dataset.era));
+  main.querySelectorAll('.at-filters .wv-input, #at-search, #at-name, #at-blurb').forEach(el => {
+    if (!savedDetails || (el.id !== 'at-name' && el.id !== 'at-blurb')) values.set(el.id, el.value);
+  });
+  main.innerHTML = atMainHTML();
+  values.forEach(function (value,id) {
+    var el = document.getElementById(id);
+    if (el) el.value = value;
+  });
+  panels.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    main.querySelector('[aria-controls="' + id + '"]').setAttribute('aria-expanded','true');
+  });
+  atFilterEntries();
+  main.querySelectorAll('.at-group').forEach(el => {
+    if (closed.has(el.dataset.era)) el.open = false;
+  });
+  if (panels.includes('at-add') && values.get('at-search')) atSearch(true);
+  if (focus && focus.dataset.act) {
+    var next = Array.from(main.querySelectorAll('[data-act]')).find(el =>
+      el.dataset.act === focus.dataset.act && el.dataset.id === focus.dataset.id && el.dataset.dir === focus.dataset.dir);
+    if (next && !next.disabled) next.focus({preventScroll:true});
+  }
+}
+
+function atKeepSelection(id) {
+  // Staff samples must reload through the isolated fixture entry point.
   try { history.replaceState(history.state, '', '/archivetrackers?t=' + encodeURIComponent(id)); } catch (_) {}
-  atRender();
+}
+window.atPick = function (id) {
+  if (id === AT.sel || !AT.list.some(t => t.id === id)) return;
+  AT.sel = id;
+  atKeepSelection(id);
+  var main = document.getElementById('at-main');
+  if (main) main.innerHTML = atMainHTML();
+  atRefreshLists();
 };
 
 window.atCreate = async function (btn) {
@@ -245,7 +446,7 @@ window.atCreate = async function (btn) {
   btn.disabled = true;
   try {
     var d = await api('/trackers/archive', { method: 'POST', body: JSON.stringify({ name: name, blurb: blurb }) });
-    AT.list.unshift(d.tracker); AT.sel = d.tracker.id; atRender(); atToast('made ' + d.tracker.name);
+    AT.list.unshift(d.tracker); AT.sel = d.tracker.id; atKeepSelection(AT.sel); atRender(); atToast('made ' + d.tracker.name);
   } catch (e) { atMsg('at-new-msg', e.message || 'couldnt make it', true); btn.disabled = false; }
 };
 
@@ -254,7 +455,7 @@ window.atSaveInfo = async function (btn) {
   btn.disabled = true;
   try {
     var d = await api('/trackers/archive/' + t.id, { method: 'PATCH', body: JSON.stringify({ name: document.getElementById('at-name').value, blurb: document.getElementById('at-blurb').value }) });
-    atReplace(d.tracker); atRender(); atToast('saved');
+    atReplace(d.tracker, true); atToast('saved');
   } catch (e) { atMsg('at-info-msg', e.message || 'couldnt save', true); btn.disabled = false; }
 };
 
@@ -343,10 +544,11 @@ window.atMove = async function (es, albumId, dir) {
   if (i < 0 || j < 0 || j >= items.length) return;
   var ids = items.map(function (x) { return x.album_id; });
   var tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
-  ids.forEach(function (id, k) { var e = t.entries.find(function (x) { return x.album_id === id; }); if (e) e.ord = k + 1; });
-  var main = document.getElementById('at-main'); if (main) main.innerHTML = atMainHTML();
+  if (AT.moving) return;
+  AT.moving = true;
   try { var d = await api('/trackers/archive/' + t.id + '/order', { method: 'POST', body: JSON.stringify({ es: es, album_ids: ids }) }); atReplace(d.tracker); }
-  catch (e) { atToast(e.message || 'couldnt move it'); atLoad(t.id); }
+  catch (e) { atToast(e.message || 'Could not move this entry'); }
+  finally { AT.moving = false; }
 };
 
 window.atRemove = async function (albumId) {
@@ -371,6 +573,7 @@ async function atRunSearch() {
   var q = inp.value.trim();
   var t = atCur(); if (!t) return;
   if (q.length < 2) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="at-empty">Searching…</div>';
   var idm = q.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
   var items = [];
   try {
@@ -381,8 +584,8 @@ async function atRunSearch() {
       var d = await api('/archive?limit=12&q=' + encodeURIComponent(q));
       items = (d && d.items) || [];
     }
-  } catch (e) { box.innerHTML = '<div class="at-empty">' + atEsc(e.message || 'couldnt search') + '</div>'; return; }
-  if (inp.value.trim() !== q) return;
+  } catch (e) { if (!box.isConnected || inp.value.trim() !== q) return; box.innerHTML = '<div class="at-empty">' + atEsc(e.message || 'couldnt search') + '</div>'; return; }
+  if (!box.isConnected || inp.value.trim() !== q || t !== atCur()) return;
   var on = {}; t.entries.forEach(function (x) { on[x.album_id] = 1; });
   box.innerHTML = items.length ? items.map(function (a) {
     var creator = a.archive_artist_name || (a.artists && a.artists.display_name) || '';
@@ -410,11 +613,14 @@ async function atPopup(t, album, cur) {
   var pick = cur ? cur.es : guess;
   var known = !pick || eras.some(function (e) { return e.slug === pick; });
   var wrap = document.createElement('div');
-  wrap.className = 'wv-vp-wrap';
+  wrap.className = 'wv-vp-wrap at-dialog';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-labelledby', 'atp-title');
   wrap.innerHTML = '<div class="wv-vp" style="max-width:480px;text-align:left;">' +
     '<button class="wv-vp-x" aria-label="close">×</button>' +
-    '<div class="wv-vp-title">' + (cur ? 'Edit on ' : 'Add to ') + atEsc(t.name) + '</div>' +
-    '<div class="wv-vp-body" style="margin-bottom:6px;">' + atEsc(album.title || '') + (album.kind ? ' · ' + album.kind : '') + '</div>' +
+    '<div class="wv-vp-title" id="atp-title">' + (cur ? 'Edit on ' : 'Add to ') + atEsc(t.name) + '</div>' +
+    '<div class="wv-vp-body" style="margin-bottom:6px;">' + atEsc(album.title || '') + (album.kind ? ' · ' + atEsc(album.kind) : '') + '</div>' +
     '<div class="wv-ed-grid">' +
       '<label>Era<select class="wv-input" id="atp-era"><option value="">Pick an era</option>' + eras.map(function (e) { return '<option value="' + atEsc(e.slug) + '"' + (e.slug === pick ? ' selected' : '') + '>' + atEsc(e.name) + '</option>'; }).join('') +
         '<option value="__other"' + (!known ? ' selected' : '') + '>Other…</option></select></label>' +
@@ -426,7 +632,18 @@ async function atPopup(t, album, cur) {
     '<div class="wv-vp-actions" style="margin-top:14px;justify-content:flex-end;"><button class="wv-pill" id="atp-cancel">Cancel</button><button class="wv-pill brand" id="atp-save">' + (cur ? 'Save' : 'Add') + '</button></div>' +
   '</div>';
   document.body.appendChild(wrap);
-  var close = function () { wrap.remove(); };
+  var trigger = document.activeElement;
+  var close = function () { wrap.remove(); if (trigger && trigger.isConnected) trigger.focus({preventScroll:true}); };
+  wrap.onkeydown = function(e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Tab') {
+      var fields = Array.from(wrap.querySelectorAll('button:not(:disabled), input, textarea, select')).filter(f => f.offsetWidth);
+      var first = fields[0], last = fields[fields.length - 1];
+      if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+    }
+  };
+  wrap.querySelector('#atp-era').focus();
   wrap.querySelector('.wv-vp-x').onclick = close;
   wrap.querySelector('#atp-cancel').onclick = close;
   wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
@@ -439,11 +656,15 @@ async function atPopup(t, album, cur) {
     var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
     try {
       var d = await api('/trackers/archive/' + t.id + '/entries/' + album.id, { method: 'PUT', body: JSON.stringify({ es: es, era: era, tag: wrap.querySelector('#atp-tag').value, d: wrap.querySelector('#atp-desc').value }) });
-      close(); atReplace(d.tracker); atToast(cur ? 'saved' : 'added'); if (document.getElementById('at-res')) atRunSearch();
+      close(); atReplace(d.tracker); atToast(cur ? 'saved' : 'added');
     } catch (e) { atMsg('atp-msg', e.message || 'couldnt save it', true); btn.disabled = false; btn.textContent = cur ? 'Save' : 'Add'; }
   };
 }
 
+if (window._pageCleanup) window._pageCleanup.push(function () {
+  clearTimeout(AT.searchT);
+  document.querySelectorAll('.at-dialog').forEach(el => el.remove());
+});
 if (typeof initPlayer === 'function') initPlayer();
 atInit();
 </script>

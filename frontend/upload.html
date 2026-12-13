@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — upload</title>
-  <link rel="stylesheet" href="/css/style.css?v=625bc55ba5a2">
-  <script src="/js/status-card.js?v=625bc55ba5a2"></script>
-  <script src="/js/down.js?v=625bc55ba5a2"></script>
+  <link rel="stylesheet" href="/css/style.css?v=c6a23bba7acf">
+  <script src="/js/status-card.js?v=c6a23bba7acf"></script>
+  <script src="/js/down.js?v=c6a23bba7acf"></script>
   <style>
     .up-wrap { max-width: 1120px; margin: 0 auto; }
     .up-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -109,6 +109,17 @@
     .up-inp-ic svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
     .up-inp-ic .wv-input { padding-left: 38px; }
 
+    .up-source { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .up-source .up-label, .up-source .up-src { margin:0; }
+    .up-source .up-src span { padding:4px 8px; font-size:11.5px; }
+    .up-source .up-src span.active { color:var(--brand); background:var(--brand-bg); }
+    #up-link-help { color:var(--text-2); }
+    #up-link-help.error { color:var(--red); }
+    #up-root .up-project .up-cover-wrap, #up-root .up-project #up-title-field, #up-root .up-project #up-description-field, #up-root .up-project .up-stats { display:none; }
+    .up-project .up-details, .up-project .up-row2 { grid-template-columns:minmax(0,1fr); }
+    .up-project .up-row2 .up-field { margin-bottom:0; }
+    #up-import-progress:empty { display:none; }
+    #import-status { overflow-wrap:anywhere; }
     .up-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
     .up-sum { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 16px; overflow: hidden; position: relative; }
     .up-art { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 55%, var(--surface-2)), color-mix(in srgb, var(--pink) 40%, var(--surface-2)) 60%, color-mix(in srgb, var(--orange) 30%, var(--surface-2))); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.22); }
@@ -198,6 +209,15 @@
     }
     @media (max-width: 768px) { .up-wrap { padding: 0 16px; } }
     @media (max-width: 640px) {
+      .up-seg { display:flex; width:100%; }
+      .up-seg button { flex:1; justify-content:center; padding:9px 4px; gap:5px; font-size:12px; }
+      .up-seg button svg { flex:none; }
+      .up-source { flex-direction:column; align-items:flex-start; }
+      .up-source .up-src { gap:5px; }
+      .up-card-h .hint { font-size:11px; text-align:right; }
+      .up-side { min-width:0; }
+      .up-wrap .wv-input { min-width:0; }
+      .up-wrap .up-row2 { grid-template-columns:minmax(0,1fr); }
       .up-card { padding: 16px; border-radius: 12px; }
       .up-details { grid-template-columns: 1fr; gap: 14px; }
       .up-cover-wrap { display: flex; gap: 14px; align-items: center; }
@@ -229,8 +249,8 @@
         <div class="up-sub">post your comps and edits here</div>
       </div>
       <div class="up-seg" role="tablist" aria-label="Upload method">
-        <button type="button" role="tab" id="tab-files" class="on" aria-selected="true" onclick="upSetTab('files')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload files</button>
-        <button type="button" role="tab" id="tab-import" aria-selected="false" onclick="upSetTab('import')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Import a link</button>
+        <button type="button" role="tab" id="tab-files" class="on" aria-selected="true" onclick="upSetTab('files')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Manual upload</button>
+        <button type="button" role="tab" id="tab-import" aria-selected="false" onclick="upSetTab('import')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Import project</button>
       </div>
     </div>
 
@@ -241,10 +261,10 @@
       <div class="up-card up-import-card" style="max-width:720px;">
         <div class="up-card-h"><h2>Import from a link</h2></div>
         <div class="up-src"><span><i></i>untitled.stream</span><span><i style="background:var(--pink)"></i>Samply</span></div>
-        <div class="up-help" style="margin:-4px 0 14px;">paste a public project link...well grab every track and the cover art</div>
+        <div class="up-help" style="margin:-4px 0 14px;">Use a public project link to import all tracks and the project artwork. For one Drive file, use Manual upload.</div>
         <div class="up-field">
           <label class="up-label" for="import-url">Link</label>
-          <div class="up-inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><input id="import-url" class="wv-input" placeholder="untitled.stream/library/project/… or samply.app/p/…" autocomplete="off"></div>
+          <div class="up-inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><input id="import-url" class="wv-input" oninput="upSourceChanged(false)" placeholder="untitled.stream/library/project/… or samply.app/p/…" autocomplete="off"></div>
         </div>
         <div class="up-field">
           <label class="up-label" for="import-era-tag">Era tag</label>
@@ -253,8 +273,8 @@
           </select>
         </div>
         <button id="import-btn" class="up-btn" type="button" onclick="startImport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>Import</button>
-        <div id="import-status" role="status" aria-live="polite"></div>
-        <button id="import-stop" class="up-link" type="button" style="display:none;" onclick="stopImport()">Stop</button>
+        <div id="import-progress"><div id="import-status" role="status" aria-live="polite"></div>
+        <button id="import-stop" class="up-link" type="button" style="display:none;" onclick="stopImport()">Stop</button></div>
       </div>
     </div>
 
@@ -278,8 +298,16 @@
             <div id="upload-queue"></div>
 
             <div class="up-or">or</div>
-            <label class="up-label" for="drive-url">Google Drive link <span class="opt">(one track only)</span></label>
-            <div class="up-inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><input class="wv-input" type="url" id="drive-url" placeholder="https://drive.google.com/file/d/…" oninput="upSummary()"></div>
+            <div class="up-source">
+              <label class="up-label" for="drive-url">Audio or project link</label>
+              <div class="up-src" aria-label="Supported links">
+                <span data-provider="Drive"><i style="background:var(--green)"></i>Google Drive</span>
+                <span data-provider="Untitled"><i></i>Untitled</span>
+                <span data-provider="Samply"><i style="background:var(--pink)"></i>Samply</span>
+              </div>
+            </div>
+            <div class="up-inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><input class="wv-input" type="text" inputmode="url" id="drive-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a public link" aria-describedby="up-link-help" oninput="upSourceChanged(true)"></div>
+            <div class="up-help" id="up-link-help" role="status"></div>
           </section>
 
           <section class="up-card" aria-labelledby="up-h-details">
@@ -294,7 +322,7 @@
                 <input type="file" id="cover-input" accept="image/*" style="display:none" onchange="onCoverSelect(event)">
               </div>
               <div style="min-width:0;">
-                <div class="up-field">
+                <div class="up-field" id="up-title-field">
                   <label class="up-label" for="upload-title" id="upload-title-label">Title <span class="opt">(comp name if its more than one song, track name if its just one)</span></label>
                   <input class="wv-input" type="text" id="upload-title" placeholder="Name" maxlength="200" oninput="upSummary()">
                 </div>
@@ -318,7 +346,7 @@
                   <label class="up-label" for="upload-release-at">Release date</label>
                   <input class="wv-input" type="datetime-local" id="upload-release-at">
                 </div>
-                <div class="up-field">
+                <div class="up-field" id="up-description-field">
                   <label class="up-label" for="upload-desc">Description <span class="opt">(optional)</span></label>
                   <textarea class="wv-input" id="upload-desc" rows="2" placeholder="credits, notes, whatever…"></textarea>
                 </div>
@@ -351,7 +379,7 @@
             </div>
           </div>
           <div id="up-resume"></div>
-          <div id="upload-alert"></div>
+          <div id="upload-alert"></div><div id="up-import-progress"></div>
           <button class="up-btn" id="upload-btn" type="button" onclick="doUpload()"></button>
         </aside>
       </div>
@@ -362,10 +390,10 @@
   </div>
 </div><!-- /view -->
 
-<script src="/js/api.js?v=625bc55ba5a2"></script>
-<script src="/js/layout.js?v=625bc55ba5a2"></script>
-<script src="/js/player.js?v=625bc55ba5a2"></script>
-<script src="/js/router.js?v=625bc55ba5a2"></script>
+<script src="/js/api.js?v=c6a23bba7acf"></script>
+<script src="/js/layout.js?v=c6a23bba7acf"></script>
+<script src="/js/player.js?v=c6a23bba7acf"></script>
+<script src="/js/router.js?v=c6a23bba7acf"></script>
 <script>
   if (!isLoggedIn()) navigate('/login?next=' + encodeURIComponent(location.pathname + location.search));
   if (isLoggedIn()) initPlayer();
@@ -404,6 +432,8 @@
     document.getElementById('tab-files').setAttribute('aria-selected', String(files));
     document.getElementById('tab-import').setAttribute('aria-selected', String(!files));
     document.getElementById('up-import').style.display = files ? 'none' : '';
+    var target = files ? document.getElementById('up-import-progress') : document.querySelector('.up-import-card');
+    target.appendChild(document.getElementById('import-progress'));
     var showCompose = files && !U.done;
     document.getElementById('up-compose').style.display = showCompose ? '' : 'none';
     document.getElementById('up-success').style.display = files && U.done ? '' : 'none';
@@ -418,32 +448,78 @@
     el.textContent = msg;
   }
 
-  function _detectImportSource(url) {
-    if (/^https?:\/\/(www\.)?untitled\.stream\/library\/project\/[A-Za-z0-9_-]+\/?(\?.*)?$/.test(url)) return '/import/untitled';
-    if (/^https?:\/\/(www\.)?samply\.app\/p\/[A-Za-z0-9_-]+(\?.*)?$/.test(url)) return '/import/samply';
-    return null;
+  // Match the same public paths as the Drive, Untitled and Samply handlers.
+  // A project is a complete release. Never send its link to the single-track API.
+  function upSource(raw) {
+    var value = (raw || '').trim();
+    if (!value) return {};
+    var bad = { error:'Use a Google Drive file, Untitled project or Samply player link.' };
+    if (/[\s\\]/.test(value)) return bad;
+    var parsed;
+    try { parsed = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value); }
+    catch (_) { return bad; }
+    if (parsed.username || parsed.password || parsed.port) return bad;
+    var host = parsed.hostname.replace(/^www\./,''), path = parsed.pathname;
+    if (host === 'untitled.stream' && /^\/library\/project\/[\w-]+\/?$/.test(path))
+      return { name:'Untitled', endpoint:'/import/untitled', url:parsed.href };
+    if (host === 'samply.app' && /^\/p\/[\w-]+\/?$/.test(path))
+      return { name:'Samply', endpoint:'/import/samply', url:parsed.href };
+    if (host === 'drive.google.com' || host === 'drive.usercontent.google.com') {
+      var file = /^\/(?:file\/(?:u\/\d+\/)?)?d\/([\w-]+)(?:\/(?:view|preview|edit))?\/?$/.exec(path);
+      var id = file ? file[1] : (/^\/(?:open|uc|download)\/?$/.test(path) && parsed.searchParams.get('id'));
+      if (id && /^[\w-]+$/.test(id)) return { name:'Drive', url:'https://drive.google.com/file/d/' + id + '/view' };
+      return { error:'Choose one public Drive audio file. Folders cannot be uploaded here.' };
+    }
+    return bad;
   }
 
-  async function startImport() {
-    var input = document.getElementById('import-url');
+  function upSourceChanged(manual) {
+    if (!document.getElementById('import-btn').disabled) {
+      var status = document.getElementById('import-status');
+      status.textContent = '';
+      status.style.display = 'none';
+    }
+    if (manual) {
+      clearAlert('upload-alert');
+      upSummary();
+    }
+  }
+
+  function upManualSource() {
+    var raw = document.getElementById('drive-url').value.trim();
+    if (raw && (U.q.length || U.job && U.job.albumId))
+      return { error:'Choose one source. Clear the link to keep your files, or remove the files to use this link.' };
+    return upSource(raw);
+  }
+
+  function upManualDraft() {
+    return !!(U.running || U.q.length || U.cover || U.job ||
+      ['upload-title','upload-desc','drive-url','upload-era-tag','upload-release','upload-release-at'].some(function(id) {
+        var el = document.getElementById(id);
+        return el && el.value;
+      }));
+  }
+
+  async function startImport(manual) {
     var btn = document.getElementById('import-btn');
-    var url = (input.value || '').trim();
-    if (url && !/^https?:\/\//i.test(url)) { url = 'https://' + url; }
-    var eraTagId = document.getElementById('import-era-tag').value;
-    var endpoint = _detectImportSource(url);
-    if (!endpoint) {
-      _setImportStatus('that doesnt look like an untitled.stream or Samply link', 'var(--red)');
+    if (!btn || btn.disabled || !isLoggedIn()) return;
+    var source = manual ? upManualSource() : upSource(document.getElementById('import-url').value);
+    if (!source.endpoint) {
+      _setImportStatus('Use a public Untitled project or Samply player link.', 'var(--red)');
       return;
     }
+    var eraTagId = document.getElementById(manual ? 'upload-era-tag' : 'import-era-tag').value;
     btn.disabled = true;
-    _setImportStatus('starting import…');
+    upRenderButton();
+    _setImportStatus('Starting ' + source.name + ' import…');
     var jobId;
     try {
-      var resp = await api(endpoint, { method: 'POST', body: JSON.stringify({ url: url, era_tag_id: eraTagId || null }) });
-      jobId = resp.jobId;
+      var resp = await api(source.endpoint, { method: 'POST', body: JSON.stringify({ url: source.url, era_tag_id: eraTagId || null }) });
+      jobId = resp && resp.jobId;
+      if (!jobId) throw new Error('No import job was returned.');
     } catch (err) {
-      _setImportStatus('couldnt start the import: ' + err.message, 'var(--red)');
-      btn.disabled = false;
+      _setImportStatus('Could not start the import. ' + err.message, 'var(--red)');
+      _importRunning(null);
       return;
     }
     try { sessionStorage.setItem('wv_import_job', jobId); } catch (e) {}
@@ -456,7 +532,7 @@
 
   function _importRunning(jobId) {
     var btn = document.getElementById('import-btn');
-    if (btn) btn.disabled = !!jobId;
+    if (btn) { btn.disabled = !!jobId; upRenderButton(); }
     var stop = document.getElementById('import-stop');
     if (stop) { stop.style.display = jobId ? '' : 'none'; stop.disabled = false; stop.setAttribute('data-job', jobId || ''); }
   }
@@ -532,16 +608,39 @@
       var onPage = !!document.getElementById('import-status');
       if (evt.type === 'done') {
         _forgetImport(jobId);
-        var dest = evt.trackId ? '/track?id=' + evt.trackId : '/album?id=' + evt.albumId;
+        var failures = Array.isArray(evt.failed) ? evt.failed : [];
+        var unattempted = failures.filter(function (f) { return f.attempted === false; }).length;
+        var failed = failures.length - unattempted;
+        var incomplete = evt.partial || failures.length > 0;
+        var held = !!evt.held;
+        var dest = evt.trackId ? '/track?id=' + evt.trackId : (evt.albumId ? '/album?id=' + evt.albumId : '');
+        var title = held ? 'Held for staff review' : (incomplete ? 'Partial import' : 'Import finished');
+        var msg = incomplete ? 'Saved ' + evt.imported + ' of ' + (evt.imported + failures.length) + ' tracks.' :
+          'Imported ' + evt.imported + ' track' + (evt.imported === 1 ? '' : 's') + '.';
+        if (failed) msg += ' ' + failed + ' failed.';
+        if (unattempted) msg += ' ' + unattempted + ' unattempted.';
+        if (held) msg += ' Held for staff review.';
         if (!onPage) {
-          if (typeof wvToast === 'function') wvToast('open it', '', 6500, { title: 'import finished', action: 'Open', onClick: function () { navigate(dest); } });
+          if (typeof wvToast === 'function') {
+            var options = { title: title };
+            if (dest && !held) Object.assign(options, { action: 'Open', onClick: function () { navigate(dest); } });
+            wvToast(msg, '', 6500, options);
+          }
           return;
         }
         _importRunning(null);
-        var msg = 'imported ' + evt.imported + ' track' + (evt.imported === 1 ? '' : 's') + '.';
-        if (evt.failed && evt.failed.length) msg += ' ' + evt.failed.length + ' failed.';
-        _setImportStatus(msg + ' Redirecting…', 'var(--green)');
-        setTimeout(function () { if (document.getElementById('import-status')) navigate(dest); }, 900);
+        _setImportStatus(msg, incomplete || held ? 'var(--text)' : 'var(--green)');
+        if (held || !dest) return;
+        var status = document.getElementById('import-status');
+        var open = document.createElement('a');
+        open.className = 'up-link';
+        open.href = dest;
+        open.textContent = evt.trackId ? 'Open edit' : 'Open comp';
+        status.appendChild(open);
+        // A completed background job must never navigate away from an active draft.
+        if (!upManualDraft() && !incomplete) setTimeout(function () {
+          if (open.isConnected && !upManualDraft() && document.getElementById('up-import').style.display !== 'none') navigate(dest);
+        }, 900);
         return;
       }
       if (evt.type === 'error') {
@@ -602,13 +701,12 @@
       if (!artist) throw new Error('no artist profile found...try logging out and back in');
       var eraSel = document.getElementById('upload-era-tag');
       if (!eraSel) return;
-      eraSel.innerHTML = eraTagOptions(null);
+      eraSel.innerHTML = eraTagOptions(U.form && U.form.era);
       var impSel = document.getElementById('import-era-tag');
       var impWas = impSel.value;
       impSel.innerHTML = '<option value="">No era tag</option>' + eraTags.map(function(t){ return '<option value="'+escHtml(t.id)+'">'+escHtml(t.name)+'</option>'; }).join('');
       impSel.value = impWas;
       if (typeof window.setPageBgImage === 'function') window.setPageBgImage(artist.profile_image_url || artist.banner_url || '');
-      upRestoreForm();
       upSummary();
     } catch (err) {
       if (err && err.navAborted) return;
@@ -881,17 +979,28 @@
     var art = document.getElementById('up-art');
     if (!art) return;
     var n = U.q.length;
-    var drive = (document.getElementById('drive-url').value || '').trim();
+    var source = upManualSource(), project = !!source.endpoint, drive = source.name === 'Drive';
+    document.getElementById('up-compose').classList.toggle('up-project', project);
+    var link = document.getElementById('drive-url'), help = document.getElementById('up-link-help');
+    link.setAttribute('aria-invalid', String(!!source.error));
+    help.classList.toggle('error', !!source.error);
+    document.querySelectorAll('.up-source [data-provider]').forEach(function(el) {
+      el.classList.toggle('active', source.name === el.dataset.provider);
+    });
+    var hasDetails = U.cover || document.getElementById('upload-title').value || document.getElementById('upload-desc').value;
+    help.textContent = source.error || (project
+      ? 'Import all tracks, titles and artwork from ' + source.name + '. Only the era tag below applies.' +
+        (hasDetails ? ' Your manual details stay here. Clear the link to restore them.' : '')
+      : drive ? 'One Drive file creates an edit. Add a title below and allow anyone with the link to view it.'
+      : 'Google Drive takes one audio file. Untitled and Samply import the entire project.');
     var isComp = n > 1 || !!(U.job && U.job.albumId);
     document.getElementById('upload-release-group').style.display = isComp ? '' : 'none';
-    if (!isComp) {
-      document.getElementById('upload-release').value = '';
-      document.getElementById('upload-release-at-wrap').style.display = 'none';
-    }
+    document.getElementById('upload-release-at-wrap').style.display = isComp && document.getElementById('upload-release').value === 'upcoming' ? '' : 'none';
     var titleIn = document.getElementById('upload-title').value.trim();
     var title = titleIn || (n === 1 ? U.q[0].title : '') || (U.job && U.job.title) || '';
-    var kind = isComp ? 'Comp' : (n === 1 || drive ? 'Edit' : '');
-    art.innerHTML = (U.coverUrl ? '<img class="bg" src="' + escHtml(U.coverUrl) + '" alt=""><img class="fg" src="' + escHtml(U.coverUrl) + '" alt="">' : '<span class="ph">' + (isComp ? UP_IC.disc : UP_IC.note) + '</span>') + (kind ? '<span class="kind">' + kind + '</span>' : '');
+    if (project) title = source.name + ' project';
+    var kind = project ? 'Project' : isComp ? 'Comp' : (n === 1 || drive ? 'Edit' : '');
+    art.innerHTML = (!project && U.coverUrl ? '<img class="bg" src="' + escHtml(U.coverUrl) + '" alt=""><img class="fg" src="' + escHtml(U.coverUrl) + '" alt="">' : '<span class="ph">' + (project ? UP_IC.link : isComp ? UP_IC.disc : UP_IC.note) + '</span>') + (kind ? '<span class="kind">' + kind + '</span>' : '');
     var t = document.getElementById('up-sum-t');
     t.textContent = title || 'untitled';
     t.classList.toggle('empty', !title);
@@ -910,9 +1019,13 @@
     document.getElementById('up-st-s').textContent = upFmtBytes(size);
 
     var needTitle = n > 1 || (U.job && U.job.albumId);
-    var checks = [
+    var checks = project ? [
+      [true, source.name + ' project', ''],
+      [true, 'All tracks and project artwork', ''],
+      [!!era, 'Era tag', 'optional']
+    ] : [
       [n > 0 || !!drive, n > 1 ? n + ' songs added' : (n === 1 ? '1 song added' : (drive ? 'drive link added' : 'add audio')), ''],
-      [!!(titleIn || (!needTitle && title)), needTitle ? 'comp title' : 'title', needTitle ? '' : 'uses file name'],
+      [!!(titleIn || (!needTitle && title)), needTitle ? 'comp title' : 'title', drive ? 'required' : needTitle ? '' : 'uses file name'],
       [!!era, 'era tag', 'optional'],
       [!!U.cover, 'cover art', 'optional']
     ];
@@ -938,8 +1051,14 @@
       btn.innerHTML = UP_IC.retry + 'Resume upload · ' + left + ' left';
     } else {
       btn.disabled = false;
-      var drive = (document.getElementById('drive-url').value || '').trim();
-      btn.innerHTML = UP_IC.upload + (n > 1 ? 'Upload comp · ' + n + ' songs' : (n === 1 || drive ? 'Upload edit' : 'Upload'));
+      var source = upManualSource();
+      if (source.endpoint) {
+        btn.disabled = document.getElementById('import-btn').disabled;
+        btn.innerHTML = UP_IC.link + (btn.disabled ? 'Importing…' : 'Import ' + source.name + ' project');
+      } else {
+        btn.disabled = !!source.error;
+        btn.innerHTML = UP_IC.upload + (n > 1 ? 'Upload comp · ' + n + ' songs' : (n === 1 || source.name === 'Drive' ? 'Upload edit' : 'Upload'));
+      }
     }
     if (resume) {
       if (U.job && U.job.albumId && !U.running) {
@@ -1048,17 +1167,23 @@
   function upOnPage() { return !U._left && !!document.getElementById('up-root'); }
 
   async function doUpload() {
-    if (U.running) return;
+    if (U.running || !isLoggedIn()) return;
     clearAlert('upload-alert');
     var title = document.getElementById('upload-title').value.trim();
     var era_tag_id = document.getElementById('upload-era-tag').value;
     var description = document.getElementById('upload-desc').value.trim();
-    var drive_url = document.getElementById('drive-url').value.trim();
+    var source = upManualSource();
+    if (source.error) return showAlert('upload-alert', source.error);
+    if (source.endpoint) return startImport(true);
+    var drive_url = source.url;
+    if (drive_url && !title) {
+      document.getElementById('upload-title').focus();
+      return showAlert('upload-alert', 'Enter a title for the Drive track.');
+    }
     var relSel = document.getElementById('upload-release'), relAt = document.getElementById('upload-release-at');
     var n = U.q.length;
     var multi = n > 1 || !!(U.job && U.job.albumId);
-    if (!n && !drive_url) return showAlert('upload-alert', 'add at least one audio file or paste a drive link');
-    if (n && drive_url) return showAlert('upload-alert', 'use files or a drive link, not both');
+    if (!n && !drive_url) return showAlert('upload-alert', 'Add audio files or paste a supported public link.');
     if (multi && !title && !(U.job && U.job.albumId)) { document.getElementById('upload-title').focus(); return showAlert('upload-alert', 'you need a title if its more than one song'); }
     if (U.q.some(function (x) { return x.st !== 'done' && x.file.size > UP_MAX_BYTES; })) return showAlert('upload-alert', 'remove the files over 200 MB first');
     if (U.q.some(function (x) { return !String(x.title || '').trim(); })) return showAlert('upload-alert', 'every song needs a title');
@@ -1347,6 +1472,8 @@
   });
 
   if (isLoggedIn()) {
+    // Restore before the asynchronous era lookup so a late response cannot overwrite new typing.
+    upRestoreForm();
     renderCover();
     renderUploadQueue();
     if (U.running) upRenderProgress();
