@@ -12,11 +12,11 @@
   const dateValue = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
   const idValue = s => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s) ? s : '';
   const href = item => (item._type==='album'?'/album':'/track')+'?id='+encodeURIComponent(item.id);
-  function card(item) {
+  function card(item,priority) {
     const editor = item.archive_artist_name || item.artists?.display_name || 'Unknown editor';
     const title = item.title || 'Untitled';
     const cover = /^https?:\/\//i.test(item.cover_url) ? item.cover_url : '';
-    const image = cover ? '<img src="'+escHtml(wvImg(cover,420))+'" data-original="'+escHtml(cover)+'" alt="" loading="lazy" decoding="async">' : '';
+    const image = cover ? '<img src="'+escHtml(wvImg(cover,matchMedia("(max-width:600px)").matches?320:420))+'" data-original="'+escHtml(cover)+'" alt="" '+(priority?'loading="eager" fetchpriority="high"':'loading="lazy"')+' decoding="async">' : '';
     const label = ({upload:'Uploaded',archive:'Archived',other:'Archived',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit'})[item.source] || (item.is_archive?'Archived':'Uploaded');
     return '<article class="ds-item"><a href="'+href(item)+'"><span class="ds-sleeve">'+
       '<span class="ds-art" aria-hidden="true" style="background:'+coverGradient(title)+'">'+escHtml(Array.from(title)[0])+'</span>'+image+
@@ -61,7 +61,7 @@
     const grid = find('.ds-grid'), end = find('.ds-end'), status = find('[role=status]');
     const extra = find('.ds-advanced'), toggle = find('.ds-tune'), chips = find('.ds-chips');
     // Keep a stable shuffle for the life of this view, including Show more.
-    let seed=crypto.getRandomValues(new Uint32Array(1))[0];
+    let seed=wvCatalog.seed();
     const hasQuery=['q','source','sort','era','lengthRange','cover','from','to'].some(k=>params.has(k));
     let kind = choose(kinds,params.get('kind'),hasQuery?'all':'relevant');
     field('q').value=(params.get('q')||'').slice(0,100);
@@ -155,7 +155,7 @@
       status.textContent=offset?'Loading more…':'Finding music…';
       grid.setAttribute('aria-busy','true');
       try{
-        const d=await api('/discover/catalog?'+query);
+        const d=await wvCatalog.page(query);
         if(!root.isConnected||version!==serial)return;
         if(!Array.isArray(d.items))throw Error();
         if(!offset){
@@ -168,7 +168,7 @@
         for(const item of d.items){
           if(releases.has(item.id))continue;
           releases.set(item.id,item);
-          cards.push(card(item));
+          cards.push(card(item,!offset&&cards.length<4));
         }
         grid.insertAdjacentHTML('beforeend',cards.join(''));
         count+=d.items.length;
@@ -199,6 +199,9 @@
       status.textContent='Finding music…';
       timer=setTimeout(()=>load(query,version),delay);
     }
+    const comps=find('[data-kind="comps"]');
+    comps.addEventListener('pointerenter',wvCatalog.warmComps,{once:true});
+    comps.addEventListener('focus',wvCatalog.warmComps,{once:true});
     form.onsubmit=e=>{e.preventDefault();refresh()};
     find('.ds-shuffle').onclick=()=>{seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh()};
     function allMusic(){if(kind==='relevant')kind='all'}
@@ -227,5 +230,6 @@
       finally{btn.disabled=false}
     };
     refresh();
+    if(kind==='relevant')wvCatalog.warmComps();
   };
 })();

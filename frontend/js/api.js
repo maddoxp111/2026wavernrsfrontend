@@ -180,13 +180,13 @@ async function _apiOnce(path, options, navGen) {
   _noteApiStatus(res.status);
   // The page that made this request has been navigated away from. Reject so the
   // caller stops cleanly — hanging forever left spinners on screen for good.
-  if ((window._wvNavGen || 0) !== navGen) {
+  if (navGen !== null && (window._wvNavGen || 0) !== navGen) {
     const err = new Error('Navigated away');
     err.navAborted = true;
     throw err;
   }
   if (!res.ok) {
-    _handleAuthFailure(res, data);
+    if (navGen !== null) _handleAuthFailure(res, data);
     const err = new Error(friendlyError(data.error, res.status));
     err.status = res.status;
     err.data = data;
@@ -195,9 +195,31 @@ async function _apiOnce(path, options, navGen) {
   return data;
 }
 
+// A card tap can start the album request before the router swaps pages.
+// Keep a single, short-lived response, scoped to the same signed-in visitor.
+let _warmAlbum = null;
+function wvWarmAlbum(id) {
+  if (!/^[a-f0-9-]{36}$/i.test(id) || navigator.connection?.saveData) return;
+  const path='/albums/'+id, now=Date.now();
+  if (_warmAlbum?.path===path && _warmAlbum.until>now) return;
+  const slot={path, token:getToken(), access:_siteAccessToken(), until:now+6000};
+  _warmAlbum=slot;
+  slot.pending=_apiOnce(path,{},null).catch(()=>null);
+  setTimeout(()=>{ if(_warmAlbum===slot)_warmAlbum=null; },6100);
+}
+
 async function api(path, options = {}) {
   const navGen = window._wvNavGen || 0;
   const isGet = !options.method || String(options.method).toUpperCase() === 'GET';
+  if (isGet && _warmAlbum?.path===path && !Object.keys(options).length) {
+    const slot=_warmAlbum;
+    _warmAlbum=null;
+    if (slot.until>Date.now() && slot.token===getToken() && slot.access===_siteAccessToken()) {
+      const data=await slot.pending;
+      if (navGen!==(window._wvNavGen||0)) throw Object.assign(Error('Navigated away'),{navAborted:true});
+      if (data?.id && slot.token===getToken() && slot.access===_siteAccessToken()) return data;
+    }
+  }
   // Only reads are retried. Replaying a write because the answer was slow can
   // create the same thing twice.
   const tries = isGet ? GET_RETRIES + 1 : 1;
