@@ -17,10 +17,10 @@
     const title = item.title || 'Untitled';
     const cover = /^https?:\/\//i.test(item.cover_url) ? item.cover_url : '';
     const image = cover ? '<img src="'+escHtml(wvImg(cover,matchMedia("(max-width:600px)").matches?320:420))+'" data-original="'+escHtml(cover)+'" alt="" '+(priority?'loading="eager" fetchpriority="high"':'loading="lazy"')+' decoding="async">' : '';
-    const label = ({upload:'Uploaded',archive:'Archived',other:'Archived',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit'})[item.source] || (item.is_archive?'Archived':'Uploaded');
+    const label = item.source_label || ({upload:'Uploaded',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit'})[item.source] || (item.is_archive?'Source unknown':'Uploaded');
     return '<article class="ds-item"><a href="'+href(item)+'"><span class="ds-sleeve">'+
       '<span class="ds-art" aria-hidden="true" style="background:'+coverGradient(title)+'">'+escHtml(Array.from(title)[0])+'</span>'+image+
-      '<span class="ds-badge">'+label+'</span></span><b class="ds-title" title="'+escHtml(title)+'">'+escHtml(title)+'</b>'+
+      '<span class="ds-badge">'+escHtml(label)+'</span></span><b class="ds-title" title="'+escHtml(title)+'">'+escHtml(title)+'</b>'+
       '<span class="ds-sub" title="'+escHtml(editor)+'">'+(item.kind==='comp'?'Comp':'Edit')+' · '+escHtml(editor)+'</span></a>'+
       '<button type="button" data-ds-play="'+escHtml(item.id)+'" aria-label="Play '+escHtml(title)+'">'+svg('<path d="M7 4v16l13-8Z"/>')+'</button></article>';
   }
