@@ -51,6 +51,10 @@
         </div>
         <div class="ds-chips"></div>
         <a class="ds-yetracker" href="/tracker?t=yedits" hidden>View the full tracker ↗</a>
+        <details class="ds-unlinked" hidden>
+          <summary>Comps without a WAVERNRS link</summary>
+          <div class="ds-unlinked-list"></div>
+        </details>
         <div class="ds-summary"><span role="status"></span>
           <button type="button" class="ds-shuffle" title="Shuffle tracker and Top 150 picks">${svg('<path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.7 0 3-1.4 4-3m4-6c1-1.6 2.3-3 4-3h3m-3-3 3 3-3 3"/>')}Shuffle</button>
           <label class="ds-order"><select name="sort" aria-label="Sort releases">${options(sorts)}</select>${arrow}</label>
@@ -67,6 +71,7 @@
     let kind = choose(kinds,params.get('kind'),hasQuery?'all':'relevant');
     field('q').value=(params.get('q')||'').slice(0,100);
     field('source').value=params.get('source')==='yedits.yetracker.cc'?'yetracker':choose(sources,params.get('source'),'all');
+    if(field('source').value==='yetracker')kind='comps';
     field('sort').value=choose(sorts,params.get('sort'),'relevant');
     field('lengthRange').value=choose(lengths,params.get('lengthRange'),'');
     field('cover').value=choose(covers,params.get('cover'),'');
@@ -97,6 +102,35 @@
       toggle.setAttribute('aria-expanded',String(!extra.hidden));
       if(!extra.hidden)eras();
     };
+    const missing=find('.ds-unlinked'), list=find('.ds-unlinked-list');
+    let unlinked,loadingMissing=false;
+    function drawMissing(){
+      if(!missing.open||missing.hidden||!unlinked)return;
+      const q=field('q').value.trim().toLowerCase();
+      const shown=unlinked.filter(e=>[e.name,e.creator,e.era].some(s=>String(s||'').toLowerCase().includes(q)));
+      list.replaceChildren();
+      if(!shown.length){list.textContent=q?'No matching tracker entries.':'All tracker entries have links.';return}
+      for(const e of shown){
+        const row=document.createElement('a'), title=document.createElement('strong'), info=document.createElement('small');
+        row.href='/tracker?t=yedits&era='+encodeURIComponent(e.es);
+        title.textContent=e.name;
+        info.textContent=[e.creator,e.era].filter(Boolean).join(' · ');
+        row.append(title,info);list.append(row);
+      }
+    }
+    missing.ontoggle=async()=>{
+      if(!missing.open||missing.hidden||loadingMissing)return;
+      if(unlinked){drawMissing();return}
+      loadingMissing=true;
+      list.textContent='Checking tracker…';
+      try{
+        const result=await api('/trackers/yedits/missing?kind=comp');
+        unlinked=result.items.filter(e=>e.es&&e.name);
+        drawMissing();
+      }catch{
+        list.innerHTML='<a href="/tracker?t=yedits&kind=missing">Open the list in Trackers ↗</a>';
+      }finally{loadingMissing=false}
+    };
     const advanced=['era','lengthRange','cover','from','to'];
     const defaults={kind:'relevant',q:'',source:'all',sort:'relevant',era:'',lengthRange:'',cover:'',from:'',to:''};
     function values() {
@@ -112,6 +146,9 @@
       for(const btn of form.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind));
       const mix=kind==='relevant';
       find('.ds-yetracker').hidden=field('source').value!=='yetracker';
+      missing.hidden=field('source').value!=='yetracker'||advanced.some(k=>field(k).value);
+      if(missing.hidden)missing.open=false;
+      else drawMissing();
       find('.ds-order').hidden=mix;
       find('.ds-shuffle').hidden=!mix;
       const query=values();
