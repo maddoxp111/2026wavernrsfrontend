@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const kinds = {relevant:'Relevant',all:'All',comps:'Comps',edits:'Edits'};
-  const sources = {all:'All sources',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit',upload:'WAVERNRS uploads',archive:'All archives',other:'Other sources'};
+  const sources = {all:'All sources',yedits:'Yedits.xyz',yetracker:'yedits.yetracker.cc',discord:'Discord',reddit:'Reddit',upload:'WAVERNRS uploads',archive:'All archives',other:'Other sources'};
   const sorts = {relevant:'Recommended',newest:'Newest first',plays:'Most played',likes:'External likes',oldest:'Oldest first',title:'Title A–Z',artist:'Editor A–Z'};
   const lengths = {'':'Any length',1:'1 track',2:'2–5 tracks',6:'6–10 tracks',11:'11–20 tracks',21:'21+ tracks'};
   const covers = {'':'Any artwork',yes:'With artwork',no:'No artwork'};
@@ -50,6 +50,7 @@
           <label>From<input type="date" name="from"></label><label>Through<input type="date" name="to"></label>
         </div>
         <div class="ds-chips"></div>
+        <a class="ds-yetracker" href="/tracker?t=yedits" hidden>View the full tracker ↗</a>
         <div class="ds-summary"><span role="status"></span>
           <button type="button" class="ds-shuffle" title="Shuffle tracker and Top 150 picks">${svg('<path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.7 0 3-1.4 4-3m4-6c1-1.6 2.3-3 4-3h3m-3-3 3 3-3 3"/>')}Shuffle</button>
           <label class="ds-order"><select name="sort" aria-label="Sort releases">${options(sorts)}</select>${arrow}</label>
@@ -65,7 +66,7 @@
     const hasQuery=['q','source','sort','era','lengthRange','cover','from','to'].some(k=>params.has(k));
     let kind = choose(kinds,params.get('kind'),hasQuery?'all':'relevant');
     field('q').value=(params.get('q')||'').slice(0,100);
-    field('source').value=choose(sources,params.get('source'),'all');
+    field('source').value=params.get('source')==='yedits.yetracker.cc'?'yetracker':choose(sources,params.get('source'),'all');
     field('sort').value=choose(sorts,params.get('sort'),'relevant');
     field('lengthRange').value=choose(lengths,params.get('lengthRange'),'');
     field('cover').value=choose(covers,params.get('cover'),'');
@@ -110,6 +111,7 @@
     function selection(){
       for(const btn of form.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind));
       const mix=kind==='relevant';
+      find('.ds-yetracker').hidden=field('source').value!=='yetracker';
       find('.ds-order').hidden=mix;
       find('.ds-shuffle').hidden=!mix;
       const query=values();
@@ -205,9 +207,9 @@
     form.onsubmit=e=>{e.preventDefault();refresh()};
     find('.ds-shuffle').onclick=()=>{seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh()};
     function allMusic(){if(kind==='relevant')kind='all'}
-    form.onchange=e=>{if(e.target===field('source')&&e.target.value!=='all')allMusic();if(e.target!==field('q'))refresh()};
+    form.onchange=e=>{if(e.target===field('source')&&e.target.value!=='all'){allMusic();if(e.target.value==='yetracker')kind='comps';}if(e.target!==field('q'))refresh()};
     field('q').oninput=()=>{if(field('q').value.trim())allMusic();refresh(300)};
-    for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;if(kind==='relevant'){field('source').value='all';field('sort').value='relevant';seed=crypto.getRandomValues(new Uint32Array(1))[0]}refresh()};
+    for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;if(kind==='edits'&&field('source').value==='yetracker')field('source').value='all';if(kind==='relevant'){field('source').value='all';field('sort').value='relevant';seed=crypto.getRandomValues(new Uint32Array(1))[0]}refresh()};
     grid.addEventListener('error',e=>{
       const img=e.target;if(img.tagName!=='IMG')return;
       if(img.dataset.original&&img.src!==img.dataset.original){img.src=img.dataset.original;delete img.dataset.original}
