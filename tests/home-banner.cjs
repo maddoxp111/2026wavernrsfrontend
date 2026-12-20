@@ -1,5 +1,5 @@
 // Run with Node and Playwright. All network responses are local, including the ad.
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,7 +26,8 @@ async function check(browser, width, mode) {
       if (mode === 'blocked') return route.abort();
       const headers = {};
       let html;
-      banner({headers:{'sec-fetch-dest':'iframe','sec-fetch-site':'same-origin'}},{
+      assert.equal(url.origin,'https://ads.wavernrs.com');
+      banner({headers:{host:url.hostname,'sec-fetch-dest':'iframe','sec-fetch-site':'same-site',referer:base+'/'}},{
         setHeader:(k,v)=>headers[k]=v, end:b=>html=b
       });
       const src = 'https://bauval.org/22/'+key;
@@ -41,8 +42,15 @@ async function check(browser, width, mode) {
             ad.title='Test banner';
             ad.width=320;
             ad.height=50;
-            ad.srcdoc='<body style="margin:0;background:purple">Test</body>';
+            ad.src='about:blank';
             document.body.append(ad);
+            // Reproduce Adsterra's two-step insertion, including the delayed write.
+            setTimeout(function() {
+              const doc=ad.contentWindow.document;
+              doc.open();
+              doc.write('<body style="margin:0"><a style="display:block;width:320px;height:50px;background:purple">Test</a></body>');
+              doc.close();
+            },100);
           }
           try { parent.localStorage.getItem("test"); window.unsafe = true; } catch (_) {}
         ` + (mode === 'late' ? 'setTimeout(fill, 1000)' : 'fill()');
@@ -120,8 +128,8 @@ async function check(browser, width, mode) {
       }
     }
     const expected = {
-      gpc:'Global Privacy Control', narrow:'wider window', offline:'declined', blocked:'did not finish',
-      empty:'no banner appeared', pixel:'did not finish', late:'banner loaded', ask:'off in your privacy settings'
+      gpc:'Global Privacy Control', narrow:'wider window', offline:'declined', blocked:'could not open',
+      empty:'no banner appeared', pixel:'stayed blank', late:'banner loaded', ask:'off in your privacy settings'
     };
     if (diagnostic) assert.ok((await result.innerText()).includes(expected[mode]));
     assert.deepEqual(errors,[]);
@@ -130,12 +138,17 @@ async function check(browser, width, mode) {
   finally { await page.close(); }
 }
 (async()=>{
-  for (const headers of [{'sec-fetch-dest':'document'}, {'sec-fetch-site':'cross-site'}]) {
+  for (const headers of [
+    {host:'ads.wavernrs.com','sec-fetch-dest':'document'},
+    {host:'ads.wavernrs.com','sec-fetch-site':'cross-site'},
+    {host:'ads.wavernrs.com',referer:'https://other.example/'},
+    {host:'www.wavernrs.com','sec-fetch-dest':'iframe'}
+  ]) {
     let code;
     banner({ headers },{setHeader(){}, status(n){code=n; return this;}, end(body){assert.equal(body,undefined);}});
     assert.equal(code,204);
   }
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+  const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try {
     for (const batch of [
       [[320,'normal'],[390,'ask'],[1400,'normal']],

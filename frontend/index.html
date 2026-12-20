@@ -671,6 +671,7 @@ async function homeBanner(slot) {
   function explain(message) {
     if (report) report.textContent = message;
   }
+  if (location.origin !== 'https://www.wavernrs.com') return explain('The Home banner runs on www.wavernrs.com only.');
   if (navigator.globalPrivacyControl) return explain('Global Privacy Control is on. WAVERNRS has skipped the ad.');
   if (!matchMedia('(min-width: 320px)').matches) return explain('The banner needs a wider window.');
   var choice;
@@ -712,10 +713,13 @@ async function homeBanner(slot) {
     frame.width = 320;
     frame.height = 50;
     frame.referrerPolicy = 'origin';
-    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    frame.src = '/api/home-banner';
+    // The provider needs to populate its own child frame. Only grant that
+    // ability on the dedicated origin, never on the app's origin.
+    var bannerOrigin = 'https://ads.wavernrs.com';
+    frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    frame.src = bannerOrigin + '/api/home-banner';
     var label = document.createElement('small');
-    var observer, timeout;
+    var observer, timeout, started = false, scriptLoaded = false;
     function cleanup() {
       if (observer) observer.disconnect();
       clearTimeout(timeout);
@@ -727,7 +731,9 @@ async function homeBanner(slot) {
       slot.remove();
     }
     function onMessage(event) {
-      if (!frame.contentWindow || event.source !== frame.contentWindow) return;
+      if (event.origin !== bannerOrigin || !frame.contentWindow || event.source !== frame.contentWindow) return;
+      if (event.data === 'wv-banner-start') started = true;
+      if (event.data === 'wv-banner-script') scriptLoaded = true;
       if (event.data === 'wv-banner-error') dismiss('The ad failed to load. A blocker or a connection issue could cause this.');
       if (event.data === 'wv-banner-empty') dismiss('Adsterra responded, but no banner appeared.');
       if (event.data === 'wv-banner-ready') {
@@ -742,7 +748,9 @@ async function homeBanner(slot) {
       window.addEventListener('message', onMessage);
       explain('Checking the banner…');
       timeout = setTimeout(function() {
-        dismiss('The banner did not finish loading. It may be blocked or slow.');
+        if (!started) dismiss('Your browser could not open the WAVERNRS banner space.');
+        else if (!scriptLoaded) dismiss('The Adsterra request did not finish.');
+        else dismiss('Adsterra loaded, but the banner stayed blank.');
       }, 8000);
       slot.appendChild(frame);
     }

@@ -2,10 +2,13 @@
 // account, player and router, including when someone opens this URL directly.
 module.exports = function (req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
-  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox");
+  res.setHeader('Content-Security-Policy', "frame-ancestors https://www.wavernrs.com; sandbox allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox");
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   const dest = req.headers['sec-fetch-dest'];
   const site = req.headers['sec-fetch-site'];
-  if ((dest && dest !== 'iframe') || (site && site !== 'same-origin')) {
+  if (req.headers.host !== 'ads.wavernrs.com' || (dest && dest !== 'iframe') ||
+      (site && site !== 'same-site') ||
+      (req.headers.referer && req.headers.referer !== 'https://www.wavernrs.com/')) {
     return res.status(204).end();
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -13,8 +16,25 @@ module.exports = function (req, res) {
 <html lang="en"><head><meta charset="utf-8"><title>WAVERNRS banner</title>
 <style>body{margin:0;overflow:hidden}iframe{border:0}</style></head><body>
 <script>
-  // Ignore pixels, empty frames and failed images. A frame's contents may
-  // be cross-origin, so only inspect its element and load event here.
+  function notify(message) {
+    parent.postMessage('wv-banner-' + message, 'https://www.wavernrs.com');
+  }
+  notify('start');
+  // The provider creates about:blank and then writes the artwork into it.
+  // Only inspect a document if it belongs to this isolated banner origin.
+  function hasContent(el) {
+    if (el.srcdoc.trim() || (el.getAttribute('src') && el.src !== 'about:blank')) return loaded.has(el);
+    var body = el.contentDocument && el.contentDocument.body;
+    if (!body) return false;
+    return Array.from(body.querySelectorAll('img,iframe,video,canvas,object,a,svg,div')).some(function(item) {
+      var r = item.getBoundingClientRect();
+      if (r.width < 280 || r.height < 35 || getComputedStyle(item).visibility === 'hidden') return false;
+      if (item.tagName === 'IMG') return item.complete && item.naturalWidth > 1;
+      if (item.tagName === 'DIV' || item.tagName === 'A')
+        return getComputedStyle(item).backgroundImage !== 'none' || !!item.innerText.trim();
+      return true;
+    });
+  }
   var loaded = new WeakSet();
   var visible = false;
   function checkBanner() {
@@ -25,23 +45,25 @@ module.exports = function (req, res) {
       var style = getComputedStyle(el);
       if (style.visibility === 'hidden' || style.opacity === '0') return false;
       if (el.tagName === 'IMG') return el.complete && el.naturalWidth > 1 && el.naturalHeight > 1;
-      if (el.tagName === 'IFRAME') {
-        return loaded.has(el) && (el.srcdoc.trim() || (el.getAttribute('src') && el.src !== 'about:blank'));
-      }
+      if (el.tagName === 'IFRAME') return hasContent(el);
       return true;
     });
     if (filled !== visible) {
       visible = filled;
-      parent.postMessage(filled ? 'wv-banner-ready' : 'wv-banner-empty', '*');
+      if (filled) clearInterval(pending);
+      notify(filled ? 'ready' : 'empty');
     }
   }
+  // Mutations in the nested document don't reach the outer observer.
+  var pending = setInterval(checkBanner, 200);
+  setTimeout(function() { clearInterval(pending); }, 8000);
   // Collapse a completed empty response promptly. The Home page also has
   // a fallback deadline for requests that never complete.
   window.addEventListener('load', function() {
     setTimeout(function() {
       checkBanner();
       if (!visible && !document.querySelector('iframe,img,video,canvas,object')) {
-        parent.postMessage('wv-banner-empty','*');
+        notify('empty');
       }
     }, 2500);
   });
@@ -62,6 +84,6 @@ module.exports = function (req, res) {
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e" onerror="parent.postMessage('wv-banner-error','*')"></script>
+<script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e" onload="notify('script')" onerror="notify('error')"></script>
 </body></html>`);
 };
