@@ -1,6 +1,7 @@
 // Only approved publisher tags can be selected by the frame URL.
 const units = new Map([
   ['320', {width:320, height:50, key:'f55761bcc6d107ae448b97aa362b989e'}],
+  ['468', {width:468, height:60, key:'edaed25c5a3d22f923e9f41437a743ca'}],
   ['728', {width:728, height:90, key:'c077387374fff657b530c6b8031f7252'}]
 ]);
 

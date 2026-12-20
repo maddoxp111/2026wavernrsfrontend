@@ -15,10 +15,10 @@
     #auth-root .wv-auth-card {flex:none}
     #auth-root .hm-banner {width:92%;max-width:1300px;flex:none}
     .hm-banner small {display:flex;align-items:center;justify-content:center;gap:14px;height:22px;font-size:11px;letter-spacing:.04em}
-    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:16px;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
+    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
     .hm-strip iframe {display:block;flex:none;max-width:none;border:0}
     @media(min-width:769px){
-      .hm-banner small {margin:0 auto 6px;max-width:1340px}
+      .hm-banner small {margin:0 auto 6px;max-width:728px}
       .hm-banner small:not(:empty)::before,.hm-banner small:not(:empty)::after {content:"";height:1px;flex:1;background:var(--hair,rgba(128,128,128,.25))}
     }
     @media(max-width:319px){.hm-banner{display:none}}
@@ -127,105 +127,79 @@
       row.className = 'hm-strip';
       slot.replaceChildren(label, row);
       slot.hidden = false;
-      var started = false, failed = new Set(), cells = [], expand;
-      var heights = {728:90, 320:50};
-      function refresh() {
-        var filled = cells.some(function(c) { return c.ready; });
-        label.textContent = filled ? 'Advertisement' : '';
-        if (filled) explain('The banner loaded below.');
+      var started = false, frame, deadline, resizeTimer;
+      var heights = {728:90, 468:60, 320:50};
+      function fail(reason) {
+        explain(reason);
+        closeRow();
+        slot.remove();
       }
-      function drop(cell) {
-        clearTimeout(cell.timer);
-        cell.frame.remove();
-        cells.splice(cells.indexOf(cell), 1);
-      }
-      function fail(cell, reason) {
-        failed.add(cell.width);
-        drop(cell);
-        refresh();
-        if (!cells.length) {
-          explain(reason);
-          closeRow();
-          slot.remove();
+      function render(width) {
+        var ad = document.createElement('iframe');
+        ad.title = 'Advertisement by Adsterra';
+        ad.width = width;
+        ad.height = heights[width];
+        ad.referrerPolicy = 'origin';
+        ad.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
+        ad.src = origin + '/api/home-banner?width=' + width;
+        var reason = 'Your browser could not open the WAVERNRS banner space.';
+        function message(event) {
+          if (event.origin !== origin || !event.source || event.source !== ad.contentWindow) return;
+          switch (event.data) {
+            case 'wv-banner-start': reason = 'The Adsterra request did not finish.'; break;
+            case 'wv-banner-script': reason = 'Adsterra loaded, but the banner stayed blank.'; break;
+            case 'wv-banner-error': fail('The ad failed to load. A blocker or a connection issue could cause this.'); break;
+            case 'wv-banner-empty': fail('Adsterra responded, but no banner appeared.'); break;
+            case 'wv-banner-ready':
+              clearTimeout(deadline);
+              label.textContent = 'Advertisement';
+              explain('The banner loaded below.');
+              break;
+          }
         }
-      }
-      function message(event) {
-        if (event.origin !== origin || !event.source) return;
-        var cell = cells.find(function(c) { return event.source === c.frame.contentWindow; });
-        if (!cell) return;
-        switch (event.data) {
-          case 'wv-banner-start': cell.started = true; break;
-          case 'wv-banner-script': cell.loaded = true; break;
-          case 'wv-banner-error': fail(cell, 'The ad failed to load. A blocker or a connection issue could cause this.'); break;
-          case 'wv-banner-empty': fail(cell, 'Adsterra responded, but no banner appeared.'); break;
-          case 'wv-banner-ready':
-            clearTimeout(cell.timer);
-            cell.ready = true;
-            refresh();
-            break;
-        }
-      }
-      function add(width) {
-        var frame = document.createElement('iframe');
-        frame.title = 'Advertisement by Adsterra';
-        frame.width = width;
-        frame.height = heights[width];
-        frame.style.order = -width;
-        frame.referrerPolicy = 'origin';
-        frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
-        frame.src = origin + '/api/home-banner?width=' + width;
-        var cell = {frame:frame, width:width};
-        cells.push(cell);
-        cell.timer = setTimeout(function() {
-          if (!cell.started) fail(cell,'Your browser could not open the WAVERNRS banner space.');
-          else if (!cell.loaded) fail(cell,'The Adsterra request did not finish.');
-          else fail(cell,'Adsterra loaded, but the banner stayed blank.');
-        },8000);
-        row.appendChild(frame);
+        window.addEventListener('message', message);
+        deadline = setTimeout(function() { fail(reason); },8000);
+        frame = {width:width, remove:function() {
+          clearTimeout(deadline);
+          window.removeEventListener('message',message);
+          ad.remove();
+          label.textContent = '';
+        }};
+        row.appendChild(ad);
       }
       function fit() {
         if (!slot.isConnected || disposed) return;
-        var width = Math.max(320,Math.floor(slot.getBoundingClientRect().width));
+        // One native-size placement, centered even on phones with narrow gutters.
+        var width = Math.floor(slot.getBoundingClientRect().width);
         var mobile = matchMedia('(max-width: 768px)').matches;
-        var sizes = [[728,320], [728], [320]];
-        var wanted = mobile ? [320] : sizes.find(function(sizes) {
-          var total = sizes.reduce(function(sum, size) { return sum + size; }, 0);
-          return total + 16 * (sizes.length - 1) <= width;
-        });
-        row.style.width = width + 'px';
-        if (!started) return;
-        // Keep matching units in place when the window changes size.
-        clearTimeout(expand);
-        cells.slice().forEach(function(cell) {
-          if (!wanted.includes(cell.width)) drop(cell);
-        });
-        function fill() {
-          wanted.forEach(function(size) {
-            if (!failed.has(size) && !cells.some(function(c) { return c.width === size; })) add(size);
-          });
-          refresh();
+        var wanted = mobile ? 320 : width >= 728 ? 728 : width >= 468 ? 468 : 320;
+        row.style.width = wanted + 'px';
+        row.style.minHeight = heights[wanted] + 'px';
+        if (!started || (frame && frame.width === wanted)) return;
+        if (!frame && !resizeTimer) return render(wanted);
+        if (frame) {
+          frame.remove();
+          frame = null;
         }
-        if (!cells.length) fill();
-        else {
-          refresh();
-          if (cells.length < wanted.length) expand = setTimeout(fill,250);
-        }
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          resizeTimer = null;
+          if (slot.isConnected && !disposed) render(wanted);
+        },250);
       }
       function start() {
         if (started || !slot.isConnected || disposed) return;
         if (near) near.disconnect();
         started = true;
         explain('Checking the banner…');
-        window.addEventListener('message', message);
         fit();
       }
       function closeRow() {
-        clearTimeout(expand);
+        clearTimeout(resizeTimer);
         if (near) near.disconnect();
         if (size) size.disconnect();
         window.removeEventListener('resize',fit);
-        window.removeEventListener('message',message);
-        cells.forEach(function(c) { clearTimeout(c.timer); });
+        if (frame) frame.remove();
       }
       cleanup.push(closeRow);
       var size = window.ResizeObserver && new ResizeObserver(fit);
