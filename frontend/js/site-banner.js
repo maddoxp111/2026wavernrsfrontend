@@ -15,9 +15,8 @@
     #auth-root .wv-auth-card {flex:none}
     #auth-root .hm-banner {width:92%;max-width:1300px;flex:none}
     .hm-banner small {display:flex;align-items:center;justify-content:center;gap:14px;height:22px;font-size:11px;letter-spacing:.04em}
-    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
-    .hm-strip iframe {display:block;flex:none;width:320px;height:50px;max-width:none;border:0}
-    .hm-strip iframe:only-child {margin:auto}
+    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:16px;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
+    .hm-strip iframe {display:block;flex:none;max-width:none;border:0}
     @media(min-width:769px){
       .hm-banner small {margin:0 auto 6px;max-width:1340px}
       .hm-banner small:not(:empty)::before,.hm-banner small:not(:empty)::after {content:"";height:1px;flex:1;background:var(--hair,rgba(128,128,128,.25))}
@@ -128,11 +127,11 @@
       row.className = 'hm-strip';
       slot.replaceChildren(label, row);
       slot.hidden = false;
-      var started = false, failed = 0, cells = [], expand;
+      var started = false, failed = new Set(), cells = [], expand;
+      var heights = {728:90, 320:50};
       function refresh() {
         var filled = cells.some(function(c) { return c.ready; });
         label.textContent = filled ? 'Advertisement' : '';
-        row.style.maxWidth = (cells.length * 320 + Math.max(0,cells.length - 1) * 64) + 'px';
         if (filled) explain('The banner loaded below.');
       }
       function drop(cell) {
@@ -141,7 +140,7 @@
         cells.splice(cells.indexOf(cell), 1);
       }
       function fail(cell, reason) {
-        failed++;
+        failed.add(cell.width);
         drop(cell);
         refresh();
         if (!cells.length) {
@@ -166,15 +165,16 @@
             break;
         }
       }
-      function add() {
+      function add(width) {
         var frame = document.createElement('iframe');
         frame.title = 'Advertisement by Adsterra';
-        frame.width = 320;
-        frame.height = 50;
+        frame.width = width;
+        frame.height = heights[width];
+        frame.style.order = -width;
         frame.referrerPolicy = 'origin';
         frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
-        frame.src = origin + '/api/home-banner';
-        var cell = {frame:frame};
+        frame.src = origin + '/api/home-banner?width=' + width;
+        var cell = {frame:frame, width:width};
         cells.push(cell);
         cell.timer = setTimeout(function() {
           if (!cell.started) fail(cell,'Your browser could not open the WAVERNRS banner space.');
@@ -185,32 +185,30 @@
       }
       function fit() {
         if (!slot.isConnected || disposed) return;
-        var bounds = slot.getBoundingClientRect();
-        var width = Math.floor(bounds.width);
-        // At large widths the site's percentage padding can leave a 4th
-        // banner just outside the grid. Borrow only free space at both edges.
-        if (width >= 1240 && width < 1304) {
-          var scroller = document.getElementById('wv-content') || document.documentElement;
-          var left = scroller.getBoundingClientRect().left;
-          var spare = Math.min(bounds.left - left, left + scroller.clientWidth - bounds.right);
-          if (spare >= (1304 - width) / 2 + 12) width = 1304;
-        }
+        var width = Math.max(320,Math.floor(slot.getBoundingClientRect().width));
         var mobile = matchMedia('(max-width: 768px)').matches;
-        var count = mobile ? 1 : Math.min(4, Math.max(1, Math.floor((width + 8) / 328)));
-        row.style.width = Math.max(width,320) + 'px';
+        var sizes = [[728,320], [728], [320]];
+        var wanted = mobile ? [320] : sizes.find(function(sizes) {
+          var total = sizes.reduce(function(sum, size) { return sum + size; }, 0);
+          return total + 16 * (sizes.length - 1) <= width;
+        });
+        row.style.width = width + 'px';
         if (!started) return;
-        // Shrink immediately. Wait for a resize to settle before requesting
-        // new spaces. Leave existing frames alone and never retry a failed ad.
+        // Keep matching units in place when the window changes size.
         clearTimeout(expand);
-        while (cells.length > count) drop(cells.find(function(c) { return !c.ready; }) || cells[cells.length-1]);
+        cells.slice().forEach(function(cell) {
+          if (!wanted.includes(cell.width)) drop(cell);
+        });
         function fill() {
-          while (cells.length + failed < count) add();
+          wanted.forEach(function(size) {
+            if (!failed.has(size) && !cells.some(function(c) { return c.width === size; })) add(size);
+          });
           refresh();
         }
         if (!cells.length) fill();
         else {
           refresh();
-          if (cells.length + failed < count) expand = setTimeout(fill, 250);
+          if (cells.length < wanted.length) expand = setTimeout(fill,250);
         }
       }
       function start() {

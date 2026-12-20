@@ -1,3 +1,9 @@
+// Only approved publisher tags can be selected by the frame URL.
+const units = new Map([
+  ['320', {width:320, height:50, key:'f55761bcc6d107ae448b97aa362b989e'}],
+  ['728', {width:728, height:90, key:'c077387374fff657b530c6b8031f7252'}]
+]);
+
 // Serve the tag from a real WAVERNRS URL. Keep the provider isolated from the
 // account, player and router, including when someone opens this URL directly.
 module.exports = function (req, res) {
@@ -11,6 +17,10 @@ module.exports = function (req, res) {
       (req.headers.referer && req.headers.referer !== 'https://www.wavernrs.com/')) {
     return res.status(204).end();
   }
+  // Older pages request the original mobile unit without a size.
+  const unit = units.get(req.query?.width ?? '320');
+  if (!unit) return res.status(400).end();
+  const {width, height, key} = unit;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.end(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>WAVERNRS banner</title>
@@ -28,7 +38,7 @@ module.exports = function (req, res) {
     if (!body) return false;
     return Array.from(body.querySelectorAll('img,iframe,video,canvas,object,a,svg,div')).some(function(item) {
       var r = item.getBoundingClientRect();
-      if (r.width < 280 || r.height < 35 || getComputedStyle(item).visibility === 'hidden') return false;
+      if (r.width < ${width - 40} || r.height < ${height - 15} || getComputedStyle(item).visibility === 'hidden') return false;
       if (item.tagName === 'IMG') return item.complete && item.naturalWidth > 1;
       if (item.tagName === 'DIV' || item.tagName === 'A')
         return getComputedStyle(item).backgroundImage !== 'none' || !!item.innerText.trim();
@@ -40,7 +50,7 @@ module.exports = function (req, res) {
   function checkBanner() {
     var filled = Array.from(document.querySelectorAll('iframe,img,video,canvas,object')).some(function(el) {
       var rect = el.getBoundingClientRect();
-      if (rect.width < 300 || rect.height < 40 || rect.right < 300 || rect.bottom < 40 ||
+      if (rect.width < ${width - 20} || rect.height < ${height - 10} || rect.right < ${width - 20} || rect.bottom < ${height - 10} ||
           rect.left > 20 || rect.top > 10) return false;
       var style = getComputedStyle(el);
       if (style.visibility === 'hidden' || style.opacity === '0') return false;
@@ -77,13 +87,13 @@ module.exports = function (req, res) {
 </script>
 <script>
   atOptions = {
-    'key' : 'f55761bcc6d107ae448b97aa362b989e',
+    'key' : '${key}',
     'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
+    'height' : ${height},
+    'width' : ${width},
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e" onload="notify('script')" onerror="notify('error')"></script>
+<script data-cfasync="false" src="https://bauval.org/22/${key}" onload="notify('script')" onerror="notify('error')"></script>
 </body></html>`);
 };

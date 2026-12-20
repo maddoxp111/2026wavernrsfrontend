@@ -6,7 +6,8 @@ const path = require('node:path');
 const policy = require('../frontend/api/banner-policy.js');
 const banner = require('../frontend/api/home-banner.js');
 const base = 'https://www.wavernrs.com';
-const key = 'f55761bcc6d107ae448b97aa362b989e';
+const keys = {320:'f55761bcc6d107ae448b97aa362b989e',728:'c077387374fff657b530c6b8031f7252'};
+const heights = {320:50,728:90};
 const site = path.resolve(__dirname, '../frontend');
 
 async function check(browser, width, mode) {
@@ -27,7 +28,10 @@ async function check(browser, width, mode) {
       const headers = {};
       let html;
       assert.equal(url.origin,'https://ads.wavernrs.com');
-      banner({headers:{host:url.hostname,'sec-fetch-dest':'iframe','sec-fetch-site':'same-site',referer:base+'/'}},{
+      const size = Number(url.searchParams.get('width'));
+      const key = keys[size];
+      assert.ok(key);
+      banner({query:{width:String(size)},headers:{host:url.hostname,'sec-fetch-dest':'iframe','sec-fetch-site':'same-site',referer:base+'/'}},{
         setHeader:(k,v)=>headers[k]=v, end:b=>html=b
       });
       const src = 'https://bauval.org/22/'+key;
@@ -40,15 +44,15 @@ async function check(browser, width, mode) {
           function fill() {
             const ad = document.createElement('iframe');
             ad.title='Test banner';
-            ad.width=320;
-            ad.height=50;
+            ad.width=${size};
+            ad.height=${heights[size]};
             ad.src='about:blank';
             document.body.append(ad);
             // Reproduce Adsterra's two-step insertion, including the delayed write.
             setTimeout(function() {
               const doc=ad.contentWindow.document;
               doc.open();
-              doc.write('<body style="margin:0"><a style="display:block;width:320px;height:50px;background:purple">Test</a></body>');
+              doc.write('<body style="margin:0"><a style="display:block;width:${size}px;height:${heights[size]}px;background:purple">Test</a></body>');
               doc.close();
             },100);
           }
@@ -92,9 +96,9 @@ async function check(browser, width, mode) {
         await slot.getByText('Advertisement',{exact:true}).waitFor({timeout:4000});
         assert.equal(await slot.count(),1);
         const bounds=await slot.locator('iframe').evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()));
-        assert.ok(bounds.length>=1 && bounds.length<=4);
-        if (width===390) assert.equal(bounds.length,1);
-        assert.ok(bounds.every(b=>b.x>=-0.5 && b.right<=width+0.5 && b.width===320 && b.height===50));
+        assert.ok(bounds.length>=1 && bounds.length<=2);
+        if (width===390) assert.deepEqual(bounds.map(b=>b.width),[320]);
+        assert.ok(bounds.every(b=>b.x>=-0.5 && b.right<=width+0.5 && heights[b.width]===b.height));
         console.log('route',path,width,bounds.length);
       }
       return;
@@ -133,22 +137,21 @@ async function check(browser, width, mode) {
         }
         await ad.waitFor();
         await slot.getByText('Advertisement',{exact:true}).waitFor();
-        const rect = await ad.boundingBox();
-        assert.equal(rect.width,320);
-        assert.equal(rect.height,50);
-        assert.ok(rect.x>=-0.5 && rect.x+320<=width+0.5,JSON.stringify(rect));
-        const opts=await ad.evaluate(el=>({opts:el.ownerDocument.defaultView.atOptions, unsafe:!!el.ownerDocument.defaultView.unsafe}));
-        assert.deepEqual(opts,{opts:{key,format:'iframe',height:50,width:320,params:{}},unsafe:false});
+        const expectedSizes = width>=1200 ? [728,320] : width>=800 ? [728] : [320];
+        await page.waitForFunction(n=>window.bannerLoads===n,expectedSizes.length,{timeout:4000});
+        assert.equal(await frames.count(),expectedSizes.length);
+        for (const [i,size] of expectedSizes.entries()) {
+          const bannerFrame = frames.nth(i).contentFrame().locator('iframe[title="Test banner"]');
+          const opts = await bannerFrame.evaluate(el=>({opts:el.ownerDocument.defaultView.atOptions, unsafe:!!el.ownerDocument.defaultView.unsafe}));
+          assert.deepEqual(opts,{opts:{key:keys[size],format:'iframe',height:heights[size],width:size,params:{}},unsafe:false});
+        }
         assert.equal(await page.evaluate(()=>typeof window.atOptions),'undefined');
         await page.evaluate(()=>{renderMixed();renderBody()});
-        const count = width >= 1400 ? 4 : width >= 1100 ? 3 : width >= 800 ? 2 : 1;
-        await page.waitForFunction(n=>window.bannerLoads===n,count,{timeout:4000});
-        assert.equal(await frames.count(),count);
         const boxes = await frames.evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()));
         boxes.forEach((box,i)=>{
-          assert.equal(box.width,320);
-          assert.equal(box.height,50);
-          assert.equal(box.y,boxes[0].y);
+          assert.equal(box.width,expectedSizes[i]);
+          assert.equal(box.height,heights[box.width]);
+          assert.equal(box.y+box.height/2,boxes[0].y+boxes[0].height/2);
           assert.ok(box.x >= -0.5 && box.right <= width+0.5);
           if(i) assert.ok(boxes[i-1].right < box.x);
         });
@@ -156,8 +159,8 @@ async function check(browser, width, mode) {
           await page.setViewportSize({width:390,height:800});
           await page.waitForFunction(()=>document.querySelectorAll('.hm-strip iframe').length===1);
           await page.setViewportSize({width,height:800});
-          await page.waitForFunction(()=>document.querySelectorAll('.hm-strip iframe').length===4);
-          await page.waitForFunction(()=>window.bannerLoads===7);
+          await page.waitForFunction(()=>document.querySelectorAll('.hm-strip iframe').length===2);
+          await page.waitForFunction(()=>window.bannerLoads===3);
         }
         if(mode === 'ask') {
           await page.evaluate(()=>window.navigate('/privacy'));
@@ -194,11 +197,14 @@ async function check(browser, width, mode) {
     banner({ headers },{setHeader(){}, status(n){code=n; return this;}, end(body){assert.equal(body,undefined);}});
     assert.equal(code,204);
   }
+  let invalid;
+  banner({headers:{host:'ads.wavernrs.com'},query:{width:'999'}},{setHeader(){},status(n){invalid=n;return this;},end(){}});
+  assert.equal(invalid,400);
   const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try {
     if (process.env.ROUTES) return await Promise.all([390,1520].map(w=>check(browser,w,'routes')));
     for (const batch of [
-      [[320,'normal'],[390,'ask'],[1520,'normal'],[1152,'normal'],[920,'normal']],
+      [[320,'normal'],[390,'ask'],[1520,'normal'],[1100,'normal'],[920,'normal']],
       [[375,'gpc'],[310,'narrow'],[375,'offline'],[390,'late']],
       [[390,'blocked'],[390,'empty'],[390,'pixel']]
     ]) await Promise.all(batch.map(([width, mode])=>check(browser,width,mode)));
