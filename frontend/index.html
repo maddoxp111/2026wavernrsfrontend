@@ -240,7 +240,7 @@
     .hm-banner {margin:0 auto 26px;text-align:center;color:var(--text-2);font-size:13px;line-height:1.5}
     .hm-banner a {color:inherit;text-decoration:underline}
     .hm-banner button {margin:8px 4px 0;padding:9px 16px;border:1px solid var(--text-3);border-radius:24px;color:var(--text);background:transparent;font:inherit;cursor:pointer}
-    .hm-banner small {display:block;margin-bottom:6px;font-size:11px;letter-spacing:.04em}
+    .hm-banner small {display:block;height:22px;font-size:11px;letter-spacing:.04em}
     .hm-banner iframe {position:relative;left:50%;transform:translateX(-50%);display:block;width:320px;height:50px;border:0}
     @media(max-width:319px){.hm-banner{display:none}}
     .hm-explore a:hover,.hm-explore button:hover{color:var(--brand)}
@@ -687,33 +687,46 @@ async function homeBanner(slot) {
     frame.title = 'Advertisement by Adsterra';
     frame.width = 320;
     frame.height = 50;
-    frame.loading = 'lazy';
     frame.referrerPolicy = 'origin';
     frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}iframe{border:0}</style><body>
-      <script>
-        window.addEventListener('load', function() {
-          setTimeout(function() {
-            if (!document.querySelector('iframe,img,video,canvas,object')) parent.postMessage('wv-banner-empty','*');
-          }, 3000);
-        });
-        atOptions = {
-          'key' : 'f55761bcc6d107ae448b97aa362b989e',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      <\/script>
-      <script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e"><\/script>`;
-    function onMessage(event) {
-      if (event.source === frame.contentWindow && event.data === 'wv-banner-empty') slot.remove();
+    frame.src = '/api/home-banner';
+    var label = document.createElement('small');
+    var observer, timeout;
+    function cleanup() {
+      if (observer) observer.disconnect();
+      clearTimeout(timeout);
+      window.removeEventListener('message', onMessage);
     }
-    window.addEventListener('message', onMessage);
-    window._pageCleanup.push(function() { window.removeEventListener('message', onMessage); });
-    slot.innerHTML = '<small>Advertisement</small>';
+    function dismiss() {
+      cleanup();
+      slot.remove();
+    }
+    function onMessage(event) {
+      if (!frame.contentWindow || event.source !== frame.contentWindow) return;
+      if (event.data === 'wv-banner-empty') dismiss();
+      if (event.data === 'wv-banner-ready') {
+        clearTimeout(timeout);
+        label.textContent = 'Advertisement';
+      }
+    }
+    function requestBanner() {
+      if (observer) observer.disconnect();
+      if (!slot.isConnected) return;
+      window.addEventListener('message', onMessage);
+      timeout = setTimeout(dismiss, 8000);
+      slot.appendChild(frame);
+    }
+    // Start the timeout only near the viewport. Blockers can prevent even
+    // the wrapper from loading, so the parent owns the deadline.
+    window._pageCleanup.push(cleanup);
+    slot.replaceChildren(label);
     slot.hidden = false;
-    slot.appendChild(frame);
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(function(entries) {
+        if (entries.some(function(entry) { return entry.isIntersecting; })) requestBanner();
+      }, { rootMargin: '300px 0px' });
+      observer.observe(slot);
+    } else requestBanner();
   }
 }
 

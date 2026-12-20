@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const policy = require('../frontend/api/banner-policy.js');
+const banner = require('../frontend/api/home-banner.js');
 const base = 'https://www.wavernrs.com';
 const key = 'f55761bcc6d107ae448b97aa362b989e';
 const site = path.resolve(__dirname, '../frontend');
 
 async function check(browser, width, mode) {
   const page = await browser.newPage({ viewport:{width,height:800} });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(11000);
   const errors = [];
   const loads = () => page.evaluate(()=>window.bannerLoads);
   page.on('pageerror',e=>errors.push(e.message));
@@ -21,16 +22,33 @@ async function check(browser, width, mode) {
   if (mode === 'gpc') await page.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
   await page.context().route('**/*', async route=>{
     const url = new URL(route.request().url());
-    if (url.href === base+'/') {
-      const html = fs.readFileSync(path.join(site,'index.html'),'utf8');
+    if (url.pathname === '/api/home-banner') {
+      if (mode === 'blocked') return route.abort();
+      const headers = {};
+      let html;
+      banner({headers:{'sec-fetch-dest':'iframe','sec-fetch-site':'same-origin'}},{
+        setHeader:(k,v)=>headers[k]=v, end:b=>html=b
+      });
       const src = 'https://bauval.org/22/'+key;
       assert.ok(html.includes('data-cfasync="false" src="'+src+'"'));
-      const script = `parent.postMessage('test-load','*');` + (mode === 'blocked' ? '' : `
-        document.write('<iframe width="320" height="50" title="Test banner"></iframe>');
-        try { parent.localStorage.getItem("test"); window.unsafe = true; } catch (_) {}
-      `);
+      let script = `parent.postMessage('test-load','*');`;
+      if (mode === 'pixel') {
+        script += `document.write('<iframe width="1" height="1" srcdoc="tracking"></iframe><iframe width="320" height="50" src="about:blank"></iframe>');`;
+      } else if (mode !== 'empty') {
+        script += `
+          function fill() {
+            const ad = document.createElement('iframe');
+            ad.title='Test banner';
+            ad.width=320;
+            ad.height=50;
+            ad.srcdoc='<body style="margin:0;background:purple">Test</body>';
+            document.body.append(ad);
+          }
+          try { parent.localStorage.getItem("test"); window.unsafe = true; } catch (_) {}
+        ` + (mode === 'late' ? 'setTimeout(fill, 1000)' : 'fill()');
+      }
       const stub = 'data:application/javascript;base64,'+Buffer.from(script).toString('base64');
-      return route.fulfill({contentType:'text/html',body:html.replaceAll(src,stub)});
+      return route.fulfill({headers, body:html.replaceAll(src,stub)});
     }
     if (url.origin !== base) return route.fulfill({json:[]});
     if (url.pathname === '/api/banner-policy') {
@@ -59,14 +77,23 @@ async function check(browser, width, mode) {
         assert.equal(await loads(),0);
         await slot.getByText(mode === 'ask'?'Allow':'No thanks',{exact:true}).click();
       }
-      if (mode === 'offline' || mode === 'blocked') {
+      if (['offline','blocked','empty','pixel'].includes(mode)) {
+        if (mode !== 'offline') {
+          await page.waitForTimeout(400);
+          assert.equal(await slot.getByText('Advertisement',{exact:true}).count(),0);
+        }
         await slot.waitFor({state:'detached'});
-        assert.equal(await loads(),mode === 'offline'?0:1);
+        assert.equal(await loads(),['offline','blocked'].includes(mode)?0:1);
       } else {
         const frame = slot.locator('iframe');
         await frame.scrollIntoViewIfNeeded();
         const ad = frame.contentFrame().locator('iframe[title="Test banner"]');
+        if (mode === 'late') {
+          await page.waitForFunction(()=>window.bannerLoads===1);
+          assert.equal(await slot.getByText('Advertisement',{exact:true}).count(),0);
+        }
         await ad.waitFor();
+        await slot.getByText('Advertisement',{exact:true}).waitFor();
         const rect = await ad.boundingBox();
         assert.equal(rect.width,320);
         assert.equal(rect.height,50);
@@ -95,8 +122,17 @@ async function check(browser, width, mode) {
   finally { await page.close(); }
 }
 (async()=>{
+  for (const headers of [{'sec-fetch-dest':'document'}, {'sec-fetch-site':'cross-site'}]) {
+    let code;
+    banner({ headers },{setHeader(){}, status(n){code=n; return this;}, end(body){assert.equal(body,undefined);}});
+    assert.equal(code,204);
+  }
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try {
-    for (const [width, mode] of [[320,'normal'],[390,'ask'],[1400,'normal'],[375,'gpc'],[310,'narrow'],[375,'offline'],[390,'blocked']]) await check(browser,width,mode);
+    for (const batch of [
+      [[320,'normal'],[390,'ask'],[1400,'normal']],
+      [[375,'gpc'],[310,'narrow'],[375,'offline'],[390,'late']],
+      [[390,'blocked'],[390,'empty'],[390,'pixel']]
+    ]) await Promise.all(batch.map(([width, mode])=>check(browser,width,mode)));
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
