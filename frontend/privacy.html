@@ -24,7 +24,7 @@
 <div id="view">
 <div class="pv">
   <h1>Privacy policy</h1>
-  <div class="pv-date">last updated December 10, 2026</div>
+  <div class="pv-date">last updated December 20, 2026</div>
 
   <p>wavernrs (wavernrs.com) is a fan archive for edits and comps. This page explains what we collect, why, and the choices you have.</p>
 
@@ -37,7 +37,16 @@
   </ul>
 
   <h2>Ads and cookies</h2>
-  <p>We show ads through Google AdSense to help pay for running the site.</p>
+  <p>We use a banner on Home to help pay for WAVERNRS. <a href="https://adsterra.com/privacy-policy-managed/" target="_blank" rel="noopener">Adsterra and its partners</a> may use cookies, your IP address and browser or device information to select and measure ads.</p>
+  <p>Outside the US we ask before loading this banner. We save your choice in this browser. Global Privacy Control turns the banner off.</p>
+  <label>Home banner
+    <select id="pv-banner" style="font:inherit;color:var(--text);background:var(--bg);padding:6px;border-radius:8px">
+      <option value="">Regional default</option>
+      <option value="off">Off</option>
+      <option value="on">Allow</option>
+    </select>
+  </label>
+  <p>Google AdSense has separate advertising settings.</p>
   <ul>
     <li>Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this site and other sites on the internet.</li>
     <li>Google's use of advertising cookies lets it and its partners serve ads to you based on your visits to this site and/or other sites.</li>
@@ -73,5 +82,25 @@
 <script src="/js/layout.js?v=94475f3fb37d"></script>
 <script src="/js/player.js?v=94475f3fb37d"></script>
 <script src="/js/router.js?v=94475f3fb37d"></script>
+<script>
+(function() {
+  var setting = document.getElementById('pv-banner');
+  try {
+    if (navigator.globalPrivacyControl) {
+      setting.value = 'off';
+      setting.disabled = true;
+      return;
+    }
+    setting.value = localStorage.getItem('wv_adsterra') || '';
+    setting.onchange = function() {
+      if (setting.value) localStorage.setItem('wv_adsterra', setting.value);
+      else localStorage.removeItem('wv_adsterra');
+    };
+  } catch (_) {
+    setting.disabled = true;
+    setting.value = 'off';
+  }
+})();
+</script>
 </body>
 </html>

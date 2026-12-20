@@ -237,6 +237,12 @@
     .hm-discovery h2{margin:0;letter-spacing:-.035em;font-size:25px}
     .hm-discovery .wv-home-chips{margin:0;gap:6px}
     .hm-explore {font-size:13px;font-weight:600;color:var(--text-2);margin:13px 0 26px;gap:12px 18px}
+    .hm-banner {margin:0 auto 26px;text-align:center;color:var(--text-2);font-size:13px;line-height:1.5}
+    .hm-banner a {color:inherit;text-decoration:underline}
+    .hm-banner button {margin:8px 4px 0;padding:9px 16px;border:1px solid var(--text-3);border-radius:24px;color:var(--text);background:transparent;font:inherit;cursor:pointer}
+    .hm-banner small {display:block;margin-bottom:6px;font-size:11px;letter-spacing:.04em}
+    .hm-banner iframe {position:relative;left:50%;transform:translateX(-50%);display:block;width:320px;height:50px;border:0}
+    @media(max-width:319px){.hm-banner{display:none}}
     .hm-explore a:hover,.hm-explore button:hover{color:var(--brand)}
     .hm-explore button[hidden]{display:none}.hm-explore button{cursor:pointer;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:inherit;font:inherit}
     .hm-explore button svg{width:15px;height:15px}
@@ -634,6 +640,7 @@ function renderHome() {
   html += '<div id="hm-mixed"></div>';
   html += '<div class="hm-explore"><a href="/discover">Discover all</a><a href="/archive">Yedits archive</a><a href="/search">Search</a><button type="button" onclick="homeSurprise()">' + HM_ICON.shuffle + 'Surprise me</button><button class="hm-more" type="button" hidden onclick="moreMixed()">Show more</button></div>';
   if (!_hLoggedIn() && _hwShow()) html += welcomeHTML();
+  html += '<aside class="hm-banner" aria-label="Advertising" hidden></aside>';
   html += '<div id="hm-body"></div>';
   view.innerHTML = html;
   _hBindView(view);
@@ -643,6 +650,71 @@ function renderHome() {
   renderMixed();
   renderBody();
   fillLiveLps();
+  homeBanner(view.querySelector('.hm-banner'));
+}
+
+// Keep the provider's global options and document.write inside its own frame.
+async function homeBanner(slot) {
+  if (navigator.globalPrivacyControl || !matchMedia('(min-width: 320px)').matches) return;
+  var choice;
+  try { choice = localStorage.getItem('wv_adsterra'); } catch (_) { return; }
+  if (choice === 'off') return;
+  if (choice !== 'on') {
+    var ask = true;
+    try {
+      var response = await fetch('/api/banner-policy', {cache:'no-store', credentials:'omit'});
+      if (response.ok) ask = (await response.json()).askFirst !== false;
+    } catch (_) {}
+    if (!slot.isConnected) return;
+    if (ask) {
+      slot.innerHTML = 'Allow a banner ad to support WAVERNRS?<br>Adsterra may use cookies and device data. <a href="/privacy">Privacy</a><br>' +
+        '<button type="button" value="on">Allow</button><button type="button" value="off">No thanks</button>';
+      slot.hidden = false;
+      slot.querySelectorAll('button').forEach(function(button) {
+        button.onclick = function() {
+          try { localStorage.setItem('wv_adsterra', button.value); } catch (_) {}
+          if (button.value === 'on') show();
+          else slot.remove();
+        };
+      });
+      return;
+    }
+  }
+  show();
+
+  function show() {
+    var frame = document.createElement('iframe');
+    frame.title = 'Advertisement by Adsterra';
+    frame.width = 320;
+    frame.height = 50;
+    frame.loading = 'lazy';
+    frame.referrerPolicy = 'origin';
+    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    frame.srcdoc = `<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}iframe{border:0}</style><body>
+      <script>
+        window.addEventListener('load', function() {
+          setTimeout(function() {
+            if (!document.querySelector('iframe,img,video,canvas,object')) parent.postMessage('wv-banner-empty','*');
+          }, 3000);
+        });
+        atOptions = {
+          'key' : 'f55761bcc6d107ae448b97aa362b989e',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      <\/script>
+      <script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e"><\/script>`;
+    function onMessage(event) {
+      if (event.source === frame.contentWindow && event.data === 'wv-banner-empty') slot.remove();
+    }
+    window.addEventListener('message', onMessage);
+    window._pageCleanup.push(function() { window.removeEventListener('message', onMessage); });
+    slot.innerHTML = '<small>Advertisement</small>';
+    slot.hidden = false;
+    slot.appendChild(frame);
+  }
 }
 
 function renderBody() {
