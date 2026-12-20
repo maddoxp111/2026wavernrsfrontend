@@ -65,7 +65,10 @@ async function check(browser, width, mode) {
     return route.fulfill({json:{}});
   });
   try {
-    await page.goto(base+'/');
+    const diagnostic = mode !== 'normal';
+    await page.goto(base+'/' + (diagnostic?'?banner-check=1':''));
+    const result = page.locator('.hm-check [role="status"]');
+    assert.equal(await result.count(),diagnostic?1:0);
     const slot = page.locator('.hm-banner');
     await slot.waitFor({state:'attached'});
     if (mode === 'gpc' || width < 320) {
@@ -109,13 +112,18 @@ async function check(browser, width, mode) {
           assert.equal(await page.locator('#pv-banner').inputValue(),'on');
           assert.equal(await slot.count(),0);
           await page.selectOption('#pv-banner','off');
-          await page.evaluate(()=>window.navigate('/'));
+          await page.evaluate(()=>window.navigate('/?banner-check=1'));
           await slot.waitFor({state:'attached'});
           assert.equal(await slot.isVisible(),false);
           assert.equal(await loads(),1);
         }
       }
     }
+    const expected = {
+      gpc:'Global Privacy Control', narrow:'wider window', offline:'declined', blocked:'did not finish',
+      empty:'no banner appeared', pixel:'did not finish', late:'banner loaded', ask:'off in your privacy settings'
+    };
+    if (diagnostic) assert.ok((await result.innerText()).includes(expected[mode]));
     assert.deepEqual(errors,[]);
     console.log('PASS',width,mode,await loads());
   } catch(e) {console.error(width,mode,errors.slice(0,3),e.message); throw e;}

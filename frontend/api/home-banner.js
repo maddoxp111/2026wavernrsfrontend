@@ -62,6 +62,6 @@ module.exports = function (req, res) {
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e" onerror="parent.postMessage('wv-banner-empty','*')"></script>
+<script data-cfasync="false" src="https://bauval.org/22/f55761bcc6d107ae448b97aa362b989e" onerror="parent.postMessage('wv-banner-error','*')"></script>
 </body></html>`);
 };

@@ -237,6 +237,9 @@
     .hm-discovery h2{margin:0;letter-spacing:-.035em;font-size:25px}
     .hm-discovery .wv-home-chips{margin:0;gap:6px}
     .hm-explore {font-size:13px;font-weight:600;color:var(--text-2);margin:13px 0 26px;gap:12px 18px}
+    .hm-check {margin:12px 0 22px;padding:16px;border-radius:16px;background:rgba(154,123,255,.10);border:1px solid rgba(154,123,255,.25);font-size:14px;line-height:1.5}
+    .hm-check p {margin:5px 0;color:var(--text-2)}
+    .hm-check a {color:var(--brand);text-decoration:underline}
     .hm-banner {margin:0 auto 26px;text-align:center;color:var(--text-2);font-size:13px;line-height:1.5}
     .hm-banner a {color:inherit;text-decoration:underline}
     .hm-banner button {margin:8px 4px 0;padding:9px 16px;border:1px solid var(--text-3);border-radius:24px;color:var(--text);background:transparent;font:inherit;cursor:pointer}
@@ -655,10 +658,26 @@ function renderHome() {
 
 // Keep the provider's global options and document.write inside its own frame.
 async function homeBanner(slot) {
-  if (navigator.globalPrivacyControl || !matchMedia('(min-width: 320px)').matches) return;
+  // An opt-in, device-local explanation of the same single Home request.
+  // No extra requests, logging, automatic retries or preference changes.
+  var report;
+  if (new URLSearchParams(location.search).get('banner-check') === '1') {
+    var panel = document.createElement('section');
+    panel.className = 'hm-check';
+    panel.innerHTML = '<strong>Home banner check</strong><p role="status">Checking your settings…</p><a href="/privacy">Privacy settings</a>';
+    report = panel.querySelector('p');
+    document.querySelector('#view .wv-page-title').after(panel, slot);
+  }
+  function explain(message) {
+    if (report) report.textContent = message;
+  }
+  if (navigator.globalPrivacyControl) return explain('Global Privacy Control is on. WAVERNRS has skipped the ad.');
+  if (!matchMedia('(min-width: 320px)').matches) return explain('The banner needs a wider window.');
   var choice;
-  try { choice = localStorage.getItem('wv_adsterra'); } catch (_) { return; }
-  if (choice === 'off') return;
+  try { choice = localStorage.getItem('wv_adsterra'); } catch (_) {
+    return explain('This browser blocked access to your settings, so the ad was skipped.');
+  }
+  if (choice === 'off') return explain('The Home banner is off in your privacy settings.');
   if (choice !== 'on') {
     var ask = true;
     try {
@@ -667,6 +686,7 @@ async function homeBanner(slot) {
     } catch (_) {}
     if (!slot.isConnected) return;
     if (ask) {
+      explain('Waiting for your choice below. No ad has been requested.');
       slot.innerHTML = 'Allow a banner ad to support WAVERNRS?<br>Adsterra may use cookies and device data. <a href="/privacy">Privacy</a><br>' +
         '<button type="button" value="on">Allow</button><button type="button" value="off">No thanks</button>';
       slot.hidden = false;
@@ -674,7 +694,10 @@ async function homeBanner(slot) {
         button.onclick = function() {
           try { localStorage.setItem('wv_adsterra', button.value); } catch (_) {}
           if (button.value === 'on') show();
-          else slot.remove();
+          else {
+            explain('You declined the banner. No ad was requested.');
+            slot.remove();
+          }
         };
       });
       return;
@@ -683,6 +706,7 @@ async function homeBanner(slot) {
   show();
 
   function show() {
+    explain('Waiting for the banner space to come into view.');
     var frame = document.createElement('iframe');
     frame.title = 'Advertisement by Adsterra';
     frame.width = 320;
@@ -697,14 +721,17 @@ async function homeBanner(slot) {
       clearTimeout(timeout);
       window.removeEventListener('message', onMessage);
     }
-    function dismiss() {
+    function dismiss(message) {
+      explain(message);
       cleanup();
       slot.remove();
     }
     function onMessage(event) {
       if (!frame.contentWindow || event.source !== frame.contentWindow) return;
-      if (event.data === 'wv-banner-empty') dismiss();
+      if (event.data === 'wv-banner-error') dismiss('The ad failed to load. A blocker or a connection issue could cause this.');
+      if (event.data === 'wv-banner-empty') dismiss('Adsterra responded, but no banner appeared.');
       if (event.data === 'wv-banner-ready') {
+        explain('The banner loaded below.');
         clearTimeout(timeout);
         label.textContent = 'Advertisement';
       }
@@ -713,7 +740,10 @@ async function homeBanner(slot) {
       if (observer) observer.disconnect();
       if (!slot.isConnected) return;
       window.addEventListener('message', onMessage);
-      timeout = setTimeout(dismiss, 8000);
+      explain('Checking the banner…');
+      timeout = setTimeout(function() {
+        dismiss('The banner did not finish loading. It may be blocked or slow.');
+      }, 8000);
       slot.appendChild(frame);
     }
     // Start the timeout only near the viewport. Blockers can prevent even
