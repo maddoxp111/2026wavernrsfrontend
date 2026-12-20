@@ -2257,6 +2257,7 @@
   ensure('showplayer.js', 'wvShow');
 
   ensure('footer.js', 'wvFooter');
+  ensure('site-banner.js', 'wvSiteBanner');
   ensure('seo.js', 'wvSeo');
 })();
 

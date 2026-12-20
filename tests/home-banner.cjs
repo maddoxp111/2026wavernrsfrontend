@@ -58,7 +58,14 @@ async function check(browser, width, mode) {
       const stub = 'data:application/javascript;base64,'+Buffer.from(script).toString('base64');
       return route.fulfill({headers, body:html.replaceAll(src,stub)});
     }
-    if (url.origin !== base) return route.fulfill({json:[]});
+    if (url.origin !== base) {
+      const track = {id:'song',title:'Test edit',artists:{display_name:'Editor'},duration:120};
+      if (url.pathname==='/api/tracks/song') return route.fulfill({json:track});
+      if (url.pathname==='/api/albums/comp') return route.fulfill({json:{
+        id:'comp',title:'Test comp',artists:track.artists,album_tracks:[{position:1,tracks:track}]
+      }});
+      return route.fulfill({json:[]});
+    }
     if (url.pathname === '/api/banner-policy') {
       if (mode === 'offline') return route.abort();
       let output;
@@ -73,10 +80,30 @@ async function check(browser, width, mode) {
     return route.fulfill({json:{}});
   });
   try {
+    if (mode === 'routes') {
+      for (const path of ['/', '/discover','/album?id=comp','/track?id=song','/charts','/search','/extras','/about','/privacy','/','/login','/register','/status']) {
+        if (page.url()==='about:blank' || ['/login','/register','/status'].includes(path))
+          await page.goto(base+path);
+        else await page.evaluate(path=>window.navigate(path),path);
+        const slot=page.locator('.hm-banner');
+        await page.waitForURL(base+path);
+        await slot.waitFor({state:'visible',timeout:4000});
+        await slot.scrollIntoViewIfNeeded();
+        await slot.getByText('Advertisement',{exact:true}).waitFor({timeout:4000});
+        assert.equal(await slot.count(),1);
+        const bounds=await slot.locator('iframe').evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()));
+        assert.ok(bounds.length>=1 && bounds.length<=4);
+        if (width===390) assert.equal(bounds.length,1);
+        assert.ok(bounds.every(b=>b.x>=-0.5 && b.right<=width+0.5 && b.width===320 && b.height===50));
+        console.log('route',path,width,bounds.length);
+      }
+      return;
+    }
     const diagnostic = mode !== 'normal';
     await page.goto(base+'/' + (diagnostic?'?banner-check=1':''));
     const result = page.locator('.hm-check [role="status"]');
-    assert.equal(await result.count(),diagnostic?1:0);
+    if (diagnostic) await result.waitFor();
+    else assert.equal(await result.count(),0);
     const slot = page.locator('.hm-banner');
     await slot.waitFor({state:'attached'});
     if (mode === 'gpc' || width < 320) {
@@ -96,7 +123,8 @@ async function check(browser, width, mode) {
         await slot.waitFor({state:'detached'});
         assert.equal(await loads(),['offline','blocked'].includes(mode)?0:1);
       } else {
-        const frame = slot.locator('iframe');
+        const frames = slot.locator('iframe');
+        const frame = frames.first();
         await frame.scrollIntoViewIfNeeded();
         const ad = frame.contentFrame().locator('iframe[title="Test banner"]');
         if (mode === 'late') {
@@ -113,17 +141,35 @@ async function check(browser, width, mode) {
         assert.deepEqual(opts,{opts:{key,format:'iframe',height:50,width:320,params:{}},unsafe:false});
         assert.equal(await page.evaluate(()=>typeof window.atOptions),'undefined');
         await page.evaluate(()=>{renderMixed();renderBody()});
-        assert.equal(await loads(),1);
+        const count = width >= 1400 ? 4 : width >= 1100 ? 3 : width >= 800 ? 2 : 1;
+        await page.waitForFunction(n=>window.bannerLoads===n,count,{timeout:4000});
+        assert.equal(await frames.count(),count);
+        const boxes = await frames.evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()));
+        boxes.forEach((box,i)=>{
+          assert.equal(box.width,320);
+          assert.equal(box.height,50);
+          assert.equal(box.y,boxes[0].y);
+          assert.ok(box.x >= -0.5 && box.right <= width+0.5);
+          if(i) assert.ok(boxes[i-1].right < box.x);
+        });
+        if (width === 1520) {
+          await page.setViewportSize({width:390,height:800});
+          await page.waitForFunction(()=>document.querySelectorAll('.hm-strip iframe').length===1);
+          await page.setViewportSize({width,height:800});
+          await page.waitForFunction(()=>document.querySelectorAll('.hm-strip iframe').length===4);
+          await page.waitForFunction(()=>window.bannerLoads===7);
+        }
         if(mode === 'ask') {
           await page.evaluate(()=>window.navigate('/privacy'));
           await page.waitForSelector('#pv-banner');
           assert.equal(await page.locator('#pv-banner').inputValue(),'on');
-          assert.equal(await slot.count(),0);
+          await slot.waitFor({state:'attached'});
+          assert.equal(await slot.count(),1);
           await page.selectOption('#pv-banner','off');
           await page.evaluate(()=>window.navigate('/?banner-check=1'));
           await slot.waitFor({state:'attached'});
           assert.equal(await slot.isVisible(),false);
-          assert.equal(await loads(),1);
+          assert.equal(await frames.count(),0);
         }
       }
     }
@@ -134,7 +180,7 @@ async function check(browser, width, mode) {
     if (diagnostic) assert.ok((await result.innerText()).includes(expected[mode]));
     assert.deepEqual(errors,[]);
     console.log('PASS',width,mode,await loads());
-  } catch(e) {console.error(width,mode,errors.slice(0,3),e.message); throw e;}
+  } catch(e) {console.error(width,mode,errors.slice(0,3),e.message,await page.locator('.hm-banner').evaluateAll(list=>list.map(el=>[el.clientWidth,el.querySelectorAll('iframe').length,innerWidth]))); throw e;}
   finally { await page.close(); }
 }
 (async()=>{
@@ -150,8 +196,9 @@ async function check(browser, width, mode) {
   }
   const browser = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   try {
+    if (process.env.ROUTES) return await Promise.all([390,1520].map(w=>check(browser,w,'routes')));
     for (const batch of [
-      [[320,'normal'],[390,'ask'],[1400,'normal']],
+      [[320,'normal'],[390,'ask'],[1520,'normal'],[1152,'normal'],[920,'normal']],
       [[375,'gpc'],[310,'narrow'],[375,'offline'],[390,'late']],
       [[390,'blocked'],[390,'empty'],[390,'pixel']]
     ]) await Promise.all(batch.map(([width, mode])=>check(browser,width,mode)));

@@ -18,9 +18,9 @@
   <meta name="twitter:title" content="wavernrs: Ye comps, edits and the archive">
   <meta name="twitter:description" content="Where yeditors post their Ye comps and edits. Stream new drops, dig through a 90k+ comp archive and catch every leak as it lands.">
   <meta name="twitter:image" content="https://www.wavernrs.com/og-image.jpg">
-  <link rel="stylesheet" href="/css/style.css?v=94475f3fb37d">
-  <script src="/js/status-card.js?v=94475f3fb37d"></script>
-  <script src="/js/down.js?v=94475f3fb37d"></script>
+  <link rel="stylesheet" href="/css/style.css?v=1c6fe2f61a65">
+  <script src="/js/status-card.js?v=1c6fe2f61a65"></script>
+  <script src="/js/down.js?v=1c6fe2f61a65"></script>
   <style>
     /* ── Home: motion ───────────────────────────────────────── */
     .hm-in { animation: hmIn 220ms var(--ease) both; }
@@ -237,15 +237,6 @@
     .hm-discovery h2{margin:0;letter-spacing:-.035em;font-size:25px}
     .hm-discovery .wv-home-chips{margin:0;gap:6px}
     .hm-explore {font-size:13px;font-weight:600;color:var(--text-2);margin:13px 0 26px;gap:12px 18px}
-    .hm-check {margin:12px 0 22px;padding:16px;border-radius:16px;background:rgba(154,123,255,.10);border:1px solid rgba(154,123,255,.25);font-size:14px;line-height:1.5}
-    .hm-check p {margin:5px 0;color:var(--text-2)}
-    .hm-check a {color:var(--brand);text-decoration:underline}
-    .hm-banner {margin:0 auto 26px;text-align:center;color:var(--text-2);font-size:13px;line-height:1.5}
-    .hm-banner a {color:inherit;text-decoration:underline}
-    .hm-banner button {margin:8px 4px 0;padding:9px 16px;border:1px solid var(--text-3);border-radius:24px;color:var(--text);background:transparent;font:inherit;cursor:pointer}
-    .hm-banner small {display:block;height:22px;font-size:11px;letter-spacing:.04em}
-    .hm-banner iframe {position:relative;left:50%;transform:translateX(-50%);display:block;width:320px;height:50px;border:0}
-    @media(max-width:319px){.hm-banner{display:none}}
     .hm-explore a:hover,.hm-explore button:hover{color:var(--brand)}
     .hm-explore button[hidden]{display:none}.hm-explore button{cursor:pointer;display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:inherit;font:inherit}
     .hm-explore button svg{width:15px;height:15px}
@@ -320,12 +311,12 @@
   </div>
 </div>
 
-<script src="/js/api.js?v=94475f3fb37d"></script>
-<script src="/js/layout.js?v=94475f3fb37d"></script>
-<script src="/js/player.js?v=94475f3fb37d"></script>
-<script src="/js/router.js?v=94475f3fb37d"></script>
-<script src="/js/catalog-page.js?v=94475f3fb37d"></script>
-<script src="/js/playlists.js?v=94475f3fb37d"></script>
+<script src="/js/api.js?v=1c6fe2f61a65"></script>
+<script src="/js/layout.js?v=1c6fe2f61a65"></script>
+<script src="/js/player.js?v=1c6fe2f61a65"></script>
+<script src="/js/router.js?v=1c6fe2f61a65"></script>
+<script src="/js/catalog-page.js?v=1c6fe2f61a65"></script>
+<script src="/js/playlists.js?v=1c6fe2f61a65"></script>
 <script>
 initPlayer();
 
@@ -643,7 +634,6 @@ function renderHome() {
   html += '<div id="hm-mixed"></div>';
   html += '<div class="hm-explore"><a href="/discover">Discover all</a><a href="/archive">Yedits archive</a><a href="/search">Search</a><button type="button" onclick="homeSurprise()">' + HM_ICON.shuffle + 'Surprise me</button><button class="hm-more" type="button" hidden onclick="moreMixed()">Show more</button></div>';
   if (!_hLoggedIn() && _hwShow()) html += welcomeHTML();
-  html += '<aside class="hm-banner" aria-label="Advertising" hidden></aside>';
   html += '<div id="hm-body"></div>';
   view.innerHTML = html;
   _hBindView(view);
@@ -653,119 +643,6 @@ function renderHome() {
   renderMixed();
   renderBody();
   fillLiveLps();
-  homeBanner(view.querySelector('.hm-banner'));
-}
-
-// Keep the provider's global options and document.write inside its own frame.
-async function homeBanner(slot) {
-  // An opt-in, device-local explanation of the same single Home request.
-  // No extra requests, logging, automatic retries or preference changes.
-  var report;
-  if (new URLSearchParams(location.search).get('banner-check') === '1') {
-    var panel = document.createElement('section');
-    panel.className = 'hm-check';
-    panel.innerHTML = '<strong>Home banner check</strong><p role="status">Checking your settings…</p><a href="/privacy">Privacy settings</a>';
-    report = panel.querySelector('p');
-    document.querySelector('#view .wv-page-title').after(panel, slot);
-  }
-  function explain(message) {
-    if (report) report.textContent = message;
-  }
-  if (location.origin !== 'https://www.wavernrs.com') return explain('The Home banner runs on www.wavernrs.com only.');
-  if (navigator.globalPrivacyControl) return explain('Global Privacy Control is on. WAVERNRS has skipped the ad.');
-  if (!matchMedia('(min-width: 320px)').matches) return explain('The banner needs a wider window.');
-  var choice;
-  try { choice = localStorage.getItem('wv_adsterra'); } catch (_) {
-    return explain('This browser blocked access to your settings, so the ad was skipped.');
-  }
-  if (choice === 'off') return explain('The Home banner is off in your privacy settings.');
-  if (choice !== 'on') {
-    var ask = true;
-    try {
-      var response = await fetch('/api/banner-policy', {cache:'no-store', credentials:'omit'});
-      if (response.ok) ask = (await response.json()).askFirst !== false;
-    } catch (_) {}
-    if (!slot.isConnected) return;
-    if (ask) {
-      explain('Waiting for your choice below. No ad has been requested.');
-      slot.innerHTML = 'Allow a banner ad to support WAVERNRS?<br>Adsterra may use cookies and device data. <a href="/privacy">Privacy</a><br>' +
-        '<button type="button" value="on">Allow</button><button type="button" value="off">No thanks</button>';
-      slot.hidden = false;
-      slot.querySelectorAll('button').forEach(function(button) {
-        button.onclick = function() {
-          try { localStorage.setItem('wv_adsterra', button.value); } catch (_) {}
-          if (button.value === 'on') show();
-          else {
-            explain('You declined the banner. No ad was requested.');
-            slot.remove();
-          }
-        };
-      });
-      return;
-    }
-  }
-  show();
-
-  function show() {
-    explain('Waiting for the banner space to come into view.');
-    var frame = document.createElement('iframe');
-    frame.title = 'Advertisement by Adsterra';
-    frame.width = 320;
-    frame.height = 50;
-    frame.referrerPolicy = 'origin';
-    // The provider needs to populate its own child frame. Only grant that
-    // ability on the dedicated origin, never on the app's origin.
-    var bannerOrigin = 'https://ads.wavernrs.com';
-    frame.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    frame.src = bannerOrigin + '/api/home-banner';
-    var label = document.createElement('small');
-    var observer, timeout, started = false, scriptLoaded = false;
-    function cleanup() {
-      if (observer) observer.disconnect();
-      clearTimeout(timeout);
-      window.removeEventListener('message', onMessage);
-    }
-    function dismiss(message) {
-      explain(message);
-      cleanup();
-      slot.remove();
-    }
-    function onMessage(event) {
-      if (event.origin !== bannerOrigin || !frame.contentWindow || event.source !== frame.contentWindow) return;
-      if (event.data === 'wv-banner-start') started = true;
-      if (event.data === 'wv-banner-script') scriptLoaded = true;
-      if (event.data === 'wv-banner-error') dismiss('The ad failed to load. A blocker or a connection issue could cause this.');
-      if (event.data === 'wv-banner-empty') dismiss('Adsterra responded, but no banner appeared.');
-      if (event.data === 'wv-banner-ready') {
-        explain('The banner loaded below.');
-        clearTimeout(timeout);
-        label.textContent = 'Advertisement';
-      }
-    }
-    function requestBanner() {
-      if (observer) observer.disconnect();
-      if (!slot.isConnected) return;
-      window.addEventListener('message', onMessage);
-      explain('Checking the banner…');
-      timeout = setTimeout(function() {
-        if (!started) dismiss('Your browser could not open the WAVERNRS banner space.');
-        else if (!scriptLoaded) dismiss('The Adsterra request did not finish.');
-        else dismiss('Adsterra loaded, but the banner stayed blank.');
-      }, 8000);
-      slot.appendChild(frame);
-    }
-    // Start the timeout only near the viewport. Blockers can prevent even
-    // the wrapper from loading, so the parent owns the deadline.
-    window._pageCleanup.push(cleanup);
-    slot.replaceChildren(label);
-    slot.hidden = false;
-    if ('IntersectionObserver' in window) {
-      observer = new IntersectionObserver(function(entries) {
-        if (entries.some(function(entry) { return entry.isIntersecting; })) requestBanner();
-      }, { rootMargin: '300px 0px' });
-      observer.observe(slot);
-    } else requestBanner();
-  }
 }
 
 function renderBody() {

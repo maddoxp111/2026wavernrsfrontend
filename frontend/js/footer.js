@@ -69,10 +69,11 @@
       el.innerHTML = html();
       el.addEventListener('click', onClick);
     }
-    if (view.parentNode !== content) {
+    var last = content.querySelector(':scope > .hm-banner') || view;
+    if (last.parentNode !== content) {
       if (el.parentNode !== content || content.lastElementChild !== el) content.appendChild(el);
-    } else if (view.nextElementSibling !== el) {
-      view.parentNode.insertBefore(el, view.nextSibling);
+    } else if (last.nextElementSibling !== el) {
+      content.insertBefore(el, last.nextSibling);
     }
     return true;
   }
