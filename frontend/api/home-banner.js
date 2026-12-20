@@ -1,6 +1,8 @@
 // Only approved publisher tags can be selected by the frame URL.
 const units = new Map([
-  ['320', {width:320, height:50, key:'f55761bcc6d107ae448b97aa362b989e'}],
+  ['slot-1', {width:320, height:50, key:'e82dc5cb17596c1529663c270bd7e85e'}],
+  ['slot-2', {width:320, height:50, key:'f5f7d96911112119ddd557490656fc02'}],
+  ['slot-3', {width:320, height:50, key:'f55761bcc6d107ae448b97aa362b989e'}],
   ['468', {width:468, height:60, key:'edaed25c5a3d22f923e9f41437a743ca'}],
   ['728', {width:728, height:90, key:'c077387374fff657b530c6b8031f7252'}]
 ]);
@@ -18,8 +20,12 @@ module.exports = function (req, res) {
       (req.headers.referer && req.headers.referer !== 'https://www.wavernrs.com/')) {
     return res.status(204).end();
   }
-  // Older pages request the original mobile unit without a size.
-  const unit = units.get(req.query?.width ?? '320');
+  // Preserve old width-only URLs for cached pages during rollout.
+  const legacy = req.query?.width ?? '320';
+  const placement = req.query?.placement;
+  const unit = placement == null
+    ? units.get(legacy === '320' ? 'slot-3' : legacy)
+    : typeof placement === 'string' && units.get('slot-' + placement);
   if (!unit) return res.status(400).end();
   const {width, height, key} = unit;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

@@ -15,10 +15,10 @@
     #auth-root .wv-auth-card {flex:none}
     #auth-root .hm-banner {width:92%;max-width:1300px;flex:none}
     .hm-banner small {display:flex;align-items:center;justify-content:center;gap:14px;height:22px;font-size:11px;letter-spacing:.04em}
-    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
+    .hm-strip {display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:16px;min-height:50px;position:relative;left:50%;transform:translateX(-50%)}
     .hm-strip iframe {display:block;flex:none;max-width:none;border:0}
     @media(min-width:769px){
-      .hm-banner small {margin:0 auto 6px;max-width:728px}
+      .hm-banner small {margin:0 auto 6px;max-width:992px}
       .hm-banner small:not(:empty)::before,.hm-banner small:not(:empty)::after {content:"";height:1px;flex:1;background:var(--hair,rgba(128,128,128,.25))}
     }
     @media(max-width:319px){.hm-banner{display:none}}
@@ -127,22 +127,39 @@
       row.className = 'hm-strip';
       slot.replaceChildren(label, row);
       slot.hidden = false;
-      var started = false, frame, deadline, resizeTimer;
-      var heights = {728:90, 468:60, 320:50};
-      function fail(reason) {
-        explain(reason);
-        closeRow();
-        slot.remove();
+      var started = false, resizeTimer;
+      var frames = new Map(), failed = new Set();
+      function updateLabel() {
+        var count = Array.from(frames.values()).filter(function(f) { return f.ready; }).length;
+        label.textContent = count ? 'Advertisement' : '';
+        label.style.maxWidth = Math.max(320, frames.size * 336 - 16) + 'px';
+        if (count) explain(count === 1 ? 'The banner loaded below.' : count + ' banners loaded below.');
       }
-      function render(width) {
+      function render(id) {
         var ad = document.createElement('iframe');
-        ad.title = 'Advertisement by Adsterra';
-        ad.width = width;
-        ad.height = heights[width];
+        ad.title = 'Advertisement by Adsterra ' + id;
+        ad.width = 320;
+        ad.height = 50;
         ad.referrerPolicy = 'origin';
         ad.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox');
-        ad.src = origin + '/api/home-banner?width=' + width;
+        ad.src = origin + '/api/home-banner?placement=' + id;
         var reason = 'Your browser could not open the WAVERNRS banner space.';
+        function remove() {
+          clearTimeout(deadline);
+          window.removeEventListener('message',message);
+          ad.remove();
+          frames.delete(id);
+        }
+        function fail(message) {
+          failed.add(id);
+          remove();
+          updateLabel();
+          if (!frames.size && !resizeTimer) {
+            explain(message);
+            closeRow();
+            slot.remove();
+          }
+        }
         function message(event) {
           if (event.origin !== origin || !event.source || event.source !== ad.contentWindow) return;
           switch (event.data) {
@@ -152,40 +169,46 @@
             case 'wv-banner-empty': fail('Adsterra responded, but no banner appeared.'); break;
             case 'wv-banner-ready':
               clearTimeout(deadline);
-              label.textContent = 'Advertisement';
-              explain('The banner loaded below.');
+              frame.ready = true;
+              updateLabel();
               break;
           }
         }
+        var frame = {ad:ad, remove:remove, ready:false};
+        frames.set(id,frame);
         window.addEventListener('message', message);
-        deadline = setTimeout(function() { fail(reason); },8000);
-        frame = {width:width, remove:function() {
-          clearTimeout(deadline);
-          window.removeEventListener('message',message);
-          ad.remove();
-          label.textContent = '';
-        }};
-        row.appendChild(ad);
+        var deadline = setTimeout(function() { fail(reason); },8000);
+        // Insert without moving existing frames, which would reload their ads.
+        var next = Array.from(frames.keys()).filter(function(key) { return key > id; }).sort()[0];
+        row.insertBefore(ad, next ? frames.get(next).ad : null);
       }
       function fit() {
         if (!slot.isConnected || disposed) return;
-        // One native-size placement, centered even on phones with narrow gutters.
         var width = Math.floor(slot.getBoundingClientRect().width);
-        var mobile = matchMedia('(max-width: 768px)').matches;
-        var wanted = mobile ? 320 : width >= 728 ? 728 : width >= 468 ? 468 : 320;
-        row.style.width = wanted + 'px';
-        row.style.minHeight = heights[wanted] + 'px';
-        if (!started || (frame && frame.width === wanted)) return;
-        if (!frame && !resizeTimer) return render(wanted);
-        if (frame) {
-          frame.remove();
-          frame = null;
-        }
+        // Keep the original mobile placement. Desktop adds one or two unique
+        // codes only when all banners and the 16px gaps fit at native size.
+        var wanted = matchMedia('(max-width: 768px)').matches || width < 656
+          ? [3] : width < 992 ? [1,3] : [1,2,3];
+        row.style.width = (wanted.length * 336 - 16) + 'px';
+        if (!started) return;
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(function() {
+        resizeTimer = null;
+        frames.forEach(function(frame,id) {
+          if (!wanted.includes(id)) frame.remove();
+        });
+        var missing = wanted.filter(function(id) { return !frames.has(id) && !failed.has(id); });
+        function fill() {
           resizeTimer = null;
-          if (slot.isConnected && !disposed) render(wanted);
-        },250);
+          if (!slot.isConnected || disposed) return;
+          missing.forEach(render);
+          updateLabel();
+          if (!frames.size) {
+            closeRow();
+            slot.remove();
+          }
+        }
+        if (frames.size && missing.length) resizeTimer = setTimeout(fill,250);
+        else fill();
       }
       function start() {
         if (started || !slot.isConnected || disposed) return;
@@ -199,7 +222,7 @@
         if (near) near.disconnect();
         if (size) size.disconnect();
         window.removeEventListener('resize',fit);
-        if (frame) frame.remove();
+        frames.forEach(function(frame) { frame.remove(); });
       }
       cleanup.push(closeRow);
       var size = window.ResizeObserver && new ResizeObserver(fit);
