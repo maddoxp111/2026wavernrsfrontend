@@ -179,11 +179,11 @@
 <script>
   // The comp's own date: for uploads the upload date; for archive comps the
   // date the source gave (Reddit post, last edit on untitled/Samply, file
-  // time on MEGA, Discord message), or N/A when the source had none.
+  // time on MEGA, Discord message), omitted when the source had none.
   function compDateLabel(album) {
     var d = album.original_date || (album.is_archive ? null : album.created_at);
-    if (!d) return 'N/A';
-    var dt = new Date(d); if (isNaN(dt)) return 'N/A';
+    if (!d) return '';
+    var dt = new Date(d); if (isNaN(dt)) return '';
     return dt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
@@ -296,7 +296,13 @@
     const _sides = (Array.isArray(album.sides) ? album.sides : []).filter(function (sd, k, all) { return sd.start < albumTracks.length && !all.slice(k + 1).some(function (o) { return o.start === sd.start; }); });
     const _collabs = Array.isArray(album.collaborators) ? album.collaborators : [];
     const _collabHtml = _collabs.length ? ' <span style="color:var(--text-3);font-weight:400;">with</span> ' + _collabs.map(function (c) { return '<a href="/artist?id=' + encodeURIComponent(c.artist_id) + '">' + escHtml(c.name) + '</a>'; }).join(', ').replace(/, ([^,]*)$/, ' & $1') : '';
-    const eraName = album.era_tag?.name || album.genre || '';
+    const eraName = album.era_name || album.era_tag?.name || album.genre || '';
+    const eraHref = album.era_slug ? '/discover?era=' + encodeURIComponent(album.era_slug)
+      : album.era_tag?.id ? '/archive?era=' + encodeURIComponent(album.era_tag.id) : '';
+    const eraLabel = eraName && eraHref
+      ? '<a href="' + escHtml(eraHref) + '" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">' + escHtml(eraName) + '</a>'
+      : escHtml(eraName);
+    const dateLabel = compDateLabel(album);
     const badges = await getBadgeData().catch(() => ({ verified_artists: [], highlighted_albums: [], exclusive_albums: [] }));
     const isHighlighted = badges.highlighted_albums && badges.highlighted_albums.indexOf(album.id) !== -1;
     window._albHl = !!isHighlighted;
@@ -376,9 +382,7 @@
                 ? `<a href="/archive-artist?a=${encodeURIComponent(archiveArtistSlug(album.archive_artist_name || 'Unknown'))}">${escHtml(album.archive_artist_name || 'Unknown')}</a>`
                 : `<a href="/artist?id=${artist.id}">${escHtml(artist.display_name || 'Unknown')}${verifiedBadge}</a>${_collabHtml}`}
             </div>
-            <div class="wv-hero-meta">${eraName ? (album.era_tag && album.era_tag.id
-                ? '<a href="/eras" onclick="event.preventDefault();event.stopPropagation();navigate(\'/archive?era=' + encodeURIComponent(album.era_tag.id) + '\')" style="color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;">' + escHtml(eraName) + '</a>'
-                : escHtml(eraName)) + ' · ' : ''}${albumTracks.length ? albumTracks.length + ' edit' + (albumTracks.length !== 1 ? 's' : '') : 'Upcoming'}<span class="alb-rt" id="alb-runtime"></span>${_isUpcoming ? ' · Out ' + escHtml(_outLabel) : ''}${album.play_count ? ' · ' + fmtNum(album.play_count) + ' plays' : ''} · ${compDateLabel(album)}</div>
+            <div class="wv-hero-meta">${eraLabel ? eraLabel + ' · ' : ''}${albumTracks.length ? albumTracks.length + ' edit' + (albumTracks.length !== 1 ? 's' : '') : 'Upcoming'}<span class="alb-rt" id="alb-runtime"></span>${_isUpcoming ? ' · Out ' + escHtml(_outLabel) : ''}${album.play_count ? ' · ' + fmtNum(album.play_count) + ' plays' : ''}${dateLabel ? ' · ' + escHtml(dateLabel) : ''}</div>
             ${_desc ? `<div class="wv-hero-desc">${escHtml(typeof wvCleanDiscordText === 'function' ? wvCleanDiscordText(_desc) : _desc)}</div>` : ''}
             ${_isDraft && _isOwner ? '<div class="wv-release-note draft">this is a draft...only you and staff can see it. release it when its ready</div>' : ''}
             ${_isUpcoming ? '<div class="wv-release-note">Out ' + escHtml(_outLabel) + ' <span id="wv-countdown" data-at="' + _releaseAt.getTime() + '"></span>' + (_isOwner ? ' · you can already play it since its yours' : '') + '</div>' : ''}
@@ -840,7 +844,7 @@
       '<a class="wv-pill" href="/archivetrackers" onclick="navigate(\'/archivetrackers\');return false;">' + (list.length ? 'Manage' : 'Make one') + '</a>';
   }
   function _eraGuess(eras) {
-    var name = String((album.era_tag && album.era_tag.name) || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    var name = String(album.era_name || (album.era_tag && album.era_tag.name) || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     if (!name) return '';
     var hit = eras.find(function (e) { return e.name.toLowerCase().replace(/[^a-z0-9]+/g, '') === name; });
     return hit ? hit.slug : '';

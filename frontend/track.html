@@ -484,7 +484,10 @@
     var creator = trackCreator();
     var cover = _trkCover();
     var album = track.albums && track.albums.id ? track.albums : null;
-    var era = (track.era_tag && track.era_tag.name) || track.genre || '';
+    var era = track.era_name || (track.era_tag && track.era_tag.name) || track.genre || '';
+    var eraLink = track.era_slug
+      ? '<a href="/discover?era=' + encodeURIComponent(track.era_slug) + '">' + _te(era) + '</a>'
+      : _te(era);
     var seedHues = typeof coverHues === 'function' ? coverHues(track.title || '') : { h1: 262, h2: 300 };
     var avatarUrl = !creator.archive && track.artists && track.artists.profile_image_url ? _trkImg(track.artists.profile_image_url, 64) : '';
     var avatar = avatarUrl
@@ -515,7 +518,7 @@
           '</div>' +
           '<div class="trk-info">' +
             '<div class="trk-eyebrow"><span class="trk-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="trk-now">now playing ·</span><span>' + (creator.archive ? 'archive edit' : 'edit') + '</span>' +
-              (era ? '<span class="badge">' + _te(era) + '</span>' : '') + '<span id="trk-badges" style="display:contents"></span></div>' +
+              (era ? '<span class="badge">' + eraLink + '</span>' : '') + '<span id="trk-badges" style="display:contents"></span></div>' +
             '<h1 class="trk-title">' + _te(track.title) + '</h1>' +
             '<div class="trk-byline">' + creatorLink +
               (album && String(album.title || '').trim().toLowerCase() !== String(track.title || '').trim().toLowerCase() ? '<span class="trk-dot">•</span><a class="trk-comp-a" href="/album?id=' + _te(album.id) + '">' + _te(album.title) + '</a>' : '') +
@@ -604,7 +607,7 @@
               (added ? '<dt>Added</dt><dd>' + _te(added) + '</dd>' : '') +
               '<dt>Plays</dt><dd>' + _te(fmtNum(track.play_count || 0)) + '</dd>' +
               '<dt id="trk-f-dur-k" hidden>Length</dt><dd id="trk-f-dur" hidden></dd>' +
-              (era ? '<dt>Era</dt><dd>' + _te(era) + '</dd>' : '') +
+              (era ? '<dt>Era</dt><dd>' + eraLink + '</dd>' : '') +
             '</dl>' +
           '</div>' +
         '</aside>' +
