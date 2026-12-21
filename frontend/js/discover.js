@@ -11,17 +11,20 @@
   const choose = (o,k,d) => Object.hasOwn(o,k) ? k : d;
   const dateValue = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
   const idValue = s => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s) ? s : '';
+  const eraValue = s => s && s !== 'all' && s.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s) ? s : '';
   const href = item => (item._type==='album'?'/album':'/track')+'?id='+encodeURIComponent(item.id);
-  function card(item,priority) {
+  function card(item,priority,filteredByEra) {
     const editor = item.archive_artist_name || item.artists?.display_name || 'Unknown editor';
     const title = item.title || 'Untitled';
     const cover = /^https?:\/\//i.test(item.cover_url) ? item.cover_url : '';
     const image = cover ? '<img src="'+escHtml(wvImg(cover,matchMedia("(max-width:600px)").matches?320:420))+'" data-original="'+escHtml(cover)+'" alt="" '+(priority?'loading="eager" fetchpriority="high"':'loading="lazy"')+' decoding="async">' : '';
     const label = item.source_label || ({upload:'Uploaded',yedits:'Yedits.xyz',discord:'Discord',reddit:'Reddit'})[item.source] || (item.is_archive?'Source unknown':'Uploaded');
+    const eraLink = !filteredByEra && eraValue(item.era_slug) && item.era_name ?
+      '<a class="ds-era-link" href="/discover?era='+encodeURIComponent(item.era_slug)+'" title="Browse '+escHtml(item.era_name)+'">'+escHtml(item.era_name)+'</a>' : '';
     return '<article class="ds-item"><a href="'+href(item)+'"><span class="ds-sleeve">'+
       '<span class="ds-art" aria-hidden="true" style="background:'+coverGradient(title)+'">'+escHtml(Array.from(title)[0])+'</span>'+image+
       '<span class="ds-badge">'+escHtml(label)+'</span></span><b class="ds-title" title="'+escHtml(title)+'">'+escHtml(title)+'</b>'+
-      '<span class="ds-sub" title="'+escHtml(editor)+'">'+(item.kind==='comp'?'Comp':'Edit')+' · '+escHtml(editor)+'</span></a>'+
+      '<span class="ds-sub" title="'+escHtml(editor)+'">'+(item.kind==='comp'?'Comp':'Edit')+' · '+escHtml(editor)+'</span></a>'+eraLink+
       '<button type="button" data-ds-play="'+escHtml(item.id)+'" aria-label="Play '+escHtml(title)+'">'+svg('<path d="M7 4v16l13-8Z"/>')+'</button></article>';
   }
 
@@ -39,12 +42,12 @@
       <form class="ds-form" role="search" aria-label="Explore music">
         <div class="ds-tools">
           <div class="ds-kind" role="group" aria-label="Release type">${Object.entries(kinds).map(([k,v])=>'<button type="button" data-kind="'+k+'">'+v+'</button>').join('')}</div>
-          <label class="ds-query">${svg('<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>')}<input name="q" type="search" aria-label="Find a release or editor" maxlength="100" autocomplete="off" placeholder="Find a release or editor"></label>
-          <label class="ds-source"><select name="source" aria-label="Source">${options(sources)}</select>${arrow}</label>
-          <button type="button" class="ds-tune" aria-expanded="false" aria-controls="ds-advanced">${svg('<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>')}Filters</button>
+          <label class="ds-query">${svg('<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>')}<input name="q" type="search" aria-label="Find a release or editor" maxlength="100" autocomplete="off" placeholder="Release or editor"></label>
+          <label class="ds-select ds-era"><select name="era" aria-label="Ye era or album"><option value="">All eras</option></select>${arrow}</label>
+          <label class="ds-select ds-source"><select name="source" aria-label="Source">${options(sources)}</select>${arrow}</label>
+          <button type="button" class="ds-tune" aria-label="Filters" aria-expanded="false" aria-controls="ds-advanced">${svg('<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>')}<span>Filters</span></button>
         </div>
         <div id="ds-advanced" class="ds-advanced" hidden>
-          <label>Era<select name="era"><option value="">All eras</option></select></label>
           <label>Tracks<select name="lengthRange">${options(lengths)}</select></label>
           <label>Artwork<select name="cover">${options(covers)}</select></label>
           <label>From<input type="date" name="from"></label><label>Through<input type="date" name="to"></label>
@@ -76,19 +79,22 @@
     field('lengthRange').value=choose(lengths,params.get('lengthRange'),'');
     field('cover').value=choose(covers,params.get('cover'),'');
     for (const k of ['from','to']) field(k).value=dateValue(params.get(k));
-    const era = idValue(params.get('era'));
+    const era = eraValue(params.get('era')?.toLowerCase());
     if (era) field('era').add(new Option('Selected era',era,true,true));
     let erasRequested=false;
     async function eras() {
       if(erasRequested)return;
       erasRequested=true;
       try {
-        const d = await api('/archive/eras');
+        // Keep saved links to the original archive era IDs working.
+        const archive = async () => (await api('/archive/eras')).items.slice().sort((a,b)=>a.position-b.position);
+        const list = await api('/discover/eras').catch(archive);
+        const legacy = idValue(era) && !list.some(e=>e.id===era)
+          ? await archive().then(rows=>rows.find(e=>e.id===era)).catch(()=>null) : null;
         if(!root.isConnected)return;
         const picked=field('era').value;
-        const list=d.items.slice().sort((a,b)=>a.position-b.position);
         field('era').replaceChildren(new Option('All eras',''),...list.map(e=>new Option(e.name,e.id)));
-        if(picked && !list.some(e=>e.id===picked))field('era').add(new Option('Selected era',picked));
+        if(picked && !list.some(e=>e.id===picked))field('era').add(new Option(legacy?.name || 'Selected era',picked));
         field('era').value=picked;
         selection();
       }catch{
@@ -96,11 +102,11 @@
         if(root.isConnected)field('era').options[0].text='Eras unavailable';
       }
     }
-    if(era)eras();
+    eras();
+    field('era').onfocus=eras;
     toggle.onclick=()=>{
       extra.hidden=!extra.hidden;
       toggle.setAttribute('aria-expanded',String(!extra.hidden));
-      if(!extra.hidden)eras();
     };
     const missing=find('.ds-unlinked'), list=find('.ds-unlinked-list');
     let unlinked,loadingMissing=false;
@@ -145,6 +151,7 @@
     function selection(){
       for(const btn of form.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===kind));
       const mix=kind==='relevant';
+      find('.ds-era').classList.toggle('is-active',!!field('era').value);
       find('.ds-yetracker').hidden=field('source').value!=='yetracker';
       missing.hidden=field('source').value!=='yetracker'||advanced.some(k=>field(k).value);
       if(missing.hidden)missing.open=false;
@@ -207,17 +214,22 @@
         for(const item of d.items){
           if(releases.has(item.id))continue;
           releases.set(item.id,item);
-          cards.push(card(item,!offset&&cards.length<4));
+          cards.push(card(item,!offset&&cards.length<4,query.has('era')));
         }
         grid.insertAdjacentHTML('beforeend',cards.join(''));
         count+=d.items.length;
         status.textContent=kind==='relevant'?'Trackers & Top 150':total.toLocaleString()+(total===1?' release':' releases');
         if(!count)grid.innerHTML='<div class="ds-empty">No releases match these filters.</div>';
         if(d.has_more&&d.items.length)next('Show more',()=>load(values(),version));
-      }catch{
+      }catch(err){
         if(!root.isConnected||version!==serial)return;
-        status.textContent='Couldn’t load releases';
         if(!offset)grid.replaceChildren();
+        if(err?.status===400 && query.has('era') && !idValue(query.get('era'))){
+          status.textContent='That era is unavailable';
+          next('Show all eras',()=>{field('era').value='';refresh()});
+          return;
+        }
+        status.textContent='Couldn’t load releases';
         next('Try again',()=>load(values(),version));
       }finally{
         if(version===serial)grid.removeAttribute('aria-busy');
@@ -244,7 +256,14 @@
     form.onsubmit=e=>{e.preventDefault();refresh()};
     find('.ds-shuffle').onclick=()=>{seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh()};
     function allMusic(){if(kind==='relevant')kind='all'}
-    form.onchange=e=>{if(e.target===field('source')&&e.target.value!=='all'){allMusic();if(e.target.value==='yetracker')kind='comps';}if(e.target!==field('q'))refresh()};
+    form.onchange=e=>{
+      if(e.target===field('era')&&e.target.value)allMusic();
+      if(e.target===field('source')&&e.target.value!=='all'){
+        allMusic();
+        if(e.target.value==='yetracker')kind='comps';
+      }
+      if(e.target!==field('q'))refresh();
+    };
     field('q').oninput=()=>{if(field('q').value.trim())allMusic();refresh(300)};
     for(const btn of form.querySelectorAll('[data-kind]'))btn.onclick=()=>{kind=btn.dataset.kind;if(kind==='edits'&&field('source').value==='yetracker')field('source').value='all';if(kind==='relevant'){field('source').value='all';field('sort').value='relevant';seed=crypto.getRandomValues(new Uint32Array(1))[0]}refresh()};
     grid.addEventListener('error',e=>{
