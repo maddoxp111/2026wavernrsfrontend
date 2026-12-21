@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>wavernrs — archive panel</title>
-  <link rel="stylesheet" href="/css/style.css?v=49dff9a56290">
+  <link rel="stylesheet" href="/css/style.css?v=7051081c25c0">
   <style>
     /* Narrow screens: the source cards (Discord servers, subreddits, MEGA
        jobs) put name + chips on the left and the big count on the right.
@@ -17,8 +17,8 @@
       #view h1 { font-size: 30px !important; }
     }
   </style>
-  <script src="/js/status-card.js?v=49dff9a56290"></script>
-  <script src="/js/down.js?v=49dff9a56290"></script>
+  <script src="/js/status-card.js?v=7051081c25c0"></script>
+  <script src="/js/down.js?v=7051081c25c0"></script>
   <style id="cr-style">
     #cr-card .cr-sub { font-size: 12px; color: var(--text-3); line-height: 1.55; }
     #cr-card .cr-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 14px; }
@@ -324,7 +324,7 @@
     @media (hover: none) { .qc-rv-keys, .qc-act kbd { display: none; } }
     @media (prefers-reduced-motion: reduce) { .qc-card { animation: none !important; transition: none !important; } }
   </style>
-  <link rel="stylesheet" href="/css/staff.css?v=49dff9a56290">
+  <link rel="stylesheet" href="/css/staff.css?v=7051081c25c0">
 <style id="archive-desk">
 .arc-shell {width:100%;max-width:1160px;margin-inline:auto;overflow-wrap:anywhere;}
 .arc-shell [hidden] {display:none!important}
@@ -438,10 +438,10 @@
   <div class="loading"><div class="spinner"></div></div>
 </div>
 
-<script src="/js/api.js?v=49dff9a56290"></script>
-<script src="/js/layout.js?v=49dff9a56290"></script>
-<script src="/js/player.js?v=49dff9a56290"></script>
-<script src="/js/router.js?v=49dff9a56290"></script>
+<script src="/js/api.js?v=7051081c25c0"></script>
+<script src="/js/layout.js?v=7051081c25c0"></script>
+<script src="/js/player.js?v=7051081c25c0"></script>
+<script src="/js/router.js?v=7051081c25c0"></script>
 <script>
   initPlayer();
 
@@ -702,6 +702,7 @@
               <button class="wv-pill" id="cl-ai-all" onclick="clAiAll()">Review visible claims</button>
             </div>
           </div>
+          <p class="cl-hint">Claims are checked after one hour. Verified transfers move automatically. Requests that need staff stay open with a note.</p>
           <div class="cl-tools" id="cl-tools">
             <input type="search" class="wv-input" id="cl-q" aria-label="Search claims" placeholder="Search users, credits, links or evidence" oninput="clFilter()">
             <select class="wv-input" id="cl-type" aria-label="Claim type" onchange="clFilter()">
@@ -2740,6 +2741,7 @@
     reviewing:new Set(), saving:new Set(), errors:{}, drafts:{}, notes:{}, counts:{}};
   function clEl(id) { return document.getElementById('cl-' + id); }
   function clTell(text) { if(clEl('info')) clEl('info').textContent = text || ''; }
+  function clAlreadyChecked(row) { return /^Automatic review[: ]/.test(row.staff_note||''); }
   function clLabel(row) { return CL_LABEL[row.claim_type] || row.claim_type || 'Other'; }
   function clCounts() {
     var c = _clQueue.counts;
@@ -2799,7 +2801,7 @@
       if(type && k.claim_type!==type) return false;
       var rv = _clRev[k.id];
       if(state==='take_down' ? !rv || !(rv.actions||[]).some(a=>a.type==='take_down')
-        : state==='pending' ? !!rv : state && (!rv || state!==rv.decision)) return false;
+        : state==='pending' ? !!rv || clAlreadyChecked(k) : state==='needs_human' && !rv ? !clAlreadyChecked(k) || k.status!=='open' : state && (!rv || state!==rv.decision)) return false;
       return !term || [k.username,k.listed_as,k.wanted_name,k.proof,k.comp_links,k.message,k.contact,k.staff_note,clLabel(k),rv && rv.summary].join(' ').toLowerCase().includes(term);
     });
     if (!q.visible.some(k=>k.id===q.id)) q.id=(q.visible[Math.min(position || 0,q.visible.length-1)] || {}).id;
@@ -2830,10 +2832,10 @@
     var oldX=rail.scrollLeft,oldY=rail.scrollTop,focused=rail.contains(document.activeElement);
     clEl('position').textContent = (idx+1)+' of '+q.visible.length+' claims';
     clEl('prev').disabled=idx<=0;clEl('next').disabled=idx>=q.visible.length-1;
-    var btn=clEl('ai-all'), count=q.visible.filter(k=>!_clRev[k.id] && !q.reviewing.has(k.id)).length;
+    var btn=clEl('ai-all'), count=q.visible.filter(k=>!clAlreadyChecked(k)&&!_clRev[k.id] && !q.reviewing.has(k.id)).length;
     if (!q.batch) {btn.disabled=!count;btn.textContent='AI review ('+count+')';btn.title='Review the filtered, unreviewed claims. No changes are applied.';}
     rail.innerHTML=q.visible.map(function(k,i) {
-      var rv=_clRev[k.id], stamp=q.reviewing.has(k.id)?'Reviewing…':q.errors[k.id]?'Review failed':q.status!=='open'?'':!rv?'Unreviewed':rv.decision==='approve'?'AI suggests approval':rv.decision==='decline'?'AI suggests decline':'Needs a person';
+      var rv=_clRev[k.id], stamp=q.reviewing.has(k.id)?'Reviewing…':q.errors[k.id]?'Review failed':q.status!=='open'?'':!rv?(clAlreadyChecked(k)?'Checked · Needs staff':'Unreviewed'):rv.decision==='approve'?'AI suggests approval':rv.decision==='decline'?'AI suggests decline':'Needs a person';
       return '<button class="cl-row" aria-pressed="'+(i===idx)+'" onclick="clPick('+i+')"><strong>'+escHtml(k.username||'User')+'</strong><span>'+escHtml(clLabel(k))+'</span><small>'+escHtml(new Date(k.created_at).toLocaleDateString())+(stamp?' · '+stamp:'')+'</small></button>';
     }).join('');
     rail.scrollLeft=oldX;rail.scrollTop=oldY;
@@ -2998,7 +3000,7 @@
     var q=_clQueue,btn=clEl('ai-all');
     if(q.batch){ q.stop=true;btn.disabled=true;btn.textContent='Stopping…';return; }
     if(q.status!=='open')return;
-    var ids=q.visible.filter(k=>!_clRev[k.id]&&!q.saving.has(k.id)&&!q.reviewing.has(k.id)).map(k=>k.id);
+    var ids=q.visible.filter(k=>!clAlreadyChecked(k)&&!_clRev[k.id]&&!q.saving.has(k.id)&&!q.reviewing.has(k.id)).map(k=>k.id);
     if(!ids.length||!confirm('Request AI reviews for '+ids.length+' filtered claims? This may incur AI usage costs. No decisions will be applied.'))return;
     q.batch=true;q.stop=false;
     var done=0,failed=0;
@@ -3467,6 +3469,23 @@
       });
     }
     function tabCount(n) { var badge=$('arc-quality-count'); if (badge) badge.textContent = n ? ' (' + num(n) + ')' : ''; var b = $('mg-tab-quality'); if (b) b.textContent = 'Quality' + (n ? ' (' + num(n) + ')' : ''); }
+    function audioResults(pass) {
+      if (!pass) return '';
+      var counts=pass.counts || {}, kept=Number(counts.restore)||0;
+      var groups=[
+        ['Duplicate or linked copy',counts.duplicate],['Creator credit',counts.credit],
+        ['Short track',counts.short],['Missing or incomplete tracks',counts.incomplete],
+        ['Audio unavailable',counts.unavailable],['Audio errors',(counts.broken||0)+(counts.duration||0)],
+        ['Release type or description',(counts.category||0)+(counts.caption||0)+(counts.context||0)],
+        ['Ownership, restrictions or recent changes',(counts.protected||0)+(counts.changed||0)]
+      ].filter(function(v){return v[1]>0;});
+      return '<section class="qc-box" style="order:-3" aria-label="Automatic archive review">' +
+        '<div class="qc-head"><b>Automatic archive review</b><span class="wv-chip">'+(pass.finished?'Finished':'Updated '+esc(ago(pass.updated)))+'</span></div>'+
+        '<div class="qc-lines"><div><b>'+num(pass.checked)+'</b> checked · <b>'+num(kept)+'</b> restored · '+num(pass.checked-kept)+' left unchanged</div>'+
+        '<div>Uses existing review notes and checks the audio before restoring music. No AI credits used.</div>'+
+        (groups.length?'<details><summary style="cursor:pointer">Why some stayed unchanged</summary>'+groups.map(function(v){return '<div>'+v[0]+' · '+num(v[1])+'</div>';}).join('')+'</details>':'')+
+        '</div></section>';
+    }
     function paintStatus() {
       var box = $('qc-status'); if (!box) return;
       var s = Q.st || {}, cfg = s.config || {}, c = s.counts || null, t = s.totals || {}, b = s.batch, last = s.last || null;
@@ -3539,9 +3558,10 @@
         '<small>' + (partial ? 'held posts still get a first look from the AI while todays allowance lasts. they stay off the site until someone keeps them' : 'held posts stay off the site and wait here for you') + '</small></div>' : '';
       Q.stallSaid = stalled || null;
       var tile = function (n, label, act, attn) { return (act ? '<button type="button" class="qc-tile' + (attn ? ' is-attn' : '') + '" data-qc-act="' + act + '">' : '<div class="qc-tile">') + '<div class="qc-tile-n">' + (c ? num(n) : '–') + '</div><div class="qc-tile-l">' + label + '</div>' + (act ? '</button>' : '</div>'); };
-      box.innerHTML =
+      var reasonsOpen=box.querySelector('[aria-label="Automatic archive review"] details[open]');
+      box.innerHTML = audioResults(s.audio_review) +
         '<div class="qc-box">' +
-          '<div class="qc-head"><b>Quality check</b><span class="wv-chip ' + chip + '">' + esc(phaseLabel) + '</span><button class="wv-see-all" data-qc-act="reload">refresh</button></div>' +
+          '<div class="qc-head"><b>AI quality check</b><span class="wv-chip ' + chip + '">' + esc(phaseLabel) + '</span><button class="wv-see-all" data-qc-act="reload">refresh</button></div>' +
           '<div class="qc-tiles' + (second ? ' is-5' : '') + '">' + tile(c && c.unchecked, 'not checked yet') + tile(c && c.ok, 'ok') + (second ? tile(second, 'second look') : '') + tile(review, 'waiting for you', 'review', review > 0) + tile(c && c.hidden, 'removed', 'to-removed') + '</div>' +
           (total ? '<div class="qc-bar" title="' + esc(pct((total - (Number(c.unchecked) || 0)) / total)) + ' checked"><i style="width:' + w(c.ok) + '%;background:var(--green);"></i><i style="width:' + w(second) + '%;background:var(--orange);"></i><i style="width:' + w(review) + '%;background:var(--brand);"></i><i style="width:' + w(c.hidden) + '%;background:var(--red);"></i></div>' +
             '<div style="font-size:11.5px;color:var(--text-3);">' + num(total - (Number(c.unchecked) || 0)) + ' of ' + num(total) + ' checked</div>' : '') +
@@ -3570,6 +3590,8 @@
           '<span class="qc-go-tx"><b>' + (review ? 'review ' + num(review) : 'nothing waiting for you rn') + '</b><small>' + (review ? (held ? num(held) + ' held by the bot, the rest flagged by the AI or the junk sweep. ' : 'comps the AI or the junk sweep wasnt sure about. ') + 'held and flagged ones stay off the site until you keep them' :'posts the bot holds back and comps the AI isnt sure about show up here') + '</small></span>' + IC.arrow +
         '</button>' +
         (held && held < review ? '<div class="qc-go-alt"><button class="wv-pill" data-qc-act="review" data-by="hold">only the ' + plural(held, 'post') + ' held by the bot</button></div>' : '');
+      var reasons=box.querySelector('[aria-label="Automatic archive review"] details');
+      if(reasons && reasonsOpen) reasons.open=true;
     }
     function setConfig(patch, msg) {
       return post('/config', patch).then(function (s) { Q.st = s || Q.st; paintStatus(); if (msg) toast(msg); }).catch(function (e) { if (!(e && e.navAborted)) toast(emsg(e), 'error'); });

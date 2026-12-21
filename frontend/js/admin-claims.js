@@ -37,7 +37,7 @@ var adminClaims = (() => {
         ${open ? '<div class="claim-actions"><button class="btn btn-sm claim-yes" data-decision="approve">AI Approve</button><button class="btn btn-sm btn-danger" data-decision="decline">AI Deny</button></div>' : ''}
       </div>
       <details class="claim-proof"><summary>Evidence and links</summary><p>${escHtml(row.proof || 'No proof provided.')}</p><p>${escHtml(row.comp_links)}</p></details>
-      ${!open && row.staff_note ? '<p>Note to claimant · ' + escHtml(row.staff_note) + '</p>' : ''}
+      ${row.staff_note ? '<p>Note to claimant · ' + escHtml(row.staff_note) + '</p>' : ''}
       <div class="claim-review" aria-live="polite"></div>`;
     if (!open) return article;
     const box = article.querySelector('.claim-review');
