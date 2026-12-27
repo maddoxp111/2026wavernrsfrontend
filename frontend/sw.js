@@ -23,7 +23,7 @@
 'use strict';
 
 var KILL = false;
-var CACHE_VERSION = 'wv2';
+var CACHE_VERSION = 'wv3';
 var STAMP = (function () {
   try { return new URL(self.location.href).searchParams.get('v') || 'dev'; } catch (_) { return 'dev'; }
 })();
