@@ -29,7 +29,8 @@ window._pageCleanup = [];
   var MAX_ENTRIES = 40;
 
   // Pages that are not in-app (no #view) or must never be served from cache.
-  var STAFF_DOCUMENT = /^\/(archivepanel|archivetrackers|modpanel|adminpanel)(\.html)?\/?$/;
+  // Ad scripts live for the document lifetime. Isolate Privacy in both directions.
+  var ISOLATED_DOCUMENT = /^\/(privacy|archivepanel|archivetrackers|modpanel|adminpanel)(\.html)?\/?$/;
   var NO_SPA = /^\/(login|register|status|auth-callback)(\.html)?$/;
   var NO_PREFETCH = /^\/(login|register|status|auth-callback|logout|api)(\/|\.html$|$)/;
   function routePath(target) {
@@ -295,7 +296,7 @@ window._pageCleanup = [];
     try { target = new URL(u, location.href); } catch (_) { return null; }
     if (target.origin !== location.origin) return null;
     var p = target.pathname;
-    if (STAFF_DOCUMENT.test(p) || STAFF_DOCUMENT.test(location.pathname) || NO_PREFETCH.test(p) || /\.[a-z0-9]{2,5}$/i.test(p.replace(/\.html$/, ''))) return null;
+    if (ISOLATED_DOCUMENT.test(p) || ISOLATED_DOCUMENT.test(location.pathname) || NO_PREFETCH.test(p) || /\.[a-z0-9]{2,5}$/i.test(p.replace(/\.html$/, ''))) return null;
     var key = pageKey(routePath(target));
     if (_standalone[key]) return null;
     return key;
@@ -634,7 +635,7 @@ window._pageCleanup = [];
     var path = target.pathname;
     var key = pageKey(path);
     // Standalone pages (auth, status) have no #view, so they always get a real load.
-    if (STAFF_DOCUMENT.test(path) || STAFF_DOCUMENT.test(location.pathname) || NO_SPA.test(path) || _standalone[key]) {
+    if (ISOLATED_DOCUMENT.test(path) || ISOLATED_DOCUMENT.test(location.pathname) || NO_SPA.test(path) || _standalone[key]) {
       if (!fromPopstate && !/^\/(login|register|auth-callback)/.test(path) && typeof audio !== 'undefined' && audio && !audio.paused && !audio.ended) {
         window.open(target.href, '_blank', 'noopener');
         if (window.wvToast) window.wvToast('opened in a new tab so your music keeps playing');
