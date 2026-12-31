@@ -97,6 +97,15 @@
   const pad=n=>String(n).padStart(2,'0');
   let ballot, offset=0, wake=0, dead=false, loading=false, version=0;
   const busy=new Set();
+  const session=getToken();
+  function accountChanged(){
+    if(dead||getToken()===session)return dead;
+    dead=true;
+    root.hidden=true;
+    el('list').replaceChildren();
+    location.reload();
+    return true;
+  }
   function node(tag,cls,text){
     const n=document.createElement(tag);
     if(cls)n.className=cls;
@@ -158,18 +167,19 @@
           button.setAttribute('aria-label','Vote for '+item.title+' by '+item.credit+' in '+cat.title);
           buttons.push([item,button]);
           button.onclick=async()=>{
+            if(accountChanged())return;
             if(!isLoggedIn()){location.assign(el('login').href);return;}
             if(busy.has(cat.id))return;
             busy.add(cat.id);version++;sync();alert.hidden=true;button.textContent='Saving…';
             try{
               const result=await api('/awards/2026/vote',{method:'POST',body:JSON.stringify({categoryId:cat.id,nomineeId:item.id})});
-              if(dead)return;
+              if(accountChanged())return;
               if(!result.ok||result.categoryId!==cat.id||result.nomineeId!==item.id)throw Error();
               ballot.choices[cat.id]=item.id;
               updateProgress();
               alert.textContent='Saved your vote for '+item.title+'.';
             }catch(err){
-              if(dead)return;
+              if(accountChanged())return;
               alert.textContent=err.status===401?'Sign in again to vote.':'Couldn’t confirm your vote. Please try again.';
               if(err.status===401)el('login').hidden=false;
             }finally{
@@ -199,7 +209,7 @@
     const start=version;
     try{
       const data=await api('/awards/2026',{cache:'no-store'});
-      if(dead||start!==version)return;
+      if(accountChanged()||start!==version)return;
       if(!Number.isFinite(data.now)||!Number.isFinite(data.revealAt)||!Number.isFinite(data.voteAt)||!Array.isArray(data.categories)||!['countdown','nominations','voting'].includes(data.phase))throw Error();
       ballot=data;ballot.choices=ballot.choices||{};
       offset=data.now-Date.now();
@@ -212,7 +222,8 @@
       el('alert').hidden=false;
     }finally{loading=false;tick();}
   }
-  function resume(){if(!document.hidden)load();}
+  function resume(){if(!document.hidden&&!accountChanged())load();}
+  window.addEventListener('storage',accountChanged);
   const timer=setInterval(tick,500);
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('pageshow',resume);
@@ -220,6 +231,7 @@
     dead=true;clearInterval(timer);
     document.removeEventListener('visibilitychange',resume);
     window.removeEventListener('pageshow',resume);
+    window.removeEventListener('storage',accountChanged);
   });
   load();
 })();
