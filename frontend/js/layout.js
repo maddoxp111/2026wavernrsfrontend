@@ -2003,23 +2003,26 @@
       promo = document.createElement('a');
       promo.href = '/awards-2026';
       promo.id = 'wv-aw26';
-      promo.innerHTML = '<svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h20v7c0 9-5 14-10 14S10 22 10 13V6ZM10 9H4v2c0 6 3 9 7 10M30 9h6v2c0 6-3 9-7 10M20 27v7m-7 1h14"/><path fill="currentColor" stroke="none" d="m20 10 1.8 4.6L26 16l-4.2 1.5L20 22l-1.8-4.5L14 16l4.2-1.4Z"/></svg>' +
-        '<span><b>WAVERNRS Awards 2026</b><span class="aw26-sub"></span></span>' +
-        '<strong></strong><span class="aw26-arrow" aria-hidden="true">→</span>';
+      promo.innerHTML = '<span><b>WAVERNRS Awards 2026</b><span class="aw26-sub"></span></span>' +
+        '<strong></strong>';
       banners.before(promo);
     }
     promo.classList.toggle('aw26-feature', id === 'home');
     var reveal = Date.parse('2026-12-31T22:30:00Z'), vote = Date.parse('2026-12-31T23:00:00Z');
+    var close = Date.parse('2027-01-02T23:00:00Z'), results = Date.parse('2027-01-03T01:00:00Z');
     function update() {
       if (!promo.isConnected) return;
-      var now = Date.now(), early = now < reveal, open = now >= vote;
-      var seconds = Math.ceil(((early ? reveal : vote) - now) / 1000);
-      var countdown = Math.floor(seconds / 60) + ':' + ('0' + seconds % 60).slice(-2);
-      var label = early ? 'Nominations in ' + countdown + ' · 4:30 PM CT' :
-        open ? 'Voting is live · Pick your favorites' : 'Nominees are live · Voting in ' + countdown;
+      var now = Date.now(), early = now < reveal, open = now >= vote && now < close;
+      var finished = now >= results, closed = now >= close;
+      var target = early ? reveal : open ? close : closed ? results : vote;
+      var seconds = Math.max(0, Math.ceil((target - now) / 1000));
+      var countdown = (seconds >= 3600 ? Math.floor(seconds / 3600) + ':' : '') +
+        ('0' + Math.floor(seconds / 60) % 60).slice(-2) + ':' + ('0' + seconds % 60).slice(-2);
+      var label = early ? 'Nominations in ' + countdown : finished ? 'Winners announced' :
+        closed ? 'Winners in ' + countdown : open ? 'Voting closes in ' + countdown : 'Voting opens in ' + countdown;
       promo.querySelector('.aw26-sub').textContent = label;
-      promo.querySelector('strong').textContent = early ? 'Explore categories' : open ? 'Vote now' : 'See nominees';
-      if (!open && !document.hidden) awardsTimer = setTimeout(update, 1000 - now % 1000);
+      promo.querySelector('strong').textContent = early ? 'Categories' : finished ? 'See winners' : open ? 'Vote now' : 'Nominees';
+      if (!finished && !document.hidden) awardsTimer = setTimeout(update, 1000 - now % 1000);
     }
     update();
   }
@@ -2069,7 +2072,8 @@
           stamp.textContent = 'Nominations open at 4:30 PM CT. Voting opens at 5 PM CT.';
         } else {
           if (rows.innerHTML !== html) rows.innerHTML = html;
-          stamp.textContent = 'Staff only · ' + (data.phase === 'voting' ? 'Updated ' + new Date().toLocaleTimeString() : 'Voting opens at 5 PM CT');
+          stamp.textContent = 'Staff only · ' + (data.phase === 'nominations' ? 'Voting opens at 5 PM CT' :
+            data.phase === 'voting' ? 'Updated ' + new Date().toLocaleTimeString() : 'Voting closed');
         }
       } catch (_) {
         if (task !== controller || !box.isConnected || !box.open || document.hidden) return;

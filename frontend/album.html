@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — comp</title>
-  <link rel="stylesheet" href="/css/style.css?v=426c12e5dce6">
+  <link rel="stylesheet" href="/css/style.css?v=6c636d0cc529">
   <script src="/js/status-card.js?v=3f51152a2d31"></script>
   <script src="/js/down.js?v=3f51152a2d31"></script>
   <style>
@@ -171,7 +171,7 @@
 </div><!-- /view -->
 
 <script src="/js/api.js?v=3f51152a2d31"></script>
-<script src="/js/layout.js?v=79cdd659eb9a"></script>
+<script src="/js/layout.js?v=8ddcaef62789"></script>
 <script src="/js/player.js?v=3f51152a2d31"></script>
 <script src="/js/router.js?v=70feb39c4158"></script>
 <script src="/js/playlists.js?v=3f51152a2d31"></script>
@@ -310,13 +310,16 @@
     const isVerified    = artist.id && badges.verified_artists && badges.verified_artists.indexOf(artist.id) !== -1;
     const isOnyxWeek = badges.onyx_week_albums && badges.onyx_week_albums.indexOf(album.id) !== -1;
     const isOnyxHl   = badges.onyx_highlight_albums && badges.onyx_highlight_albums.indexOf(album.id) !== -1;
-    const isYeditsEotw = badges.yedits_eotw_albums && badges.yedits_eotw_albums.indexOf(album.id) !== -1;
+    const winnerWeek = String(album.weekly_winner?.week || '').trim();
+    const isYeditsEotw = !!winnerWeek || (badges.yedits_eotw_albums && badges.yedits_eotw_albums.indexOf(album.id) !== -1);
+    const winnerLabel = /^Edit of the (?:Life|Week)\b/i.test(winnerWeek)
+      ? winnerWeek : 'Edit of the Week' + (winnerWeek ? ' · ' + winnerWeek : '');
     const isLowQualityCover = badges.low_quality_covers && badges.low_quality_covers.indexOf(album.id) !== -1;
     const badgePills = (isExclusive   ? '<span class="wv-badge-pill wv-badge-exclusive" style="margin-right:4px;">◆ wavernrs exclusive</span>' : '') +
                        (isHighlighted ? '<span class="wv-badge-pill wv-badge-highlight" id="alb-hl-pill" style="margin-right:4px;">★ Highlighted by wavernrs</span>' : '') +
                        (isOnyxWeek    ? '<span class="wv-badge-pill wv-badge-highlight" style="margin-right:4px;">🏆 Onyx Yedit of the Week</span>' : '') +
                        (isOnyxHl      ? '<span class="wv-badge-pill wv-badge-highlight" style="margin-right:4px;">★ Onyx Highlighted Yedit</span>' : '') +
-                       (isYeditsEotw  ? '<span class="wv-badge-pill wv-badge-highlight" style="margin-right:4px;">🏆 Yedits Discord Edit of the Week</span>' : '');
+                       (isYeditsEotw  ? '<span class="wv-badge-pill wv-badge-highlight" style="margin-right:4px;">🏆 Yedits Discord ' + escHtml(winnerLabel) + '</span>' : '');
     const verifiedBadge = isVerified ? '<span class="wv-verified-icon" title="verified artist">✓</span>' : '';
 
     // Pre-render 5 empty stars so the widget is immediately visible.

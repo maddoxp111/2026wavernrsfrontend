@@ -6,7 +6,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2951491822344126" crossorigin="anonymous"></script>
   <title>wavernrs — hall of fame</title>
   <meta name="description" content="Every Edit of the Week winner and honored yedit on wavernrs, in one place.">
-  <link rel="stylesheet" href="/css/style.css?v=426c12e5dce6">
+  <link rel="stylesheet" href="/css/style.css?v=6c636d0cc529">
   <script src="/js/status-card.js?v=3f51152a2d31"></script>
   <script src="/js/down.js?v=3f51152a2d31"></script>
   <style>
@@ -284,7 +284,7 @@
   <div class="loading"><div class="spinner"></div></div>
 </div>
 <script src="/js/api.js?v=3f51152a2d31"></script>
-<script src="/js/layout.js?v=79cdd659eb9a"></script>
+<script src="/js/layout.js?v=8ddcaef62789"></script>
 <script src="/js/player.js?v=3f51152a2d31"></script>
 <script src="/js/router.js?v=70feb39c4158"></script>
 <script src="/js/playlists.js?v=3f51152a2d31"></script>
@@ -363,7 +363,10 @@ function awUniq(items) {
     var m = awM(it);
     var t = String(awTitle(it) || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
     var w = String((m && m.w) || it.wk || '').toLowerCase().replace(/[^0-9]+/g, '');
-    var k = t && w && !/^editoftheweek/.test(t) ? t + '|' + w : 'id:' + it.id;
+    // Tied winners can share both a song title and a week. The album ID
+    // identifies the actual winning edit, even when the names are identical.
+    var weekly = it.srcs && it.srcs.indexOf('yedits') >= 0;
+    var k = !weekly && t && w && !/^editoftheweek/.test(t) ? t + '|' + w : 'id:' + it.id;
     var cur = seen[k];
     if (cur == null) { seen[k] = out.length; out.push(it); return; }
     var prev = out[cur];
@@ -402,7 +405,7 @@ function awItem(a, src) {
   if (!it) {
     var clean = awCleanTitle(a.title);
     it = _aw.items[a.id] = {
-      id: a.id, raw: a.title || '', clean: clean, wk: awWeekLabel(a.title), cover: a.cover_url || null,
+      id: a.id, raw: a.title || '', clean: clean, wk: a.eotw_week || awWeekLabel(a.title), cover: a.cover_url || null,
       editor: (a.archive_artist_name || (a.artists && a.artists.display_name) || '').trim(),
       od: a.original_date || null, plays: Number(a.play_count) || 0, likes: Number(a.external_likes) || 0,
       tracks: Number(a.track_count) || 0, srcs: []
@@ -413,8 +416,21 @@ function awItem(a, src) {
 }
 function awLive(st) { return !!st && !st.dead && st === window._aw; }
 function awM(it) { return _aw.meta[it.id] || null; }
+function awWinnerTitle(raw) {
+  var title = awCleanTitle(raw).replace(/^\[(.+)\]\(<?https?:\/\/[^\s]+>?\)$/i, '$1').trim();
+  if (/https?:\/\/|discord(?:app)?\.com\/channels\/|^((?:original )?(?:post|link)|here|week\s*\d+)$/i.test(title)) return '';
+  return title;
+}
 function awTitle(it) {
   var m = awM(it);
+  if (it.srcs && it.srcs.indexOf('yedits') >= 0) {
+    // Announcement text may list other tied edits or just a Discord link.
+    var title = awWinnerTitle(it.raw) || awWinnerTitle(m && m.s);
+    if (title) return title;
+    var week = (m && m.w) || it.wk;
+    if (week === 'Edit of the Life') return week;
+    return week ? 'Edit of the Week · ' + week : 'Edit of the Week';
+  }
   if (m && m.s) return m.s;
   if (it.clean) return it.clean;
   return it.wk ? 'Edit of the Week · ' + it.wk : 'Edit of the Week';
@@ -559,7 +575,7 @@ async function awHydrate(L) {
       if (withDesc) {
         var winner = a.weekly_winner;
         _aw.meta[a.id] = winner
-          ? { w: winner.week, d: winner.date.slice(0, 10), v: winner.votes, s: winner.title }
+          ? { w: winner.week, d: String(winner.date || '').slice(0, 10), v: winner.votes, s: winner.title }
           : awParseDesc(a.description || '') || {};
       }
       items.push(awItem(a, list.also && list.also[a.id] ? 'onyx_week' : L.src));
