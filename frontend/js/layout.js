@@ -60,7 +60,7 @@
     var KNOWN = ['discover','extras','browse', 'artists', 'stats', 'charts', 'archive', 'eras', 'library', 'resources',
       'feed', 'playlists', 'playlist', 'upload', 'settings', 'about', 'album', 'track', 'artist',
       'search', 'community', 'lp', 'modpanel', 'archivepanel', 'archivetrackers', 'profile', 'admin', 'playlists',
-      'music', 'tracker', 'notifications', 'wrapped', 'awards', 'whatsnew', 'status', 'privacy'];
+      'music', 'tracker', 'notifications', 'wrapped', 'awards', 'awards-2026', 'whatsnew', 'status', 'privacy'];
     if (ALIAS[name]) return ALIAS[name];
     return KNOWN.indexOf(name) >= 0 ? name : '';
   }
@@ -88,7 +88,7 @@
   function mainTab(){
     var cur=pageId();
     if(cur === 'tracker') return 'discover';
-    if(['feed','lp','artists','music','stats','about','awards','status','privacy','whatsnew','wrapped'].includes(cur))return 'extras';
+    if(['feed','lp','artists','music','stats','about','awards','awards-2026','status','privacy','whatsnew','wrapped'].includes(cur))return 'extras';
     if(['archive','browse','eras'].includes(cur))return 'home';
     return cur;
   }
@@ -136,6 +136,7 @@
       html += '<a href="/login">Log in</a><a href="/register">Sign up</a>';
     }
     html += '<a href="/wrapped" data-page="wrapped">Recap</a>';
+    html += '<a href="/awards-2026" data-page="awards-2026">WAVERNRS Awards 2026</a>';
     html += '<a href="/awards" data-page="awards">Hall of Fame</a>';
     html += '<a href="/whatsnew" data-page="whatsnew">What\u2019s new</a>';
     html += '<a href="/stats" data-page="stats">Stats</a>';
@@ -600,6 +601,7 @@
     document.querySelectorAll('.sp-home').forEach(function(el) {
       el.classList.toggle('is-active', tab === 'home');
     });
+    refreshAwardsPromo();
     _navBtnsState();
     _closeShellOverlays();
   }
@@ -1986,6 +1988,115 @@
     _renderLib();
   };
 
+  // Keep the promotion outside #view so page re-renders cannot overwrite it.
+  // The ballot endpoint, not this display clock, controls release and voting.
+  var awardsTimer;
+  function refreshAwardsPromo() {
+    clearTimeout(awardsTimer);
+    var id = pageId(), banners = document.getElementById('wv-banners');
+    var promo = document.getElementById('wv-aw26');
+    if (!banners || !id || ['awards-2026','privacy','status','admin','archivepanel','modpanel','archivetrackers'].includes(id)) {
+      if (promo) promo.remove();
+      return;
+    }
+    if (!promo) {
+      promo = document.createElement('a');
+      promo.href = '/awards-2026';
+      promo.id = 'wv-aw26';
+      promo.innerHTML = '<svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h20v7c0 9-5 14-10 14S10 22 10 13V6ZM10 9H4v2c0 6 3 9 7 10M30 9h6v2c0 6-3 9-7 10M20 27v7m-7 1h14"/><path fill="currentColor" stroke="none" d="m20 10 1.8 4.6L26 16l-4.2 1.5L20 22l-1.8-4.5L14 16l4.2-1.4Z"/></svg>' +
+        '<span><b>WAVERNRS Awards 2026</b><span class="aw26-sub"></span></span>' +
+        '<strong></strong><span class="aw26-arrow" aria-hidden="true">→</span>';
+      banners.before(promo);
+    }
+    promo.classList.toggle('aw26-feature', id === 'home');
+    var reveal = Date.parse('2026-12-31T22:30:00Z'), vote = Date.parse('2026-12-31T23:00:00Z');
+    function update() {
+      if (!promo.isConnected) return;
+      var now = Date.now(), early = now < reveal, open = now >= vote;
+      var seconds = Math.ceil(((early ? reveal : vote) - now) / 1000);
+      var countdown = Math.floor(seconds / 60) + ':' + ('0' + seconds % 60).slice(-2);
+      var label = early ? 'Nominations in ' + countdown + ' · 4:30 PM CT' :
+        open ? 'Voting is live · Pick your favorites' : 'Nominees are live · Voting in ' + countdown;
+      promo.querySelector('.aw26-sub').textContent = label;
+      promo.querySelector('strong').textContent = early ? 'Explore categories' : open ? 'Vote now' : 'See nominees';
+      if (!open && !document.hidden) awardsTimer = setTimeout(update, 1000 - now % 1000);
+    }
+    update();
+  }
+  document.addEventListener('visibilitychange', refreshAwardsPromo);
+  window.addEventListener('pageshow', refreshAwardsPromo);
+
+  // Mounted only after the containing staff panel has passed its own gate.
+  // A fresh staff authorization is required for every results request.
+  window.wvAwardsStaff = function (header, getHeaders) {
+    if (!header || !header.isConnected || header.parentElement.querySelector('.aw26-staff')) return;
+    var box = document.createElement('details');
+    box.className = 'aw26-staff';
+    box.innerHTML = '<summary>WAVERNRS Awards 2026 · Live votes</summary>' +
+      '<div class="aw26-stamp" role="status"></div><div class="aw26-counts"></div>';
+    header.after(box);
+    var stamp = box.querySelector('.aw26-stamp'), rows = box.querySelector('.aw26-counts');
+    var controller, timer;
+    function clear() {
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      rows.replaceChildren();
+      stamp.textContent = '';
+    }
+    async function load() {
+      if (!box.open || !box.isConnected || document.hidden) return;
+      var task = controller = new AbortController();
+      var timeout = setTimeout(function(){ task.abort(); }, 12000);
+      try {
+        if (!rows.hasChildNodes()) stamp.textContent = 'Checking votes…';
+        var response = await fetch(API_BASE + '/awards/2026/results', {
+          headers:getHeaders(), cache:'no-store', redirect:'error', signal:task.signal
+        });
+        if (!response.ok) throw new Error('Access unavailable');
+        var data = await response.json();
+        if (task !== controller || !box.isConnected || !box.open || task.signal.aborted) return;
+        var html = data.categories.map(function (category) {
+          var nominees = category.nominees || [];
+          var total = nominees.reduce(function(sum,n) { return sum + Number(n.votes || 0); }, 0);
+          return '<div><h3>' + _escL(category.title) + ' <small>' + total.toLocaleString() + ' votes</small></h3>' +
+            nominees.slice().sort(function (a,b) { return b.votes - a.votes; }).map(function(n) {
+              return '<div class="aw26-row"><span>' + _escL(n.title) + '<small>' + _escL(n.credit) + '</small></span><b>' +
+                Number(n.votes || 0).toLocaleString() + '</b></div>';
+            }).join('') + '</div>';
+        }).join('');
+        if (data.phase === 'countdown') {
+          rows.replaceChildren();
+          stamp.textContent = 'Nominations open at 4:30 PM CT. Voting opens at 5 PM CT.';
+        } else {
+          if (rows.innerHTML !== html) rows.innerHTML = html;
+          stamp.textContent = 'Staff only · ' + (data.phase === 'voting' ? 'Updated ' + new Date().toLocaleTimeString() : 'Voting opens at 5 PM CT');
+        }
+      } catch (_) {
+        if (task !== controller || !box.isConnected || !box.open || document.hidden) return;
+        rows.replaceChildren();
+        stamp.textContent = 'Could not load votes. Check your staff access or try again.';
+      } finally {
+        clearTimeout(timeout);
+        if (task === controller && box.open && box.isConnected && !document.hidden) timer = setTimeout(load, 15000);
+      }
+    }
+    function sync() { clear(); load(); }
+    function accountChanged(event) {
+      if (event.key === 'token' || event.key === null) {
+        box.open = false;
+        clear();
+      }
+    }
+    box.addEventListener('toggle', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('storage', accountChanged);
+    (window._pageCleanup = window._pageCleanup || []).push(function() {
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('storage', accountChanged);
+      clear();
+    });
+  };
+
   // ── Site banners ──────────────────────────────────────────────
   // Escaped first, then links are made clickable. Banners can't be closed:
   // they stay up until an admin takes them down.
@@ -2043,6 +2154,7 @@
   })();
 
   initShell();
+  refreshAwardsPromo();
   // Load banners after shell exists
   window.renderSiteBanners();
 
